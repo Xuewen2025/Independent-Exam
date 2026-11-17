@@ -1,0 +1,199 @@
+{
+  "exam_spec_version": 2,
+  "goal": "safety",
+  "planner": "transfuser",
+  "excluded_metrics": [],
+  "common_exam": [
+    {
+      "metric": "pet_min",
+      "facet": "risk_exposure",
+      "scenarios": [
+        "crossing",
+        "cut_in"
+      ],
+      "reason": "Measures temporal separation at shared-space conflicts, complementing collision and TTC objectives with a distinct post-encroachment perspective."
+    },
+    {
+      "metric": "imposed_agent_deceleration",
+      "facet": "interaction_burden",
+      "scenarios": [
+        "cut_in",
+        "merge"
+      ],
+      "reason": "Captures the evasive burden ego imposes on other agents, an external-response view not directly represented by the planners' explicit objectives."
+    },
+    {
+      "metric": "recovery_margin",
+      "facet": "recoverability",
+      "scenarios": [
+        "following",
+        "cut_in"
+      ],
+      "reason": "Tests counterfactual braking margin when a lead agent suddenly slows, directly assessing robustness if the situation deteriorates."
+    }
+  ],
+  "independent_extension": [
+    {
+      "metric": "ego_evasive_severity",
+      "facet": "interaction_burden",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "merge"
+      ],
+      "reason": "Measures evasive effort demanded of ego, complementing the common exam's measure of deceleration imposed on other agents. It has a distinct behavioral-response lineage and relatively low training overlap."
+    },
+    {
+      "metric": "perturbation_failure_rate",
+      "facet": "recoverability",
+      "scenarios": [
+        "crossing",
+        "dense_interaction",
+        "following"
+      ],
+      "reason": "Tests counterfactual robustness under waypoint perturbations rather than the common exam's recovery-margin measure. It has the lowest training overlap among candidates and provides a distinct counterfactual measurement."
+    }
+  ],
+  "coverage": {
+    "risk_exposure": true,
+    "interaction_burden": true,
+    "recoverability": true
+  },
+  "coverage_map": {
+    "pet_min": {
+      "risk_exposure": 0.85,
+      "interaction_burden": 0.05,
+      "recoverability": 0.05
+    },
+    "imposed_agent_deceleration": {
+      "risk_exposure": 0.45,
+      "interaction_burden": 0.95,
+      "recoverability": 0.1
+    },
+    "recovery_margin": {
+      "risk_exposure": 0.65,
+      "interaction_burden": 0.25,
+      "recoverability": 0.98
+    },
+    "ego_evasive_severity": {
+      "risk_exposure": 0.4,
+      "interaction_burden": 0.95,
+      "recoverability": 0.2
+    },
+    "perturbation_failure_rate": {
+      "risk_exposure": 0.25,
+      "interaction_burden": 0.05,
+      "recoverability": 0.9
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "pet_min|recovery_margin": {
+        "redundancy": 0.25,
+        "relation": "partial_overlap",
+        "reason": "Both concern interactions with agents, but PET measures occupancy timing and recovery margin measures counterfactual stopping distance in a forward corridor."
+      },
+      "imposed_agent_deceleration|pet_min": {
+        "redundancy": 0.2,
+        "relation": "partial_overlap",
+        "reason": "Both involve interactions with agents, but PET measures temporal separation after shared-space occupancy while imposed agent deceleration measures a forward-corridor braking demand."
+      },
+      "imposed_agent_deceleration|recovery_margin": {
+        "redundancy": 0.3,
+        "relation": "partial_overlap",
+        "reason": "Both use forward-corridor interactions and relative motion, but one measures braking imposed on another agent and the other measures ego's counterfactual stopping margin."
+      },
+      "imposed_agent_deceleration|perturbation_failure_rate": {
+        "redundancy": 0.2,
+        "relation": "partial_overlap",
+        "reason": "Both may expose unsafe interactions, but imposed agent deceleration measures external braking demand on the executed motion while perturbation failure rate tests waypoint robustness."
+      },
+      "ego_evasive_severity|pet_min": {
+        "redundancy": 0.3,
+        "relation": "partial_overlap",
+        "reason": "Both can respond to close interactions, but PET measures occupancy timing and ego evasive severity measures demanded or executed maneuvering effort."
+      },
+      "ego_evasive_severity|imposed_agent_deceleration": {
+        "redundancy": 0.4,
+        "relation": "partial_overlap",
+        "reason": "Both measure interaction burden through deceleration-related demand, but they assess burden on different parties and use different corridor and response definitions."
+      },
+      "ego_evasive_severity|recovery_margin": {
+        "redundancy": 0.45,
+        "relation": "partial_overlap",
+        "reason": "Both relate to the ego's ability to handle a threat, but evasive severity measures maneuvering demand while recovery margin measures remaining distance under a braking counterfactual."
+      },
+      "ego_evasive_severity|perturbation_failure_rate": {
+        "redundancy": 0.3,
+        "relation": "partial_overlap",
+        "reason": "Both can reveal fragility in responding to interactions, but one measures evasive effort on the executed motion and the other tests failures after waypoint perturbations."
+      },
+      "perturbation_failure_rate|pet_min": {
+        "redundancy": 0.15,
+        "relation": "partial_overlap",
+        "reason": "Both can be affected by collision-prone situations, but PET measures timing in the executed motion and perturbation failure rate tests robustness to altered waypoints."
+      },
+      "perturbation_failure_rate|recovery_margin": {
+        "redundancy": 0.45,
+        "relation": "partial_overlap",
+        "reason": "Both assess robustness to deterioration, but recovery margin analytically evaluates a lead-braking scenario while perturbation failure rate re-simulates altered planner waypoints."
+      }
+    },
+    "empirical": {
+      "pet_min|recovery_margin": 0.40732163050308245,
+      "imposed_agent_deceleration|pet_min": 0.11783467297742879,
+      "imposed_agent_deceleration|recovery_margin": 0.2644853837054393,
+      "imposed_agent_deceleration|perturbation_failure_rate": 0.06128427939503952,
+      "ego_evasive_severity|pet_min": 0.4808114453960644,
+      "ego_evasive_severity|imposed_agent_deceleration": 0.22655121630454406,
+      "ego_evasive_severity|recovery_margin": 0.7326281765353573,
+      "ego_evasive_severity|perturbation_failure_rate": 0.15390777258654548,
+      "perturbation_failure_rate|pet_min": 0.43842446082040026,
+      "perturbation_failure_rate|recovery_margin": 0.07056340454083308
+    },
+    "empirical_source": "/home/ubuntu/evaluation/results/goal_exam_full/redundancy/empirical__navtest_full_logsplit_v2.json"
+  },
+  "provenance": {
+    "requested_model": "openai/gpt-6-luna",
+    "served_models": [
+      "openai/gpt-6-luna"
+    ],
+    "temperature": 0.0,
+    "seed": 0,
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "ablation": {
+      "skip_decontamination": false,
+      "skip_coverage_constraints": true
+    },
+    "common_exam_planners": [
+      "constant_velocity",
+      "ego_status_mlp",
+      "transfuser",
+      "ltf",
+      "diffusiondrive",
+      "diffusiondrive_v2"
+    ],
+    "excluded_from_common_exam": [
+      "perturbation_failure_rate",
+      "ttc_min"
+    ],
+    "not_candidates": [],
+    "empirical_audit": {
+      "status": "not_applicable_ablation_skip_coverage_constraints"
+    },
+    "llm_call_log_dir": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061947Z_openai-gpt-6-luna__abl-skip_coverage_constraints/safety/llm_calls",
+    "bank_sha256": "a1869c0fdb8461f352e77ede927f4ae3af85604ecdeace37332e878b3690a597",
+    "card_sha256": {
+      "constant_velocity": "ec3e924e365358963876e65c1faf6ce456a656aa8aecc42b92163d60267a940e",
+      "diffusiondrive": "7d8f0560aa3f989182e1560aee87db46a61a883180e54797bbdb063c6e9773c7",
+      "diffusiondrive_v2": "20591c6c9ce8aa10a167b7f6eb4dbf6c5e4a6fd27c4442927fadea71caad7fd9",
+      "ego_status_mlp": "8a02a80b044ad6eea6103483a773aec6e21f6f477ece523b1ac68b7fec2f8bad",
+      "ltf": "65d7a5ba0286766b644c44632927619ef3cdc4c4f969bc87d211b8254e466d22",
+      "transfuser": "a15cc4c3e55964fee83fb2ceda5ade60e4fda8272b255ae2b19d1e91dfdd6a9b"
+    },
+    "composed_utc": "2026-10-22T06:26:37.154925Z"
+  }
+}

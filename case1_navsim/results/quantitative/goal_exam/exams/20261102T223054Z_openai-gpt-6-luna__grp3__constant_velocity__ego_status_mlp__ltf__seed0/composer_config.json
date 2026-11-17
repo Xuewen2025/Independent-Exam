@@ -1,0 +1,50 @@
+{
+  "config": {
+    "llm": {
+      "provider": "openrouter",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "api_key_env": "OPENROUTER_API_KEY",
+      "model": "openai/gpt-6-luna",
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 8192,
+      "timeout_s": 300,
+      "request_json_object": true,
+      "budget": {
+        "usd": 25.0,
+        "ledger": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/budget/gpt6luna_groups_v3_20261102.jsonl"
+      }
+    },
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "common_exam_planners": [
+      "constant_velocity",
+      "ego_status_mlp",
+      "transfuser",
+      "ltf",
+      "diffusiondrive",
+      "diffusiondrive_v2"
+    ],
+    "independent_extension_max_metrics": 2,
+    "min_scenarios_per_metric": 1,
+    "empirical_redundancy_path": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam_full_v3/redundancy/empirical__navtest_full_logsplit_v2.json",
+    "ablation": {
+      "skip_decontamination": false,
+      "skip_coverage_constraints": false
+    },
+    "group_exam": {
+      "min_exam_metrics": 3
+    }
+  },
+  "planners": [
+    "constant_velocity",
+    "ego_status_mlp",
+    "ltf"
+  ],
+  "goals": [
+    "safety"
+  ],
+  "command": "independent_examiner/stage6_exam_composition/compose_goal_exam.py --goals safety --planners constant_velocity,ego_status_mlp,ltf --group-exam --min-exam-metrics 3 --model openai/gpt-6-luna --seed 0 --repeats 5 --tag grp3__constant_velocity__ego_status_mlp__ltf --empirical-redundancy case1_navsim/results/quantitative/goal_exam_full_v3/redundancy/empirical__navtest_full_logsplit_v2.json --budget-usd 25 --budget-ledger case1_navsim/results/quantitative/goal_exam/exams/budget/gpt6luna_groups_v3_20261102.jsonl"
+}

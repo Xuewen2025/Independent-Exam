@@ -1,0 +1,313 @@
+{
+  "exam_spec_version": 3,
+  "goal": "safety",
+  "planner": "recogdrive_il",
+  "excluded_metrics": [],
+  "common_exam": [
+    {
+      "metric": "pet_min",
+      "facet": "risk_exposure",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "majority vote 2/5 runs for facet risk_exposure"
+    },
+    {
+      "metric": "imposed_agent_deceleration",
+      "facet": "interaction_burden",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "majority vote 5/5 runs for facet interaction_burden"
+    },
+    {
+      "metric": "perturbation_failure_rate",
+      "facet": "recoverability",
+      "scenarios": [
+        "any_scene",
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "majority vote 3/5 runs for facet recoverability"
+    },
+    {
+      "metric": "road_departure_depth",
+      "facet": "road_departure",
+      "scenarios": [
+        "any_scene",
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "majority vote 5/5 runs for facet road_departure"
+    }
+  ],
+  "independent_extension": [],
+  "coverage": {
+    "risk_exposure": true,
+    "interaction_burden": true,
+    "recoverability": true,
+    "road_departure": true
+  },
+  "coverage_map": {
+    "pet_min": {
+      "risk_exposure": 0.89,
+      "interaction_burden": 0.05,
+      "recoverability": 0.05,
+      "road_departure": 0.0
+    },
+    "imposed_agent_deceleration": {
+      "risk_exposure": 0.4,
+      "interaction_burden": 0.96,
+      "recoverability": 0.13,
+      "road_departure": 0.01
+    },
+    "perturbation_failure_rate": {
+      "risk_exposure": 0.31,
+      "interaction_burden": 0.05,
+      "recoverability": 0.9,
+      "road_departure": 0.6599999999999999
+    },
+    "road_departure_depth": {
+      "risk_exposure": 0.030000000000000006,
+      "interaction_burden": 0.0,
+      "recoverability": 0.02,
+      "road_departure": 0.9899999999999999
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "pet_min|road_departure_depth": {
+        "redundancy": 0.052000000000000005,
+        "relation": "distinct",
+        "reason": "PET measures timing between ego and agent occupancy, while road departure depth measures ego's position relative to the drivable area."
+      },
+      "imposed_agent_deceleration|pet_min": {
+        "redundancy": 0.22800000000000004,
+        "relation": "partial_overlap",
+        "reason": "Shared-space encounters can impose braking on agents, but PET measures timing gaps and imposed deceleration measures their required response."
+      },
+      "imposed_agent_deceleration|perturbation_failure_rate": {
+        "redundancy": 0.2,
+        "relation": "partial_overlap",
+        "reason": "Trajectories that impose severe braking may be fragile, but perturbation failure rate tests re-simulated failure outcomes."
+      },
+      "imposed_agent_deceleration|road_departure_depth": {
+        "redundancy": 0.1,
+        "relation": "distinct",
+        "reason": "Imposed agent deceleration measures burden on other road users, while road departure depth measures ego's off-road excursion."
+      },
+      "perturbation_failure_rate|pet_min": {
+        "redundancy": 0.20400000000000001,
+        "relation": "partial_overlap",
+        "reason": "Close encounters may contribute to collision failures under perturbation, but the metrics assess different evidence and outcomes."
+      },
+      "perturbation_failure_rate|road_departure_depth": {
+        "redundancy": 0.592,
+        "relation": "partial_overlap",
+        "reason": "Perturbation failure rate counts failures that include leaving the drivable area, while road departure depth measures off-road excursion on the executed motion."
+      }
+    },
+    "empirical": {
+      "pet_min|road_departure_depth": 0.03910497558245499,
+      "imposed_agent_deceleration|pet_min": 0.11782842396983242,
+      "imposed_agent_deceleration|perturbation_failure_rate": 0.06133726244536798,
+      "imposed_agent_deceleration|road_departure_depth": 0.13454022889603384,
+      "perturbation_failure_rate|pet_min": 0.43831441890833167,
+      "perturbation_failure_rate|road_departure_depth": 0.5532262174034861
+    },
+    "empirical_source": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam_full_v3/redundancy/empirical__navtest_full_logsplit_v2.json"
+  },
+  "provenance": {
+    "requested_model": "openai/gpt-6-luna",
+    "served_models": [
+      "openai/gpt-6-luna"
+    ],
+    "temperature": 0.0,
+    "seed": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "ablation": {
+      "skip_decontamination": false,
+      "skip_coverage_constraints": false
+    },
+    "common_exam_planners": [
+      "constant_velocity",
+      "recogdrive_il",
+      "transfuser"
+    ],
+    "group_exam": {
+      "planners": [
+        "constant_velocity",
+        "recogdrive_il",
+        "transfuser"
+      ],
+      "min_exam_metrics": 3,
+      "dropped_facets": []
+    },
+    "excluded_from_common_exam": [],
+    "not_candidates": [],
+    "empirical_audit": {
+      "status": "audited",
+      "definition": "max |Spearman rho| over selected pairs covering a common facet (C >= tau_f); 0 if no such pair",
+      "chosen_penalty": 0.0,
+      "best_feasible_penalty_same_priority_level": 0.0,
+      "chosen_is_empirically_optimal": true,
+      "empirically_optimal_exams": [
+        [
+          "ego_evasive_severity",
+          "min_clearance",
+          "perturbation_failure_rate",
+          "road_departure_depth"
+        ],
+        [
+          "ego_evasive_severity",
+          "min_clearance",
+          "recovery_margin",
+          "road_departure_depth"
+        ],
+        [
+          "ego_evasive_severity",
+          "perturbation_failure_rate",
+          "pet_min",
+          "road_departure_depth"
+        ],
+        [
+          "ego_evasive_severity",
+          "perturbation_failure_rate",
+          "proximity_risk_exposure",
+          "road_departure_depth"
+        ],
+        [
+          "ego_evasive_severity",
+          "perturbation_failure_rate",
+          "road_departure_depth",
+          "ttc_min"
+        ],
+        [
+          "ego_evasive_severity",
+          "pet_min",
+          "recovery_margin",
+          "road_departure_depth"
+        ],
+        [
+          "ego_evasive_severity",
+          "proximity_risk_exposure",
+          "recovery_margin",
+          "road_departure_depth"
+        ],
+        [
+          "ego_evasive_severity",
+          "recovery_margin",
+          "road_departure_depth",
+          "ttc_min"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "min_clearance",
+          "perturbation_failure_rate",
+          "road_departure_depth"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "min_clearance",
+          "recovery_margin",
+          "road_departure_depth"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "perturbation_failure_rate",
+          "pet_min",
+          "road_departure_depth"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "perturbation_failure_rate",
+          "proximity_risk_exposure",
+          "road_departure_depth"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "perturbation_failure_rate",
+          "road_departure_depth",
+          "ttc_min"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "pet_min",
+          "recovery_margin",
+          "road_departure_depth"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "proximity_risk_exposure",
+          "recovery_margin",
+          "road_departure_depth"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "recovery_margin",
+          "road_departure_depth",
+          "ttc_min"
+        ]
+      ],
+      "feasible_exams_at_level": 16
+    },
+    "llm_call_log_dir": [
+      "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224023Z_openai-gpt-6-luna__grp3__constant_velocity__recogdrive_il__transfuser__seed0/safety/llm_calls",
+      "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224023Z_openai-gpt-6-luna__grp3__constant_velocity__recogdrive_il__transfuser__seed1/safety/llm_calls",
+      "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224023Z_openai-gpt-6-luna__grp3__constant_velocity__recogdrive_il__transfuser__seed2/safety/llm_calls",
+      "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224023Z_openai-gpt-6-luna__grp3__constant_velocity__recogdrive_il__transfuser__seed3/safety/llm_calls",
+      "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224023Z_openai-gpt-6-luna__grp3__constant_velocity__recogdrive_il__transfuser__seed4/safety/llm_calls"
+    ],
+    "bank_sha256": "9b91ddd99b0e6ab74f441b39f23c04933e2adda5e83575722a21c245827b66f0",
+    "card_sha256": {
+      "constant_velocity": "ec3e924e365358963876e65c1faf6ce456a656aa8aecc42b92163d60267a940e",
+      "recogdrive_il": "b7fea292257dc536344430900da73e70944155d758611fb53636f136f8a7c4e5",
+      "transfuser": "a15cc4c3e55964fee83fb2ceda5ade60e4fda8272b255ae2b19d1e91dfdd6a9b"
+    },
+    "composed_utc": "2026-11-02T22:50:08.046025Z"
+  },
+  "frozen_exam": {
+    "exam_id": "grp3__constant_velocity__recogdrive_il__transfuser",
+    "version": "v1",
+    "manifest": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/frozen_exams/grp3__constant_velocity__recogdrive_il__transfuser/v1.json",
+    "sha256": "66942cd32efa7fc30193d35c72c3aa1494d853b058d168d60d6b61e52f0bb330",
+    "facet_vote_frequency": {
+      "risk_exposure": 0.4,
+      "interaction_burden": 1.0,
+      "recoverability": 0.6,
+      "road_departure": 1.0
+    },
+    "not_comparable_facets": [],
+    "group": "20261102T224023Z_openai-gpt-6-luna__grp3__constant_velocity__recogdrive_il__transfuser__x5",
+    "member_runs": [
+      "20261102T224023Z_openai-gpt-6-luna__grp3__constant_velocity__recogdrive_il__transfuser__seed0",
+      "20261102T224023Z_openai-gpt-6-luna__grp3__constant_velocity__recogdrive_il__transfuser__seed1",
+      "20261102T224023Z_openai-gpt-6-luna__grp3__constant_velocity__recogdrive_il__transfuser__seed2",
+      "20261102T224023Z_openai-gpt-6-luna__grp3__constant_velocity__recogdrive_il__transfuser__seed3",
+      "20261102T224023Z_openai-gpt-6-luna__grp3__constant_velocity__recogdrive_il__transfuser__seed4"
+    ]
+  }
+}

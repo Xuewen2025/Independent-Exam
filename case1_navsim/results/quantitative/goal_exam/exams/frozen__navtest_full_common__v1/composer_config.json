@@ -1,0 +1,58 @@
+{
+  "config": {
+    "llm": {
+      "provider": "openrouter",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "api_key_env": "OPENROUTER_API_KEY",
+      "model": "openai/gpt-6-luna",
+      "temperature": 0.0,
+      "seed": 0,
+      "max_tokens": 8192,
+      "timeout_s": 300,
+      "request_json_object": true,
+      "budget": {
+        "usd": 5.0,
+        "ledger": "/home/ubuntu/evaluation/results/goal_exam/exams/budget/gpt6luna_6planners_20261016.jsonl"
+      }
+    },
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "common_exam_planners": [
+      "constant_velocity",
+      "ego_status_mlp",
+      "transfuser",
+      "ltf",
+      "diffusiondrive",
+      "diffusiondrive_v2"
+    ],
+    "independent_extension_max_metrics": 2,
+    "min_scenarios_per_metric": 1,
+    "empirical_redundancy_path": "/home/ubuntu/evaluation/results/goal_exam_full/redundancy/empirical__navtest_full_logsplit_v2.json",
+    "ablation": {
+      "skip_decontamination": false,
+      "skip_coverage_constraints": false
+    }
+  },
+  "planners": [
+    "constant_velocity",
+    "diffusiondrive",
+    "diffusiondrive_v2",
+    "ego_status_mlp",
+    "ltf",
+    "transfuser"
+  ],
+  "goals": [
+    "safety",
+    "comfort"
+  ],
+  "command": "scripts/compose_goal_exam.py --model openai/gpt-6-luna --empirical-redundancy results/goal_exam_full/redundancy/empirical__navtest_full_logsplit_v2.json --seed 0 --budget-usd 5 --budget-ledger results/goal_exam/exams/budget/gpt6luna_6planners_20261016.jsonl --repeats 5",
+  "frozen_exam": {
+    "exam_id": "navtest_full_common",
+    "version": "v1",
+    "manifest": "/home/ubuntu/evaluation/results/goal_exam/frozen_exams/navtest_full_common/v1.json",
+    "sha256": "11e044dc89503529d6edcc94dd5daf84b16eba90c3367da5a95ecb6d19ecd9cd",
+    "group": "20261022T050803Z_openai-gpt-6-luna__x5"
+  }
+}

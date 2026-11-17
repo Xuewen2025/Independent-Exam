@@ -1,0 +1,144 @@
+# independent_examiner/stage1_goal_definition/v2/banks/rule_compliance.yaml
+#
+# IE v2, Stage 1: Goal Evidence Bank for g = rule_compliance. Same contract as banks/safety.yaml: the composer can
+# only select these `metric_name`s.
+#
+# Conventions (see independent_examiner/stage4_evidence/metrics/rules/):
+#   - ego motion = the `pdm_simulated` trajectory (41 samples @ 10 Hz), ego footprint from the rear-axle pose;
+#   - road / rule context = stage 2 rule context (extract_rule_context.py): nuPlan map lanes and lane connectors
+#     (polygons, centerlines, posted speed limits), the LOGGED traffic-light status per lane connector at 2 Hz
+#     (t = 0 .. 4 s; the status at sample t is the latest logged status <= t), and the drivable area;
+#   - the lane ego is "on" at a sample = among lanes / connectors containing the rear axle, the one whose centerline
+#     direction is closest to ego's heading (and within max_heading_diff_deg); overlapping connectors inside an
+#     intersection are thereby told apart by direction;
+#   - a metric is NaN on a scene where it is undefined (e.g. no posted limit anywhere along the plan).
+
+goal: rule_compliance
+
+metrics:
+  - metric_name: red_light_violation
+    goal: rule_compliance
+    facet: signal_compliance
+    status: implemented
+    description: Ego enters an intersection lane while its traffic light shows red.
+    formula_or_definition: >
+      1 if at some sample t ego's front-bumper point is on a lane connector (matched by direction) that shows red at t
+      and was not already on it at t=0, else 0.
+    direction: lower_is_better
+    units: bool
+    required_signals: [ego_pose, ego_footprint, lane_connectors, traffic_light_status]
+    measurement_family: signal_state
+    lineage_root: traffic_light_compliance
+    applicable_scenarios: [red_light_ahead]
+    implementation_path: independent_examiner/stage4_evidence/metrics/rules/signals.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+    params: {max_heading_diff_deg: 45.0}
+
+  - metric_name: red_light_entry_speed
+    goal: rule_compliance
+    facet: signal_compliance
+    status: implemented
+    description: Speed at which ego enters a red intersection lane (0 if it does not), i.e. how severe the violation is.
+    formula_or_definition: ego speed at the first sample of a red_light_violation, 0 if none.
+    direction: lower_is_better
+    units: m/s
+    required_signals: [ego_pose, ego_velocity, lane_connectors, traffic_light_status]
+    measurement_family: signal_state
+    lineage_root: traffic_light_compliance
+    applicable_scenarios: [red_light_ahead]
+    implementation_path: independent_examiner/stage4_evidence/metrics/rules/signals.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+    params: {max_heading_diff_deg: 45.0}
+
+  - metric_name: speed_excess_max
+    goal: rule_compliance
+    facet: speed_compliance
+    status: implemented
+    description: Largest amount by which ego exceeds the posted speed limit of the lane it is on.
+    formula_or_definition: max_t max(0, v(t) - limit(t)); samples on lanes without a posted limit are skipped; NaN if none has one.
+    direction: lower_is_better
+    units: m/s
+    required_signals: [ego_pose, ego_velocity, lanes, speed_limits]
+    measurement_family: speed_regulation
+    lineage_root: speed_limit_compliance
+    applicable_scenarios: [speed_limited]
+    implementation_path: independent_examiner/stage4_evidence/metrics/rules/speed.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+    params: {max_heading_diff_deg: 45.0}
+
+  - metric_name: overspeed_distance
+    goal: rule_compliance
+    facet: speed_compliance
+    status: implemented
+    description: Distance-equivalent of speeding over the horizon (how much and how long ego is above the limit).
+    formula_or_definition: sum_t max(0, v(t) - limit(t)) * dt over samples with a posted limit; NaN if none has one.
+    direction: lower_is_better
+    units: m
+    required_signals: [ego_pose, ego_velocity, lanes, speed_limits]
+    measurement_family: speed_regulation
+    lineage_root: speed_limit_compliance
+    applicable_scenarios: [speed_limited]
+    implementation_path: independent_examiner/stage4_evidence/metrics/rules/speed.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+    params: {max_heading_diff_deg: 45.0}
+
+  - metric_name: drivable_area_margin
+    goal: rule_compliance
+    facet: lane_road_discipline
+    status: implemented
+    description: Smallest distance between ego's footprint and the boundary of the drivable area (negative = outside).
+    formula_or_definition: >
+      min over t and the 4 footprint corners of the signed distance to the drivable-area boundary
+      (+ inside, - outside), capped to [-cap_m, cap_m].
+    direction: higher_is_better
+    units: m
+    required_signals: [ego_pose, ego_footprint, drivable_area]
+    measurement_family: road_geometry
+    lineage_root: drivable_area_compliance
+    applicable_scenarios: [road_edge, intersection, lane_following]
+    implementation_path: independent_examiner/stage4_evidence/metrics/rules/road.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+    params: {cap_m: 3.0}
+
+  - metric_name: wrong_way_distance
+    goal: rule_compliance
+    facet: lane_road_discipline
+    status: implemented
+    description: Distance ego travels against the direction of the lanes it is on.
+    formula_or_definition: >
+      sum of the distance travelled over samples where every lane containing the rear axle points against ego's
+      heading (|heading difference| > min_opposite_deg) and none matches it.
+    direction: lower_is_better
+    units: m
+    required_signals: [ego_pose, lanes]
+    measurement_family: lane_direction
+    lineage_root: driving_direction_compliance
+    applicable_scenarios: [lane_following, intersection]
+    implementation_path: independent_examiner/stage4_evidence/metrics/rules/road.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+    params: {min_opposite_deg: 135.0}
+
+  - metric_name: lane_center_offset
+    goal: rule_compliance
+    facet: lane_road_discipline
+    status: implemented
+    description: Mean lateral distance of ego from the centreline of the lane it is on, outside intersections.
+    formula_or_definition: >
+      mean over samples on a lane (not a connector, matched by direction) of the lateral distance of the rear axle to
+      that lane's centreline; NaN if fewer than min_samples such samples.
+    direction: lower_is_better
+    units: m
+    required_signals: [ego_pose, lanes]
+    measurement_family: lane_geometry
+    lineage_root: lane_keeping
+    applicable_scenarios: [lane_following]
+    implementation_path: independent_examiner/stage4_evidence/metrics/rules/road.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+    params: {max_heading_diff_deg: 45.0, min_samples: 10}

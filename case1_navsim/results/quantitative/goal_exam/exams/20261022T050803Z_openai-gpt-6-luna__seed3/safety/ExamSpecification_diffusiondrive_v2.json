@@ -1,0 +1,258 @@
+{
+  "exam_spec_version": 2,
+  "goal": "safety",
+  "planner": "diffusiondrive_v2",
+  "excluded_metrics": [
+    {
+      "metric": "ttc_min",
+      "reason": "overlap_type=deterministic_transformation;training_overlap_score>=0.8;llm_decision=exclude",
+      "training_overlap_score": 0.9,
+      "overlap_type": "deterministic_transformation"
+    },
+    {
+      "metric": "perturbation_failure_rate",
+      "reason": "overlap_type=deterministic_transformation;training_overlap_score>=0.8;llm_decision=exclude",
+      "training_overlap_score": 0.95,
+      "overlap_type": "deterministic_transformation"
+    }
+  ],
+  "common_exam": [
+    {
+      "metric": "min_clearance",
+      "facet": "risk_exposure",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "Measures the minimum spatial separation from agents and covers all listed informative scenarios, providing broad risk-exposure coverage."
+    },
+    {
+      "metric": "imposed_agent_deceleration",
+      "facet": "interaction_burden",
+      "scenarios": [
+        "crossing",
+        "dense_interaction",
+        "merge"
+      ],
+      "reason": "Captures evasive burden imposed on other agents, complementing ego-focused measures while having lower training overlap than the alternative interaction-burden metric."
+    },
+    {
+      "metric": "recovery_margin",
+      "facet": "recoverability",
+      "scenarios": [
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "Directly measures remaining distance under a deteriorating-situation braking counterfactual and covers all listed informative scenarios."
+    }
+  ],
+  "independent_extension": [
+    {
+      "metric": "pet_min",
+      "facet": "risk_exposure",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "following",
+        "merge"
+      ],
+      "reason": "Adds a temporal conflict-gap measure with lower training overlap than proximity_risk_exposure, and is less redundant with the common risk_exposure metric."
+    },
+    {
+      "metric": "ego_evasive_severity",
+      "facet": "interaction_burden",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "Measures evasive effort demanded of ego, complementing the common metric of deceleration imposed on other agents."
+    }
+  ],
+  "coverage": {
+    "risk_exposure": true,
+    "interaction_burden": true,
+    "recoverability": true
+  },
+  "coverage_map": {
+    "min_clearance": {
+      "risk_exposure": 0.9,
+      "interaction_burden": 0.05,
+      "recoverability": 0.1
+    },
+    "imposed_agent_deceleration": {
+      "risk_exposure": 0.4,
+      "interaction_burden": 1.0,
+      "recoverability": 0.15
+    },
+    "recovery_margin": {
+      "risk_exposure": 0.65,
+      "interaction_burden": 0.25,
+      "recoverability": 1.0
+    },
+    "pet_min": {
+      "risk_exposure": 0.85,
+      "interaction_burden": 0.1,
+      "recoverability": 0.05
+    },
+    "ego_evasive_severity": {
+      "risk_exposure": 0.4,
+      "interaction_burden": 1.0,
+      "recoverability": 0.2
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "min_clearance|recovery_margin": {
+        "redundancy": 0.5,
+        "relation": "shared_principle",
+        "reason": "Both depend on footprint gaps, but recovery_margin adjusts a forward-corridor gap by the distance required under a braking counterfactual."
+      },
+      "min_clearance|pet_min": {
+        "redundancy": 0.35,
+        "relation": "partial_overlap",
+        "reason": "Both use footprint interactions over time, but PET measures separation in time between shared-space occupancies and min_clearance measures spatial distance."
+      },
+      "imposed_agent_deceleration|min_clearance": {
+        "redundancy": 0.35,
+        "relation": "partial_overlap",
+        "reason": "Both use ego-agent geometry, but min_clearance measures the smallest gap generally while imposed_agent_deceleration combines a directional corridor, closing speed, and gap."
+      },
+      "imposed_agent_deceleration|recovery_margin": {
+        "redundancy": 0.45,
+        "relation": "shared_principle",
+        "reason": "Both use agent motion and forward-interaction geometry, but imposed_agent_deceleration estimates braking forced on an agent while recovery_margin evaluates ego's counterfactual braking margin."
+      },
+      "imposed_agent_deceleration|pet_min": {
+        "redundancy": 0.2,
+        "relation": "partial_overlap",
+        "reason": "Both involve ego-agent interactions, but PET measures timing of shared-space occupancy while imposed_agent_deceleration measures braking demand imposed on an agent."
+      },
+      "pet_min|recovery_margin": {
+        "redundancy": 0.2,
+        "relation": "partial_overlap",
+        "reason": "Both are interaction-related safety measures, but PET uses occupancy timing and recovery_margin uses a forward-corridor braking counterfactual."
+      },
+      "ego_evasive_severity|min_clearance": {
+        "redundancy": 0.2,
+        "relation": "partial_overlap",
+        "reason": "Both can be affected by close interactions, but min_clearance measures spatial separation and ego_evasive_severity measures ego's evasive effort or required deceleration."
+      },
+      "ego_evasive_severity|imposed_agent_deceleration": {
+        "redundancy": 0.55,
+        "relation": "shared_principle",
+        "reason": "Both quantify deceleration demand arising from interactions, but ego_evasive_severity measures demand on ego and imposed_agent_deceleration measures demand on another agent."
+      },
+      "ego_evasive_severity|recovery_margin": {
+        "redundancy": 0.3,
+        "relation": "partial_overlap",
+        "reason": "Both concern responses to potential conflicts, but ego_evasive_severity measures evasive demand while recovery_margin measures remaining distance under a braking counterfactual."
+      },
+      "ego_evasive_severity|pet_min": {
+        "redundancy": 0.2,
+        "relation": "partial_overlap",
+        "reason": "Both may reflect an interaction encounter, but PET measures temporal separation and ego_evasive_severity measures the resulting or required ego response."
+      }
+    },
+    "empirical": {
+      "min_clearance|recovery_margin": 0.6409615939285369,
+      "min_clearance|pet_min": 0.538769126026402,
+      "imposed_agent_deceleration|min_clearance": 0.39060248703438627,
+      "imposed_agent_deceleration|recovery_margin": 0.2644853837054393,
+      "imposed_agent_deceleration|pet_min": 0.11783467297742879,
+      "pet_min|recovery_margin": 0.40732163050308245,
+      "ego_evasive_severity|min_clearance": 0.5359908214512403,
+      "ego_evasive_severity|imposed_agent_deceleration": 0.22655121630454406,
+      "ego_evasive_severity|recovery_margin": 0.7326281765353573,
+      "ego_evasive_severity|pet_min": 0.4808114453960644
+    },
+    "empirical_source": "/home/ubuntu/evaluation/results/goal_exam_full/redundancy/empirical__navtest_full_logsplit_v2.json"
+  },
+  "provenance": {
+    "requested_model": "openai/gpt-6-luna",
+    "served_models": [
+      "openai/gpt-6-luna"
+    ],
+    "temperature": 0.0,
+    "seed": 3,
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "ablation": {
+      "skip_decontamination": false,
+      "skip_coverage_constraints": false
+    },
+    "common_exam_planners": [
+      "constant_velocity",
+      "ego_status_mlp",
+      "transfuser",
+      "ltf",
+      "diffusiondrive",
+      "diffusiondrive_v2"
+    ],
+    "excluded_from_common_exam": [
+      "perturbation_failure_rate",
+      "ttc_min"
+    ],
+    "not_candidates": [],
+    "empirical_audit": {
+      "status": "audited",
+      "definition": "max |Spearman rho| over selected pairs covering a common facet (C >= tau_f); 0 if no such pair",
+      "chosen_penalty": 0.0,
+      "best_feasible_penalty_same_priority_level": 0.0,
+      "chosen_is_empirically_optimal": true,
+      "empirically_optimal_exams": [
+        [
+          "ego_evasive_severity",
+          "min_clearance",
+          "recovery_margin"
+        ],
+        [
+          "ego_evasive_severity",
+          "pet_min",
+          "recovery_margin"
+        ],
+        [
+          "ego_evasive_severity",
+          "proximity_risk_exposure",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "min_clearance",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "pet_min",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "proximity_risk_exposure",
+          "recovery_margin"
+        ]
+      ],
+      "feasible_exams_at_level": 6
+    },
+    "llm_call_log_dir": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T050803Z_openai-gpt-6-luna__seed3/safety/llm_calls",
+    "bank_sha256": "a1869c0fdb8461f352e77ede927f4ae3af85604ecdeace37332e878b3690a597",
+    "card_sha256": {
+      "constant_velocity": "ec3e924e365358963876e65c1faf6ce456a656aa8aecc42b92163d60267a940e",
+      "diffusiondrive": "7d8f0560aa3f989182e1560aee87db46a61a883180e54797bbdb063c6e9773c7",
+      "diffusiondrive_v2": "20591c6c9ce8aa10a167b7f6eb4dbf6c5e4a6fd27c4442927fadea71caad7fd9",
+      "ego_status_mlp": "8a02a80b044ad6eea6103483a773aec6e21f6f477ece523b1ac68b7fec2f8bad",
+      "ltf": "65d7a5ba0286766b644c44632927619ef3cdc4c4f969bc87d211b8254e466d22",
+      "transfuser": "a15cc4c3e55964fee83fb2ceda5ade60e4fda8272b255ae2b19d1e91dfdd6a9b"
+    },
+    "composed_utc": "2026-10-22T05:51:27.039841Z"
+  }
+}

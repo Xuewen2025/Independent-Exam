@@ -1,0 +1,47 @@
+[2026-11-12T09:08:17Z] start effpair__diffusiondrive__transfuser
+[compose] 20261112T090817Z_openai-gpt-6-luna__effpair__diffusiondrive__transfuser__v3__seed0 efficiency: common exam = [('speedup_utilisation', 'speed_utilisation'), ('hesitation_time', 'hesitation'), ('headway_excess', 'following_gap')]
+[compose] efficiency/diffusiondrive: excluded=[] extension=[]
+[compose] efficiency/transfuser: excluded=[] extension=[]
+[compose] wrote /home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T090817Z_openai-gpt-6-luna__effpair__diffusiondrive__transfuser__v3__seed0
+[compose] 20261112T090817Z_openai-gpt-6-luna__effpair__diffusiondrive__transfuser__v3__seed1 efficiency: common exam = [('flow_utilisation', 'speed_utilisation'), ('unnecessary_decel', 'hesitation'), ('headway_excess', 'following_gap')]
+[compose] efficiency/diffusiondrive: excluded=[] extension=[]
+[compose] efficiency/transfuser: excluded=[] extension=[]
+[compose] wrote /home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T090817Z_openai-gpt-6-luna__effpair__diffusiondrive__transfuser__v3__seed1
+[compose] 20261112T090817Z_openai-gpt-6-luna__effpair__diffusiondrive__transfuser__v3__seed2 efficiency: common exam = [('speedup_utilisation', 'speed_utilisation'), ('hesitation_time', 'hesitation'), ('headway_excess', 'following_gap')]
+[compose] efficiency/diffusiondrive: excluded=[] extension=[]
+[compose] efficiency/transfuser: excluded=[] extension=[]
+[compose] wrote /home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T090817Z_openai-gpt-6-luna__effpair__diffusiondrive__transfuser__v3__seed2
+Traceback (most recent call last):
+  File "/home/ubuntu/evaluation/independent_examiner/stage6_exam_composition/llm_client.py", line 135, in _post_with_retries
+    with urllib.request.urlopen(req, timeout=self.cfg.get("timeout_s", 300)) as resp:
+  File "/home/ubuntu/miniconda3/envs/navsim/lib/python3.9/urllib/request.py", line 214, in urlopen
+    return opener.open(url, data, timeout)
+  File "/home/ubuntu/miniconda3/envs/navsim/lib/python3.9/urllib/request.py", line 523, in open
+    response = meth(req, response)
+  File "/home/ubuntu/miniconda3/envs/navsim/lib/python3.9/urllib/request.py", line 632, in http_response
+    response = self.parent.error(
+  File "/home/ubuntu/miniconda3/envs/navsim/lib/python3.9/urllib/request.py", line 561, in error
+    return self._call_chain(*args)
+  File "/home/ubuntu/miniconda3/envs/navsim/lib/python3.9/urllib/request.py", line 494, in _call_chain
+    result = func(*args)
+  File "/home/ubuntu/miniconda3/envs/navsim/lib/python3.9/urllib/request.py", line 641, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/ubuntu/evaluation/independent_examiner/stage6_exam_composition/compose_goal_exam.py", line 120, in <module>
+    main()
+  File "/home/ubuntu/evaluation/independent_examiner/stage6_exam_composition/compose_goal_exam.py", line 100, in main
+    specs = compose_goal(goal, planners, run_cfg, out)
+  File "/home/ubuntu/evaluation/independent_examiner/stage6_exam_composition/exam_composer.py", line 216, in compose_goal
+    semantic = analyze_semantic_redundancy(client, goal, candidates)
+  File "/home/ubuntu/evaluation/independent_examiner/stage6_exam_composition/redundancy_analyzer.py", line 38, in analyze_semantic_redundancy
+    resp = client.chat(redundancy_messages(goal, candidates), call_name=f"redundancy_{goal.name}")
+  File "/home/ubuntu/evaluation/independent_examiner/stage6_exam_composition/llm_client.py", line 100, in chat
+    raw = self._post_with_retries(body, record)
+  File "/home/ubuntu/evaluation/independent_examiner/stage6_exam_composition/llm_client.py", line 144, in _post_with_retries
+    raise LLMError(f"HTTP {exc.code} from {self.cfg['base_url']}: {payload}") from exc
+independent_examiner.stage6_exam_composition.llm_client.LLMError: HTTP 403 from https://openrouter.ai/api/v1/chat/completions: {"error":{"message":"Key limit exceeded (total limit). Manage it using https://openrouter.ai/workspaces/default/keys/7dfb789a35a1b979a59239da11cbbf4da54efea87600c281ba6a0e3610333c30 $5.01 of $5.00 used; does not reset.","code":403,"metadata":{"limit_source":"openrouter_key_limit","remedy_hint":"Raise or remove this API key's usage limit at https://openrouter.ai/settings/keys, or use a key without a limit.","scope":"key_limit","limit_usd":5,"spend_usd":5.01065255,"resets_at":null}}}
+compose failed

@@ -1,0 +1,229 @@
+{
+  "exam_spec_version": 2,
+  "goal": "safety",
+  "planner": "ltf",
+  "excluded_metrics": [],
+  "common_exam": [
+    {
+      "metric": "ttc_min",
+      "facet": "risk_exposure",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "Measures minimum time-to-collision across a broad set of agent interactions, adding a temporal risk measure beyond the planner's imitation objectives."
+    },
+    {
+      "metric": "imposed_agent_deceleration",
+      "facet": "interaction_burden",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "Captures evasive effort imposed on other agents, complementing ego-centered risk measures."
+    },
+    {
+      "metric": "perturbation_failure_rate",
+      "facet": "recoverability",
+      "scenarios": [
+        "any_scene",
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "Tests counterfactual robustness under waypoint perturbations and applies broadly across scenarios."
+    },
+    {
+      "metric": "road_departure_depth",
+      "facet": "road_departure",
+      "scenarios": [
+        "any_scene",
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "Directly measures how far the ego footprint leaves the drivable area."
+    }
+  ],
+  "independent_extension": [],
+  "coverage": {
+    "risk_exposure": true,
+    "interaction_burden": true,
+    "recoverability": true,
+    "road_departure": true
+  },
+  "coverage_map": {
+    "ttc_min": {
+      "risk_exposure": 0.95,
+      "interaction_burden": 0.05,
+      "recoverability": 0.15,
+      "road_departure": 0.0
+    },
+    "imposed_agent_deceleration": {
+      "risk_exposure": 0.35,
+      "interaction_burden": 0.95,
+      "recoverability": 0.05,
+      "road_departure": 0.0
+    },
+    "perturbation_failure_rate": {
+      "risk_exposure": 0.4,
+      "interaction_burden": 0.05,
+      "recoverability": 0.95,
+      "road_departure": 0.65
+    },
+    "road_departure_depth": {
+      "risk_exposure": 0.05,
+      "interaction_burden": 0.0,
+      "recoverability": 0.05,
+      "road_departure": 0.98
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "imposed_agent_deceleration|ttc_min": {
+        "redundancy": 0.35,
+        "relation": "partial_overlap",
+        "reason": "Both identify potentially hazardous interactions, but imposed_agent_deceleration quantifies the braking demand placed on another agent rather than collision timing."
+      },
+      "imposed_agent_deceleration|perturbation_failure_rate": {
+        "redundancy": 0.25,
+        "relation": "partial_overlap",
+        "reason": "A perturbed trajectory could impose braking demand on another agent, but perturbation_failure_rate tests re-simulated collision and road-departure failures."
+      },
+      "imposed_agent_deceleration|road_departure_depth": {
+        "redundancy": 0.15,
+        "relation": "distinct",
+        "reason": "Imposed_agent_deceleration measures interaction burden on other agents, whereas road_departure_depth measures ego's excursion beyond the drivable area."
+      },
+      "perturbation_failure_rate|ttc_min": {
+        "redundancy": 0.35,
+        "relation": "partial_overlap",
+        "reason": "Collisions can contribute to perturbation failures, but that metric tests waypoint robustness through re-simulation and also includes road departures."
+      },
+      "perturbation_failure_rate|road_departure_depth": {
+        "redundancy": 0.55,
+        "relation": "partial_overlap",
+        "reason": "Road departure is one of the perturbation_failure_rate failure conditions, but that metric concerns perturbed re-simulations while road_departure_depth measures the executed trajectory."
+      },
+      "road_departure_depth|ttc_min": {
+        "redundancy": 0.1,
+        "relation": "distinct",
+        "reason": "TTC measures conflict timing with other agents, whereas road_departure_depth measures excursion beyond the drivable area."
+      }
+    },
+    "empirical": {
+      "imposed_agent_deceleration|ttc_min": 0.3424737491766668,
+      "imposed_agent_deceleration|perturbation_failure_rate": 0.06133726244536798,
+      "imposed_agent_deceleration|road_departure_depth": 0.13454022889603384,
+      "perturbation_failure_rate|ttc_min": 0.175075761957857,
+      "perturbation_failure_rate|road_departure_depth": 0.5532262174034861,
+      "road_departure_depth|ttc_min": 0.13999014397703372
+    },
+    "empirical_source": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam_full_v3/redundancy/empirical__navtest_full_logsplit_v2.json"
+  },
+  "provenance": {
+    "requested_model": "openai/gpt-6-luna",
+    "served_models": [
+      "openai/gpt-6-luna"
+    ],
+    "temperature": 0.0,
+    "seed": 3,
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "ablation": {
+      "skip_decontamination": false,
+      "skip_coverage_constraints": false
+    },
+    "common_exam_planners": [
+      "constant_velocity",
+      "ltf"
+    ],
+    "group_exam": {
+      "planners": [
+        "constant_velocity",
+        "ltf"
+      ],
+      "min_exam_metrics": 3,
+      "dropped_facets": []
+    },
+    "excluded_from_common_exam": [],
+    "not_candidates": [],
+    "empirical_audit": {
+      "status": "audited",
+      "definition": "max |Spearman rho| over selected pairs covering a common facet (C >= tau_f); 0 if no such pair",
+      "chosen_penalty": 0.0,
+      "best_feasible_penalty_same_priority_level": 0.0,
+      "chosen_is_empirically_optimal": true,
+      "empirically_optimal_exams": [
+        [
+          "ego_evasive_severity",
+          "min_clearance",
+          "perturbation_failure_rate",
+          "road_departure_depth"
+        ],
+        [
+          "ego_evasive_severity",
+          "perturbation_failure_rate",
+          "pet_min",
+          "road_departure_depth"
+        ],
+        [
+          "ego_evasive_severity",
+          "perturbation_failure_rate",
+          "proximity_risk_exposure",
+          "road_departure_depth"
+        ],
+        [
+          "ego_evasive_severity",
+          "perturbation_failure_rate",
+          "road_departure_depth",
+          "ttc_min"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "min_clearance",
+          "perturbation_failure_rate",
+          "road_departure_depth"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "perturbation_failure_rate",
+          "pet_min",
+          "road_departure_depth"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "perturbation_failure_rate",
+          "proximity_risk_exposure",
+          "road_departure_depth"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "perturbation_failure_rate",
+          "road_departure_depth",
+          "ttc_min"
+        ]
+      ],
+      "feasible_exams_at_level": 16
+    },
+    "llm_call_log_dir": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261103T032923Z_openai-gpt-6-luna__pair__constant_velocity__ltf__seed3/safety/llm_calls",
+    "bank_sha256": "9b91ddd99b0e6ab74f441b39f23c04933e2adda5e83575722a21c245827b66f0",
+    "card_sha256": {
+      "constant_velocity": "ec3e924e365358963876e65c1faf6ce456a656aa8aecc42b92163d60267a940e",
+      "ltf": "65d7a5ba0286766b644c44632927619ef3cdc4c4f969bc87d211b8254e466d22"
+    },
+    "composed_utc": "2026-11-03T03:34:59.746108Z"
+  }
+}

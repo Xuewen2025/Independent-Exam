@@ -1,0 +1,36 @@
+# Stage 2: Planner Training Card (see constant_velocity.yaml header).
+planner: diffusiondrive
+navsim_class: planners.third_party.diffusiondrive.transfuser_agent.TransfuserAgent (hustvl/DiffusionDrive)
+learned: true
+training_objectives:
+  - trajectory_imitation         # truncated diffusion over 20 k-means plan anchors, denoised towards the logged human trajectory
+training_losses:
+  - name: trajectory_cls_focal
+    definition: sigmoid focal loss classifying which plan anchor is closest to the logged human trajectory
+    weight: 10.0                 # trajectory_cls_weight
+  - name: trajectory_reg_l1
+    definition: L1 between the best-anchor denoised trajectory and the logged human future poses
+    weight: 8.0                  # trajectory_reg_weight; trajectory_loss = 10*focal + 8*L1, scaled by trajectory_weight 12 in transfuser_loss
+  - name: agent_classification
+    definition: Hungarian-matched BCE on agent existence (object detection head)
+    weight: 10.0
+  - name: agent_box_l1
+    definition: Hungarian-matched L1 on agent 2D boxes
+    weight: 1.0
+  - name: bev_semantic_ce
+    definition: Cross-entropy on the BEV semantic segmentation map
+    weight: 14.0
+explicit_metrics: []             # no benchmark metric appears in the loss
+reward_terms: []
+auxiliary_losses:
+  - object_detection
+  - bev_semantic_segmentation
+inputs: [front_cameras, lidar, ego_velocity, ego_acceleration, driving_command]
+training_data: navtrain (OpenScene)
+checkpoint_selection_criterion: unknown   # released checkpoint "88p1_PDMS" is named after its navtest PDMS; selection procedure not documented
+declared_goal: none
+evidence:
+  - planners/third_party/diffusiondrive/transfuser_loss.py::transfuser_loss
+  - planners/third_party/diffusiondrive/modules/multimodal_loss.py::LossComputer (focal cls + L1 reg)
+  - planners/third_party/diffusiondrive/transfuser_config.py (loss weights)
+  - huggingface.co/hustvl/DiffusionDrive diffusiondrive_navsim_88p1_PDMS

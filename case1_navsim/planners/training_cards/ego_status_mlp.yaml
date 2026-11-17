@@ -1,0 +1,21 @@
+# Stage 2: Planner Training Card (see constant_velocity.yaml header).
+planner: ego_status_mlp
+navsim_class: navsim.agents.ego_status_mlp_agent.EgoStatusMLPAgent
+learned: true
+training_objectives:
+  - trajectory_imitation         # regress the logged human future trajectory
+training_losses:
+  - name: trajectory_l1
+    definition: L1 between predicted and logged human future poses (x, y, heading), 8 poses @ 0.5 s
+    weight: 1.0
+explicit_metrics: []             # no benchmark metric appears in the loss
+reward_terms: []
+auxiliary_losses: []
+inputs: [ego_velocity, ego_acceleration, driving_command]   # "blind": no perception input
+training_data: navtrain (OpenScene), per official NAVSIM training config
+checkpoint_selection_criterion: unknown   # official checkpoint (seed 0); selection procedure not documented
+declared_goal: none
+evidence:
+  - navsim/agents/ego_status_mlp_agent.py::compute_loss (torch.nn.functional.l1_loss)
+  - navsim/planning/script/config/common/agent/ego_status_mlp_agent.yaml (hidden_layer_dim 512, lr 1e-4)
+  - huggingface.co/autonomousvision/navsim_baselines ego_status_mlp_seed_0.ckpt

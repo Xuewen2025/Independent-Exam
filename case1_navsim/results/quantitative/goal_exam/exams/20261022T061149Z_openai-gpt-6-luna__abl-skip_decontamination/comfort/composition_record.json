@@ -1,0 +1,480 @@
+{
+  "goal": "comfort",
+  "ablation": {
+    "skip_decontamination": true,
+    "skip_coverage_constraints": false
+  },
+  "started_utc": "2026-10-22T06:16:31.160461Z",
+  "lineage": null,
+  "redundancy": {
+    "semantic": {
+      "lon_accel_rms|lon_jerk_rms": {
+        "metric_a": "lon_accel_rms",
+        "metric_b": "lon_jerk_rms",
+        "redundancy": 0.55,
+        "relation": "shared_principle",
+        "reason": "Both measure longitudinal ride smoothness from ego acceleration, but one captures acceleration magnitude and the other its rate of change.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "lon_accel_rms|peak_braking": {
+        "metric_a": "lon_accel_rms",
+        "metric_b": "peak_braking",
+        "redundancy": 0.65,
+        "relation": "shared_principle",
+        "reason": "Both use longitudinal acceleration and respond to deceleration, but one measures average magnitude across the horizon while the other isolates the strongest braking.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "lat_accel_rms|lon_accel_rms": {
+        "metric_a": "lat_accel_rms",
+        "metric_b": "lon_accel_rms",
+        "redundancy": 0.08,
+        "relation": "distinct",
+        "reason": "They measure acceleration smoothness along different axes using different signals and capture largely independent motion.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "lat_jerk_rms|lon_accel_rms": {
+        "metric_a": "lat_jerk_rms",
+        "metric_b": "lon_accel_rms",
+        "redundancy": 0.05,
+        "relation": "distinct",
+        "reason": "Longitudinal acceleration magnitude and lateral acceleration change describe different motion axes and failure modes.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "heading_jitter|lon_accel_rms": {
+        "metric_a": "heading_jitter",
+        "metric_b": "lon_accel_rms",
+        "redundancy": 0.03,
+        "relation": "distinct",
+        "reason": "Longitudinal acceleration magnitude does not directly measure back-and-forth yaw-rate oscillation.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "curvature_variation|lon_accel_rms": {
+        "metric_a": "curvature_variation",
+        "metric_b": "lon_accel_rms",
+        "redundancy": 0.03,
+        "relation": "distinct",
+        "reason": "Longitudinal acceleration magnitude and path-curvature variability assess different behaviors from different signals.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "lon_jerk_rms|peak_braking": {
+        "metric_a": "lon_jerk_rms",
+        "metric_b": "peak_braking",
+        "redundancy": 0.32,
+        "relation": "partial_overlap",
+        "reason": "Both concern longitudinal acceleration behavior, but jerk measures its temporal change whereas peak braking measures the strongest deceleration.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "lat_accel_rms|lon_jerk_rms": {
+        "metric_a": "lat_accel_rms",
+        "metric_b": "lon_jerk_rms",
+        "redundancy": 0.06,
+        "relation": "distinct",
+        "reason": "Longitudinal jerk and lateral acceleration represent different axes and different comfort failure modes.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "lat_jerk_rms|lon_jerk_rms": {
+        "metric_a": "lat_jerk_rms",
+        "metric_b": "lon_jerk_rms",
+        "redundancy": 0.18,
+        "relation": "shared_principle",
+        "reason": "Both measure the rate of change of acceleration, but in separate axes using different signals.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "heading_jitter|lon_jerk_rms": {
+        "metric_a": "heading_jitter",
+        "metric_b": "lon_jerk_rms",
+        "redundancy": 0.1,
+        "relation": "distinct",
+        "reason": "Longitudinal acceleration jerk and yaw-rate oscillation capture different motion components and behaviors.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "curvature_variation|lon_jerk_rms": {
+        "metric_a": "curvature_variation",
+        "metric_b": "lon_jerk_rms",
+        "redundancy": 0.08,
+        "relation": "distinct",
+        "reason": "Longitudinal jerk does not directly measure variability in the moving path's curvature.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "lat_accel_rms|peak_braking": {
+        "metric_a": "lat_accel_rms",
+        "metric_b": "peak_braking",
+        "redundancy": 0.06,
+        "relation": "distinct",
+        "reason": "The strongest longitudinal deceleration and RMS lateral acceleration measure separate axes and distinct events.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "lat_jerk_rms|peak_braking": {
+        "metric_a": "lat_jerk_rms",
+        "metric_b": "peak_braking",
+        "redundancy": 0.04,
+        "relation": "distinct",
+        "reason": "Peak braking captures longitudinal deceleration intensity, whereas lateral jerk captures changes in lateral acceleration.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "heading_jitter|peak_braking": {
+        "metric_a": "heading_jitter",
+        "metric_b": "peak_braking",
+        "redundancy": 0.02,
+        "relation": "distinct",
+        "reason": "Peak braking and yaw-rate oscillation measure unrelated motion behaviors.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "curvature_variation|peak_braking": {
+        "metric_a": "curvature_variation",
+        "metric_b": "peak_braking",
+        "redundancy": 0.02,
+        "relation": "distinct",
+        "reason": "Peak longitudinal deceleration does not directly assess path-curvature variability.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "lat_accel_rms|lat_jerk_rms": {
+        "metric_a": "lat_accel_rms",
+        "metric_b": "lat_jerk_rms",
+        "redundancy": 0.55,
+        "relation": "shared_principle",
+        "reason": "Both assess lateral ride smoothness from lateral motion, but one measures acceleration magnitude and the other its temporal change.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "heading_jitter|lat_accel_rms": {
+        "metric_a": "heading_jitter",
+        "metric_b": "lat_accel_rms",
+        "redundancy": 0.4,
+        "relation": "partial_overlap",
+        "reason": "Yaw-rate oscillations can contribute to lateral acceleration variation, but lateral acceleration RMS also reflects non-oscillatory turning and speed.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "curvature_variation|lat_accel_rms": {
+        "metric_a": "curvature_variation",
+        "metric_b": "lat_accel_rms",
+        "redundancy": 0.43,
+        "relation": "partial_overlap",
+        "reason": "Both respond to turning behavior derived from velocity and yaw rate, but curvature variability and lateral acceleration magnitude are distinct quantities.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "heading_jitter|lat_jerk_rms": {
+        "metric_a": "heading_jitter",
+        "metric_b": "lat_jerk_rms",
+        "redundancy": 0.4,
+        "relation": "partial_overlap",
+        "reason": "Yaw-rate oscillations may cause lateral jerk, but lateral jerk also responds to other changes in speed and turning.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "curvature_variation|lat_jerk_rms": {
+        "metric_a": "curvature_variation",
+        "metric_b": "lat_jerk_rms",
+        "redundancy": 0.34,
+        "relation": "partial_overlap",
+        "reason": "Changing path curvature can contribute to lateral jerk, but the measures capture different aspects of the trajectory.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      },
+      "curvature_variation|heading_jitter": {
+        "metric_a": "curvature_variation",
+        "metric_b": "heading_jitter",
+        "redundancy": 0.63,
+        "relation": "shared_principle",
+        "reason": "Both target oscillatory or variable path geometry using yaw-related signals, but one measures yaw-rate back-and-forth change and the other curvature spread.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/comfort/llm_calls/01_redundancy_comfort.json"
+      }
+    },
+    "empirical": {
+      "source": "/home/ubuntu/evaluation/results/goal_exam_full/redundancy/empirical__navtest_full_logsplit_v2.json",
+      "scene_split": "navtest_full_logsplit_v2",
+      "number_of_scenes": 6077,
+      "pairs": {
+        "lon_accel_rms|lon_jerk_rms": 0.5836747650148553,
+        "lon_accel_rms|peak_braking": 0.1523063553671777,
+        "lon_jerk_rms|peak_braking": 0.2511176778717014,
+        "lat_accel_rms|lon_accel_rms": 0.28238374013833445,
+        "lat_accel_rms|lon_jerk_rms": 0.014901652627761493,
+        "lat_accel_rms|peak_braking": 0.28695916199134464,
+        "lat_accel_rms|lat_jerk_rms": 0.9856323252036181,
+        "lat_jerk_rms|lon_accel_rms": 0.30439570412687217,
+        "lat_jerk_rms|lon_jerk_rms": 0.020403399302649245,
+        "lat_jerk_rms|peak_braking": 0.26627839821218946,
+        "heading_jitter|lon_accel_rms": 0.24111608360289752,
+        "heading_jitter|lon_jerk_rms": 0.01921446312740782,
+        "heading_jitter|peak_braking": 0.16784416621609696,
+        "heading_jitter|lat_accel_rms": 0.8134158785784232,
+        "heading_jitter|lat_jerk_rms": 0.8557826379123703,
+        "curvature_variation|lon_accel_rms": 0.28142390980168314,
+        "curvature_variation|lon_jerk_rms": 0.010827298955731667,
+        "curvature_variation|peak_braking": 0.25326674070328375,
+        "curvature_variation|lat_accel_rms": 0.9272254734780802,
+        "curvature_variation|lat_jerk_rms": 0.9002790509604505,
+        "curvature_variation|heading_jitter": 0.723358157699759
+      }
+    }
+  },
+  "coverage": {
+    "lon_accel_rms": {
+      "longitudinal_smoothness": 0.7,
+      "lateral_smoothness": 0.0,
+      "oscillation": 0.0
+    },
+    "lon_jerk_rms": {
+      "longitudinal_smoothness": 0.7,
+      "lateral_smoothness": 0.0,
+      "oscillation": 0.0
+    },
+    "peak_braking": {
+      "longitudinal_smoothness": 0.6,
+      "lateral_smoothness": 0.0,
+      "oscillation": 0.0
+    },
+    "lat_accel_rms": {
+      "longitudinal_smoothness": 0.0,
+      "lateral_smoothness": 0.7,
+      "oscillation": 0.35
+    },
+    "lat_jerk_rms": {
+      "longitudinal_smoothness": 0.0,
+      "lateral_smoothness": 0.7,
+      "oscillation": 0.4
+    },
+    "heading_jitter": {
+      "longitudinal_smoothness": 0.0,
+      "lateral_smoothness": 0.3,
+      "oscillation": 1.0
+    },
+    "curvature_variation": {
+      "longitudinal_smoothness": 0.0,
+      "lateral_smoothness": 0.3,
+      "oscillation": 0.7
+    }
+  },
+  "scenario_assignment": {
+    "lon_accel_rms": [
+      "acceleration",
+      "braking",
+      "stop_and_go"
+    ],
+    "lon_jerk_rms": [
+      "acceleration",
+      "braking",
+      "stop_and_go"
+    ],
+    "peak_braking": [
+      "braking",
+      "stop_and_go"
+    ],
+    "lat_accel_rms": [
+      "curve",
+      "lane_change"
+    ],
+    "lat_jerk_rms": [
+      "curve",
+      "lane_change"
+    ],
+    "heading_jitter": [
+      "curve",
+      "lane_change"
+    ],
+    "curvature_variation": [
+      "curve",
+      "lane_change"
+    ]
+  },
+  "common_exam": {
+    "selection": [
+      {
+        "metric": "lon_jerk_rms",
+        "facet": "longitudinal_smoothness",
+        "scenarios": [
+          "acceleration",
+          "braking",
+          "stop_and_go"
+        ],
+        "reason": "Measures longitudinal jerk directly, capturing abrupt changes in acceleration and braking across the informative longitudinal scenarios."
+      },
+      {
+        "metric": "lat_jerk_rms",
+        "facet": "lateral_smoothness",
+        "scenarios": [
+          "curve",
+          "lane_change"
+        ],
+        "reason": "Measures lateral jerk while steering and meets the facet coverage threshold."
+      },
+      {
+        "metric": "heading_jitter",
+        "facet": "oscillation",
+        "scenarios": [
+          "curve",
+          "lane_change"
+        ],
+        "reason": "Directly measures back-and-forth yaw-rate oscillation and provides strong coverage of the oscillation facet."
+      }
+    ],
+    "rationale": "The exam uses one decontaminated metric for each required facet, with each metric meeting the coverage threshold and drawing from a different measurement family. The selected metrics directly reflect jerk, lateral steering smoothness, and oscillatory yaw behavior across their informative scenarios.",
+    "empirical_audit": {
+      "status": "audited",
+      "definition": "max |Spearman rho| over selected pairs covering a common facet (C >= tau_f); 0 if no such pair",
+      "chosen_penalty": 0.0,
+      "best_feasible_penalty_same_priority_level": 0.0,
+      "chosen_is_empirically_optimal": true,
+      "empirically_optimal_exams": [
+        [
+          "curvature_variation",
+          "lat_accel_rms",
+          "lon_accel_rms"
+        ],
+        [
+          "curvature_variation",
+          "lat_accel_rms",
+          "lon_jerk_rms"
+        ],
+        [
+          "curvature_variation",
+          "lat_jerk_rms",
+          "lon_accel_rms"
+        ],
+        [
+          "curvature_variation",
+          "lat_jerk_rms",
+          "lon_jerk_rms"
+        ],
+        [
+          "heading_jitter",
+          "lat_accel_rms",
+          "lon_accel_rms"
+        ],
+        [
+          "heading_jitter",
+          "lat_accel_rms",
+          "lon_jerk_rms"
+        ],
+        [
+          "heading_jitter",
+          "lat_jerk_rms",
+          "lon_accel_rms"
+        ],
+        [
+          "heading_jitter",
+          "lat_jerk_rms",
+          "lon_jerk_rms"
+        ]
+      ],
+      "feasible_exams_at_level": 8
+    }
+  },
+  "independent_extension": {
+    "constant_velocity": {
+      "selection": [
+        {
+          "metric": "lon_accel_rms",
+          "facet": "longitudinal_smoothness",
+          "scenarios": [
+            "acceleration",
+            "braking"
+          ],
+          "reason": "Adds evidence about sustained longitudinal acceleration magnitude, complementing the common exam's jerk measure; its acceleration lineage differs from jerk, and no training overlap is reported for constant_velocity."
+        },
+        {
+          "metric": "curvature_variation",
+          "facet": "oscillation",
+          "scenarios": [
+            "curve",
+            "lane_change"
+          ],
+          "reason": "Measures variability in path curvature, adding path-geometry evidence for wobbling beyond the common exam's heading-jitter measure; no training overlap is reported for constant_velocity."
+        }
+      ],
+      "rationale": "Both metrics meet the facet-coverage threshold and add evidence from a different measurement lineage than the corresponding common-exam metric. Their scenarios target longitudinal maneuvers and lateral path changes, respectively."
+    },
+    "diffusiondrive": {
+      "selection": [
+        {
+          "metric": "lon_accel_rms",
+          "facet": "longitudinal_smoothness",
+          "scenarios": [
+            "acceleration",
+            "braking",
+            "stop_and_go"
+          ],
+          "reason": "Adds longitudinal acceleration-magnitude evidence alongside the common jerk metric; no explicit acceleration-smoothness loss is listed in the training card, though trajectory imitation may indirectly shape it."
+        }
+      ],
+      "rationale": "Among eligible candidates, lon_accel_rms has the lowest empirical redundancy with the common metric for its facet. It also measures acceleration rather than jerk, providing supplementary evidence without duplicating the common exam."
+    },
+    "diffusiondrive_v2": {
+      "selection": [
+        {
+          "metric": "curvature_variation",
+          "facet": "oscillation",
+          "scenarios": [
+            "curve",
+            "lane_change"
+          ],
+          "reason": "Measures path-curvature variability, adding a path-geometry view of oscillation that complements heading_jitter; its redundancy is moderate rather than negligible, so it is supplementary evidence."
+        }
+      ],
+      "rationale": "curvature_variation is the eligible candidate that offers the most distinct measurement perspective on oscillation relative to the common exam. Training overlap is not specified for the surviving candidates, so this selection is based on facet coverage and redundancy evidence."
+    },
+    "ego_status_mlp": {
+      "selection": [
+        {
+          "metric": "curvature_variation",
+          "facet": "oscillation",
+          "scenarios": [
+            "curve",
+            "lane_change"
+          ],
+          "reason": "Measures path-curvature variability, adding path-geometry evidence beyond the common exam's heading_jitter; its measurement family is path_geometry."
+        }
+      ],
+      "rationale": "curvature_variation is the only eligible candidate with a measurement family distinct from the common metric for its facet. The training card documents no direct optimization of this metric."
+    },
+    "ltf": {
+      "selection": [
+        {
+          "metric": "lon_accel_rms",
+          "facet": "longitudinal_smoothness",
+          "scenarios": [
+            "acceleration",
+            "braking",
+            "stop_and_go"
+          ],
+          "reason": "Measures longitudinal acceleration magnitude rather than jerk, adding a distinct check of sustained acceleration and braking smoothness."
+        }
+      ],
+      "rationale": "lon_accel_rms meets the facet-coverage threshold and has lower redundancy with the common longitudinal metric than the other eligible candidates. The extension is supplementary evidence, not used for ranking."
+    },
+    "transfuser": {
+      "selection": [
+        {
+          "metric": "lon_accel_rms",
+          "facet": "longitudinal_smoothness",
+          "scenarios": [
+            "acceleration",
+            "braking",
+            "stop_and_go"
+          ],
+          "reason": "It measures longitudinal acceleration magnitude rather than jerk, providing distinct evidence with lower semantic redundancy and empirical correlation to the common longitudinal metric than the other eligible candidates."
+        }
+      ],
+      "rationale": "The other eligible metrics overlap more strongly with their same-facet common metrics, while peak_braking does not meet the required facet-coverage threshold."
+    }
+  }
+}

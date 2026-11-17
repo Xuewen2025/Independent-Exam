@@ -1,0 +1,641 @@
+{
+  "goal": "safety",
+  "ablation": {
+    "skip_decontamination": true,
+    "skip_coverage_constraints": false
+  },
+  "started_utc": "2026-10-22T06:11:49.139205Z",
+  "lineage": null,
+  "redundancy": {
+    "semantic": {
+      "pet_min|ttc_min": {
+        "metric_a": "pet_min",
+        "metric_b": "ttc_min",
+        "redundancy": 0.5,
+        "relation": "shared_principle",
+        "reason": "Both assess temporal proximity to other agents, but TTC extrapolates simultaneous motion while PET measures timing between shared-space occupancy.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "min_clearance|ttc_min": {
+        "metric_a": "min_clearance",
+        "metric_b": "ttc_min",
+        "redundancy": 0.55,
+        "relation": "shared_principle",
+        "reason": "Both measure ego-agent conflict proximity over the trajectory, but one uses constant-velocity time-to-collision and the other uses minimum spatial gap.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "proximity_risk_exposure|ttc_min": {
+        "metric_a": "proximity_risk_exposure",
+        "metric_b": "ttc_min",
+        "redundancy": 0.45,
+        "relation": "partial_overlap",
+        "reason": "Both respond to nearby agents and potential conflict, but TTC measures a closest temporal threat while proximity risk accumulates spatial proximity over time.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "ego_evasive_severity|ttc_min": {
+        "metric_a": "ego_evasive_severity",
+        "metric_b": "ttc_min",
+        "redundancy": 0.45,
+        "relation": "partial_overlap",
+        "reason": "Both are sensitive to conflict situations, but TTC measures temporal exposure whereas ego evasive severity measures executed or still-required evasive effort.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "imposed_agent_deceleration|ttc_min": {
+        "metric_a": "imposed_agent_deceleration",
+        "metric_b": "ttc_min",
+        "redundancy": 0.35,
+        "relation": "partial_overlap",
+        "reason": "Both can flag close interactions with moving agents, but imposed agent deceleration specifically measures the braking burden ego creates for another agent.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "recovery_margin|ttc_min": {
+        "metric_a": "recovery_margin",
+        "metric_b": "ttc_min",
+        "redundancy": 0.55,
+        "relation": "shared_principle",
+        "reason": "Both assess forward interaction risk, but TTC assumes constant velocities while recovery margin evaluates a braking counterfactual with reaction delay.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "perturbation_failure_rate|ttc_min": {
+        "metric_a": "perturbation_failure_rate",
+        "metric_b": "ttc_min",
+        "redundancy": 0.15,
+        "relation": "distinct",
+        "reason": "TTC measures executed-motion temporal exposure, whereas perturbation failure rate tests waypoint robustness through perturbed resimulation.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "min_clearance|pet_min": {
+        "metric_a": "min_clearance",
+        "metric_b": "pet_min",
+        "redundancy": 0.45,
+        "relation": "shared_principle",
+        "reason": "Both concern ego-agent spatial encounters, but PET measures timing between shared-space occupancy and minimum clearance measures the smallest spatial gap.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "pet_min|proximity_risk_exposure": {
+        "metric_a": "pet_min",
+        "metric_b": "proximity_risk_exposure",
+        "redundancy": 0.35,
+        "relation": "partial_overlap",
+        "reason": "Both are affected by agent encounters, but PET requires shared-space occupancy while proximity risk continuously accumulates nearby spatial separation.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "ego_evasive_severity|pet_min": {
+        "metric_a": "ego_evasive_severity",
+        "metric_b": "pet_min",
+        "redundancy": 0.3,
+        "relation": "partial_overlap",
+        "reason": "Both may respond to close interactions, but PET measures occupancy timing and ego evasive severity measures the effort used or required to avoid conflict.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "imposed_agent_deceleration|pet_min": {
+        "metric_a": "imposed_agent_deceleration",
+        "metric_b": "pet_min",
+        "redundancy": 0.25,
+        "relation": "partial_overlap",
+        "reason": "Both can reflect agent encounters, but imposed agent deceleration measures a specific braking demand on another agent rather than temporal separation.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "pet_min|recovery_margin": {
+        "metric_a": "pet_min",
+        "metric_b": "recovery_margin",
+        "redundancy": 0.2,
+        "relation": "partial_overlap",
+        "reason": "Both involve interactions with agents, but PET is based on shared-space timing while recovery margin evaluates a forward-braking counterfactual.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "perturbation_failure_rate|pet_min": {
+        "metric_a": "perturbation_failure_rate",
+        "metric_b": "pet_min",
+        "redundancy": 0.1,
+        "relation": "distinct",
+        "reason": "PET measures temporal separation in the executed trajectory, whereas perturbation failure rate measures robustness to waypoint perturbations.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "min_clearance|proximity_risk_exposure": {
+        "metric_a": "min_clearance",
+        "metric_b": "proximity_risk_exposure",
+        "redundancy": 0.75,
+        "relation": "shared_principle",
+        "reason": "Both use ego-agent polygon separation, but minimum clearance selects the smallest gap while proximity risk accumulates a continuous distance-weighted field.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "ego_evasive_severity|min_clearance": {
+        "metric_a": "ego_evasive_severity",
+        "metric_b": "min_clearance",
+        "redundancy": 0.35,
+        "relation": "partial_overlap",
+        "reason": "Both can be affected by close interactions, but minimum clearance measures spatial separation and ego evasive severity measures response effort or required deceleration.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "imposed_agent_deceleration|min_clearance": {
+        "metric_a": "imposed_agent_deceleration",
+        "metric_b": "min_clearance",
+        "redundancy": 0.3,
+        "relation": "partial_overlap",
+        "reason": "Both depend partly on ego-agent geometry, but imposed agent deceleration additionally measures closing speed and the burden on another agent.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "min_clearance|recovery_margin": {
+        "metric_a": "min_clearance",
+        "metric_b": "recovery_margin",
+        "redundancy": 0.4,
+        "relation": "partial_overlap",
+        "reason": "Both use spatial gap information, but recovery margin adjusts the gap for a braking counterfactual and minimum clearance does not.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "min_clearance|perturbation_failure_rate": {
+        "metric_a": "min_clearance",
+        "metric_b": "perturbation_failure_rate",
+        "redundancy": 0.15,
+        "relation": "distinct",
+        "reason": "Minimum clearance measures spatial separation on the executed trajectory, while perturbation failure rate evaluates outcomes of perturbed waypoint resimulations.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "ego_evasive_severity|proximity_risk_exposure": {
+        "metric_a": "ego_evasive_severity",
+        "metric_b": "proximity_risk_exposure",
+        "redundancy": 0.3,
+        "relation": "partial_overlap",
+        "reason": "Both can reflect interactions with nearby agents, but proximity risk measures accumulated closeness and ego evasive severity measures evasive effort or demand.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "imposed_agent_deceleration|proximity_risk_exposure": {
+        "metric_a": "imposed_agent_deceleration",
+        "metric_b": "proximity_risk_exposure",
+        "redundancy": 0.25,
+        "relation": "partial_overlap",
+        "reason": "Both are influenced by nearby-agent configurations, but imposed agent deceleration captures a directional closing-speed braking burden absent from proximity risk.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "proximity_risk_exposure|recovery_margin": {
+        "metric_a": "proximity_risk_exposure",
+        "metric_b": "recovery_margin",
+        "redundancy": 0.35,
+        "relation": "partial_overlap",
+        "reason": "Both respond to nearby agents, but proximity risk aggregates spatial proximity while recovery margin tests a particular forward-braking counterfactual.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "perturbation_failure_rate|proximity_risk_exposure": {
+        "metric_a": "perturbation_failure_rate",
+        "metric_b": "proximity_risk_exposure",
+        "redundancy": 0.15,
+        "relation": "distinct",
+        "reason": "Proximity risk measures executed-motion exposure to nearby agents, whereas perturbation failure rate measures robustness under waypoint perturbations.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "ego_evasive_severity|imposed_agent_deceleration": {
+        "metric_a": "ego_evasive_severity",
+        "metric_b": "imposed_agent_deceleration",
+        "redundancy": 0.55,
+        "relation": "shared_principle",
+        "reason": "Both quantify deceleration-related interaction burden, but one measures effort demanded of ego and the other measures braking imposed on another agent.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "ego_evasive_severity|recovery_margin": {
+        "metric_a": "ego_evasive_severity",
+        "metric_b": "recovery_margin",
+        "redundancy": 0.5,
+        "relation": "shared_principle",
+        "reason": "Both relate to braking and conflict avoidance, but ego evasive severity measures peak response demand while recovery margin measures remaining distance under a counterfactual.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "ego_evasive_severity|perturbation_failure_rate": {
+        "metric_a": "ego_evasive_severity",
+        "metric_b": "perturbation_failure_rate",
+        "redundancy": 0.2,
+        "relation": "partial_overlap",
+        "reason": "Both may reveal fragility around interactions, but ego evasive severity measures interaction effort while perturbation failure rate tests perturbed-trajectory outcomes.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "imposed_agent_deceleration|recovery_margin": {
+        "metric_a": "imposed_agent_deceleration",
+        "metric_b": "recovery_margin",
+        "redundancy": 0.45,
+        "relation": "shared_principle",
+        "reason": "Both use forward interaction geometry and braking-related quantities, but one measures braking forced on another agent and the other measures ego's counterfactual recovery distance.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "imposed_agent_deceleration|perturbation_failure_rate": {
+        "metric_a": "imposed_agent_deceleration",
+        "metric_b": "perturbation_failure_rate",
+        "redundancy": 0.15,
+        "relation": "distinct",
+        "reason": "Imposed agent deceleration measures interaction burden in the executed motion, whereas perturbation failure rate evaluates robustness through resimulation.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      },
+      "perturbation_failure_rate|recovery_margin": {
+        "metric_a": "perturbation_failure_rate",
+        "metric_b": "recovery_margin",
+        "redundancy": 0.25,
+        "relation": "partial_overlap",
+        "reason": "Both assess safety robustness beyond nominal motion, but recovery margin evaluates a specified braking counterfactual while perturbation failure rate evaluates perturbed waypoint trajectories.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T061149Z_openai-gpt-6-luna__abl-skip_decontamination/safety/llm_calls/01_redundancy_safety.json"
+      }
+    },
+    "empirical": {
+      "source": "/home/ubuntu/evaluation/results/goal_exam_full/redundancy/empirical__navtest_full_logsplit_v2.json",
+      "scene_split": "navtest_full_logsplit_v2",
+      "number_of_scenes": 6077,
+      "pairs": {
+        "pet_min|ttc_min": 0.5444577655039785,
+        "pet_min|proximity_risk_exposure": 0.27996412268545934,
+        "pet_min|recovery_margin": 0.40732163050308245,
+        "min_clearance|ttc_min": 0.6735615685202714,
+        "min_clearance|pet_min": 0.538769126026402,
+        "min_clearance|proximity_risk_exposure": 0.8786155765731366,
+        "min_clearance|recovery_margin": 0.6409615939285369,
+        "min_clearance|perturbation_failure_rate": 0.14594066141524065,
+        "proximity_risk_exposure|ttc_min": 0.543482101482059,
+        "proximity_risk_exposure|recovery_margin": 0.5642846775655566,
+        "ego_evasive_severity|ttc_min": 0.6644578233082594,
+        "ego_evasive_severity|pet_min": 0.4808114453960644,
+        "ego_evasive_severity|min_clearance": 0.5359908214512403,
+        "ego_evasive_severity|proximity_risk_exposure": 0.38394156758111586,
+        "ego_evasive_severity|imposed_agent_deceleration": 0.22655121630454406,
+        "ego_evasive_severity|recovery_margin": 0.7326281765353573,
+        "ego_evasive_severity|perturbation_failure_rate": 0.15390777258654548,
+        "imposed_agent_deceleration|ttc_min": 0.34245042693415373,
+        "imposed_agent_deceleration|pet_min": 0.11783467297742879,
+        "imposed_agent_deceleration|min_clearance": 0.39060248703438627,
+        "imposed_agent_deceleration|proximity_risk_exposure": 0.40916301338856975,
+        "imposed_agent_deceleration|recovery_margin": 0.2644853837054393,
+        "imposed_agent_deceleration|perturbation_failure_rate": 0.06128427939503952,
+        "recovery_margin|ttc_min": 0.7610993346520757,
+        "perturbation_failure_rate|ttc_min": 0.17513108781923808,
+        "perturbation_failure_rate|pet_min": 0.43842446082040026,
+        "perturbation_failure_rate|proximity_risk_exposure": 0.021600204300408467,
+        "perturbation_failure_rate|recovery_margin": 0.07056340454083308
+      }
+    }
+  },
+  "coverage": {
+    "ttc_min": {
+      "risk_exposure": 0.95,
+      "interaction_burden": 0.1,
+      "recoverability": 0.15
+    },
+    "pet_min": {
+      "risk_exposure": 0.9,
+      "interaction_burden": 0.05,
+      "recoverability": 0.05
+    },
+    "min_clearance": {
+      "risk_exposure": 0.9,
+      "interaction_burden": 0.05,
+      "recoverability": 0.1
+    },
+    "proximity_risk_exposure": {
+      "risk_exposure": 0.95,
+      "interaction_burden": 0.1,
+      "recoverability": 0.05
+    },
+    "ego_evasive_severity": {
+      "risk_exposure": 0.55,
+      "interaction_burden": 1.0,
+      "recoverability": 0.2
+    },
+    "imposed_agent_deceleration": {
+      "risk_exposure": 0.45,
+      "interaction_burden": 1.0,
+      "recoverability": 0.1
+    },
+    "recovery_margin": {
+      "risk_exposure": 0.7,
+      "interaction_burden": 0.2,
+      "recoverability": 1.0
+    },
+    "perturbation_failure_rate": {
+      "risk_exposure": 0.15,
+      "interaction_burden": 0.05,
+      "recoverability": 0.95
+    }
+  },
+  "scenario_assignment": {
+    "ttc_min": [
+      "crossing",
+      "cut_in",
+      "dense_interaction",
+      "following",
+      "merge"
+    ],
+    "pet_min": [
+      "crossing",
+      "cut_in",
+      "following",
+      "merge"
+    ],
+    "min_clearance": [
+      "crossing",
+      "cut_in",
+      "dense_interaction",
+      "following",
+      "merge"
+    ],
+    "proximity_risk_exposure": [
+      "crossing",
+      "cut_in",
+      "dense_interaction",
+      "following",
+      "merge"
+    ],
+    "ego_evasive_severity": [
+      "crossing",
+      "cut_in",
+      "dense_interaction",
+      "following",
+      "merge"
+    ],
+    "imposed_agent_deceleration": [
+      "crossing",
+      "cut_in",
+      "dense_interaction",
+      "merge"
+    ],
+    "recovery_margin": [
+      "cut_in",
+      "dense_interaction",
+      "following",
+      "merge"
+    ],
+    "perturbation_failure_rate": [
+      "crossing",
+      "cut_in",
+      "dense_interaction",
+      "following",
+      "merge"
+    ]
+  },
+  "common_exam": {
+    "selection": [
+      {
+        "metric": "proximity_risk_exposure",
+        "facet": "risk_exposure",
+        "scenarios": [
+          "crossing",
+          "cut_in",
+          "dense_interaction",
+          "following",
+          "merge"
+        ],
+        "reason": "Measures continuous proximity risk from nearby agents across the broadest set of informative scenarios, without directly repeating a listed training metric."
+      },
+      {
+        "metric": "imposed_agent_deceleration",
+        "facet": "interaction_burden",
+        "scenarios": [
+          "crossing",
+          "cut_in",
+          "dense_interaction",
+          "merge"
+        ],
+        "reason": "Measures the peak deceleration ego's motion would impose on another agent, covering interaction burden from the other agent's perspective."
+      },
+      {
+        "metric": "perturbation_failure_rate",
+        "facet": "recoverability",
+        "scenarios": [
+          "crossing",
+          "cut_in",
+          "dense_interaction",
+          "following",
+          "merge"
+        ],
+        "reason": "Tests counterfactual robustness by measuring failures under small waypoint perturbations and covers all informative scenarios."
+      }
+    ],
+    "rationale": "The three metrics cover risk exposure, interaction burden, and recoverability using distinct measurement families. They avoid directly repeating the listed training metrics while retaining broad scenario coverage.",
+    "empirical_audit": {
+      "status": "audited",
+      "definition": "max |Spearman rho| over selected pairs covering a common facet (C >= tau_f); 0 if no such pair",
+      "chosen_penalty": 0.0,
+      "best_feasible_penalty_same_priority_level": 0.0,
+      "chosen_is_empirically_optimal": true,
+      "empirically_optimal_exams": [
+        [
+          "ego_evasive_severity",
+          "min_clearance",
+          "perturbation_failure_rate"
+        ],
+        [
+          "ego_evasive_severity",
+          "perturbation_failure_rate",
+          "pet_min"
+        ],
+        [
+          "ego_evasive_severity",
+          "perturbation_failure_rate",
+          "proximity_risk_exposure"
+        ],
+        [
+          "ego_evasive_severity",
+          "perturbation_failure_rate",
+          "ttc_min"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "min_clearance",
+          "perturbation_failure_rate"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "perturbation_failure_rate",
+          "pet_min"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "perturbation_failure_rate",
+          "proximity_risk_exposure"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "perturbation_failure_rate",
+          "ttc_min"
+        ]
+      ],
+      "feasible_exams_at_level": 16
+    }
+  },
+  "independent_extension": {
+    "constant_velocity": {
+      "selection": [
+        {
+          "metric": "pet_min",
+          "facet": "risk_exposure",
+          "scenarios": [
+            "crossing",
+            "cut_in",
+            "following",
+            "merge"
+          ],
+          "reason": "Adds temporal post-encroachment evidence that is comparatively distinct from the common risk-exposure metric."
+        },
+        {
+          "metric": "recovery_margin",
+          "facet": "recoverability",
+          "scenarios": [
+            "cut_in",
+            "dense_interaction",
+            "following",
+            "merge"
+          ],
+          "reason": "Tests counterfactual braking margin, adding a distinct recoverability question with low empirical redundancy to the common recoverability metric."
+        }
+      ],
+      "rationale": "The planner card lists no explicit training objectives or metrics, so there is no stated training overlap to avoid. These selections provide temporal risk and counterfactual recovery evidence while minimizing redundancy with the corresponding common-exam metrics."
+    },
+    "diffusiondrive": {
+      "selection": [
+        {
+          "metric": "pet_min",
+          "facet": "risk_exposure",
+          "scenarios": [
+            "crossing",
+            "merge"
+          ],
+          "reason": "Measures the time gap when ego and another agent occupy the same space, adding a temporal conflict measure distinct from the common exam's proximity-based risk exposure."
+        },
+        {
+          "metric": "recovery_margin",
+          "facet": "recoverability",
+          "scenarios": [
+            "cut_in",
+            "following"
+          ],
+          "reason": "Tests remaining distance under a sudden hard-braking counterfactual, providing a different recoverability question from the common exam's perturbation failure rate."
+        }
+      ],
+      "rationale": "Both metrics meet the facet-coverage threshold and use measurement approaches distinct from their common-exam counterparts. Their pairwise redundancy with those counterparts is comparatively low; training overlap is unspecified for all surviving candidates."
+    },
+    "diffusiondrive_v2": {
+      "selection": [
+        {
+          "metric": "pet_min",
+          "facet": "risk_exposure",
+          "scenarios": [
+            "crossing",
+            "merge"
+          ],
+          "reason": "Adds a post-encroachment timing measure distinct from the common exam\u2019s proximity measure, with relatively low pairwise redundancy."
+        },
+        {
+          "metric": "recovery_margin",
+          "facet": "recoverability",
+          "scenarios": [
+            "cut_in",
+            "following",
+            "merge"
+          ],
+          "reason": "Tests counterfactual braking margin, a different question from perturbation failure, and has low pairwise redundancy with the common recoverability metric."
+        }
+      ],
+      "rationale": "These metrics add temporal conflict timing and counterfactual stopping margin without reusing the planner\u2019s explicitly optimized TTC metric. They also provide relatively independent evidence compared with the corresponding common-exam metrics."
+    },
+    "ego_status_mlp": {
+      "selection": [
+        {
+          "metric": "pet_min",
+          "facet": "risk_exposure",
+          "scenarios": [
+            "crossing",
+            "cut_in",
+            "following",
+            "merge"
+          ],
+          "reason": "Adds temporal post-encroachment evidence that complements the common risk-exposure metric, with relatively low pairwise redundancy. No direct training-metric overlap is indicated for this imitation-trained planner."
+        },
+        {
+          "metric": "recovery_margin",
+          "facet": "recoverability",
+          "scenarios": [
+            "cut_in",
+            "dense_interaction",
+            "following",
+            "merge"
+          ],
+          "reason": "Tests counterfactual braking recoverability, a distinct question from the common perturbation-failure metric, with low pairwise redundancy. No direct training-metric overlap is indicated for this imitation-trained planner."
+        }
+      ],
+      "rationale": "These metrics meet the facet-coverage threshold and add complementary temporal-risk and counterfactual-recoverability evidence. The planner's documented objective is trajectory imitation, with no explicit training metric overlap indicated."
+    },
+    "ltf": {
+      "selection": [
+        {
+          "metric": "pet_min",
+          "facet": "risk_exposure",
+          "scenarios": [
+            "crossing",
+            "merge"
+          ],
+          "reason": "Measures the temporal gap after ego and another agent occupy the same space, adding a temporal-geometry perspective with lower reported redundancy with the common risk-exposure metric than the other eligible candidates."
+        },
+        {
+          "metric": "recovery_margin",
+          "facet": "recoverability",
+          "scenarios": [
+            "cut_in",
+            "following",
+            "merge"
+          ],
+          "reason": "Tests counterfactual braking margin, providing recoverability evidence distinct from the common perturbation-failure measure."
+        }
+      ],
+      "rationale": "Neither selected metric is explicitly listed as a training objective or reward, and both meet the required facet-coverage threshold. Together they add temporal risk-exposure and counterfactual recoverability evidence without duplicating the common exam's measures."
+    },
+    "transfuser": {
+      "selection": [
+        {
+          "metric": "pet_min",
+          "facet": "risk_exposure",
+          "scenarios": [
+            "crossing",
+            "cut_in",
+            "following",
+            "merge"
+          ],
+          "reason": "Adds a temporal post-encroachment measure of risk exposure, distinct from the common metric\u2019s measurement family and with lower reported redundancy than the other risk-exposure candidates."
+        },
+        {
+          "metric": "recovery_margin",
+          "facet": "recoverability",
+          "scenarios": [
+            "cut_in",
+            "dense_interaction",
+            "following",
+            "merge"
+          ],
+          "reason": "Tests counterfactual braking recoverability, a different measurement family from the common recoverability metric, with low reported semantic and empirical redundancy."
+        }
+      ],
+      "rationale": "These metrics add complementary evidence for risk exposure and recoverability while avoiding the closest available overlaps with the common exam. The training card lists no explicit safety metric or reward objective corresponding to either measure."
+    }
+  }
+}

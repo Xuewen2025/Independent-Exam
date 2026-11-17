@@ -1,0 +1,210 @@
+{
+  "exam_spec_version": 2,
+  "goal": "safety",
+  "planner": "transfuser",
+  "excluded_metrics": [],
+  "common_exam": [
+    {
+      "metric": "proximity_risk_exposure",
+      "facet": "risk_exposure",
+      "scenarios": [
+        "any_scene",
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "Provides broad, continuous spatial risk coverage across all informative scenarios, with lower training overlap than the alternative risk-exposure metrics."
+    },
+    {
+      "metric": "imposed_agent_deceleration",
+      "facet": "interaction_burden",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "Measures the deceleration ego imposes on other agents, complementing ego-focused and proximity measures while having relatively low training overlap."
+    },
+    {
+      "metric": "recovery_margin",
+      "facet": "recoverability",
+      "scenarios": [
+        "cut_in",
+        "following",
+        "merge"
+      ],
+      "reason": "Directly measures counterfactual braking margin and has lower training overlap than the alternative recoverability metric."
+    }
+  ],
+  "independent_extension": [],
+  "coverage": {
+    "risk_exposure": true,
+    "interaction_burden": true,
+    "recoverability": true,
+    "road_departure": false
+  },
+  "coverage_map": {
+    "proximity_risk_exposure": {
+      "risk_exposure": 0.9,
+      "interaction_burden": 0.1,
+      "recoverability": 0.1,
+      "road_departure": 0.0
+    },
+    "imposed_agent_deceleration": {
+      "risk_exposure": 0.65,
+      "interaction_burden": 1.0,
+      "recoverability": 0.1,
+      "road_departure": 0.0
+    },
+    "recovery_margin": {
+      "risk_exposure": 0.55,
+      "interaction_burden": 0.05,
+      "recoverability": 1.0,
+      "road_departure": 0.0
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "proximity_risk_exposure|recovery_margin": {
+        "redundancy": 0.25,
+        "relation": "partial_overlap",
+        "reason": "Both can respond to nearby agents, but proximity risk accumulates their spatial closeness while recovery margin evaluates a forward braking counterfactual."
+      },
+      "imposed_agent_deceleration|proximity_risk_exposure": {
+        "redundancy": 0.25,
+        "relation": "partial_overlap",
+        "reason": "Close interactions may contribute to both, but proximity risk aggregates distance while imposed deceleration quantifies another agent's forced response."
+      },
+      "imposed_agent_deceleration|recovery_margin": {
+        "redundancy": 0.35,
+        "relation": "partial_overlap",
+        "reason": "Both assess forward interactions involving braking, but one quantifies braking imposed on another agent and the other tests ego's counterfactual stopping margin."
+      }
+    },
+    "empirical": {
+      "proximity_risk_exposure|recovery_margin": 0.5642874598923805,
+      "imposed_agent_deceleration|proximity_risk_exposure": 0.40916362981466065,
+      "imposed_agent_deceleration|recovery_margin": 0.2645000600527273
+    },
+    "empirical_source": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam_full_v3/redundancy/empirical__navtest_full_logsplit_v2.json"
+  },
+  "provenance": {
+    "requested_model": "openai/gpt-6-luna",
+    "served_models": [
+      "openai/gpt-6-luna"
+    ],
+    "temperature": 0.0,
+    "seed": 2,
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "ablation": {
+      "skip_decontamination": false,
+      "skip_coverage_constraints": false
+    },
+    "common_exam_planners": [
+      "constant_velocity",
+      "recogdrive_rl",
+      "transfuser"
+    ],
+    "group_exam": {
+      "planners": [
+        "constant_velocity",
+        "recogdrive_rl",
+        "transfuser"
+      ],
+      "min_exam_metrics": 3,
+      "dropped_facets": [
+        "road_departure"
+      ]
+    },
+    "excluded_from_common_exam": [
+      "road_departure_depth",
+      "ttc_min"
+    ],
+    "not_candidates": [],
+    "empirical_audit": {
+      "status": "audited",
+      "definition": "max |Spearman rho| over selected pairs covering a common facet (C >= tau_f); 0 if no such pair",
+      "chosen_penalty": 0.0,
+      "best_feasible_penalty_same_priority_level": 0.0,
+      "chosen_is_empirically_optimal": true,
+      "empirically_optimal_exams": [
+        [
+          "ego_evasive_severity",
+          "min_clearance",
+          "perturbation_failure_rate"
+        ],
+        [
+          "ego_evasive_severity",
+          "min_clearance",
+          "recovery_margin"
+        ],
+        [
+          "ego_evasive_severity",
+          "perturbation_failure_rate",
+          "pet_min"
+        ],
+        [
+          "ego_evasive_severity",
+          "perturbation_failure_rate",
+          "proximity_risk_exposure"
+        ],
+        [
+          "ego_evasive_severity",
+          "pet_min",
+          "recovery_margin"
+        ],
+        [
+          "ego_evasive_severity",
+          "proximity_risk_exposure",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "min_clearance",
+          "perturbation_failure_rate"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "min_clearance",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "perturbation_failure_rate",
+          "pet_min"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "perturbation_failure_rate",
+          "proximity_risk_exposure"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "pet_min",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "proximity_risk_exposure",
+          "recovery_margin"
+        ]
+      ],
+      "feasible_exams_at_level": 12
+    },
+    "llm_call_log_dir": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224041Z_openai-gpt-6-luna__grp3__constant_velocity__recogdrive_rl__transfuser__seed2/safety/llm_calls",
+    "bank_sha256": "9b91ddd99b0e6ab74f441b39f23c04933e2adda5e83575722a21c245827b66f0",
+    "card_sha256": {
+      "constant_velocity": "ec3e924e365358963876e65c1faf6ce456a656aa8aecc42b92163d60267a940e",
+      "recogdrive_rl": "75d1a8f9377b5f4e3f46afb811068de8ff4755bbeeb97484acf7e5b004a8924b",
+      "transfuser": "a15cc4c3e55964fee83fb2ceda5ade60e4fda8272b255ae2b19d1e91dfdd6a9b"
+    },
+    "composed_utc": "2026-11-02T22:46:39.895194Z"
+  }
+}

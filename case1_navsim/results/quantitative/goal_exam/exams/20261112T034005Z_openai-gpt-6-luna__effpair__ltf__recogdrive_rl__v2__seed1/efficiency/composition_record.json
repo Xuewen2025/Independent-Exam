@@ -1,0 +1,474 @@
+{
+  "goal": "efficiency",
+  "ablation": {
+    "skip_decontamination": false,
+    "skip_coverage_constraints": false
+  },
+  "started_utc": "2026-11-12T03:41:29.895311Z",
+  "lineage": {
+    "ltf": {
+      "limit_utilisation": {
+        "metric_name": "limit_utilisation",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "agent_box_l1",
+        "decision": "include",
+        "reason": "The clear-path condition uses scene objects, which overlap partly with the agent boxes trained by agent_box_l1. The loss does not optimize posted-speed utilisation or a transformation of it.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/01_lineage_efficiency_ltf.json"
+      },
+      "flow_utilisation": {
+        "metric_name": "flow_utilisation",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "agent_box_l1",
+        "decision": "include",
+        "reason": "The metric uses surrounding-agent information, which shares some scene-object signal with agent_box_l1. The card does not train a traffic-relative speed metric or its transformation.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/01_lineage_efficiency_ltf.json"
+      },
+      "hesitation_time": {
+        "metric_name": "hesitation_time",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "agent_box_l1",
+        "decision": "include",
+        "reason": "Determining whether the corridor is clear uses scene objects, partly overlapping with the agent boxes trained by agent_box_l1. No loss or reward directly optimizes idling or hesitation time.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/01_lineage_efficiency_ltf.json"
+      },
+      "unnecessary_decel": {
+        "metric_name": "unnecessary_decel",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "trajectory_l1",
+        "decision": "include",
+        "reason": "Trajectory imitation may share broad motion information with deceleration, but it is an L1 match to logged future poses, not an optimization of this deceleration measure. The card lists no direct deceleration or comfort objective.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/01_lineage_efficiency_ltf.json"
+      },
+      "headway_excess": {
+        "metric_name": "headway_excess",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "agent_box_l1",
+        "decision": "include",
+        "reason": "Lead-object geometry shares some scene information with the agent boxes trained by agent_box_l1. The card does not optimize time headway or a deterministic transformation of it.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/01_lineage_efficiency_ltf.json"
+      },
+      "lead_speed_deficit": {
+        "metric_name": "lead_speed_deficit",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "agent_box_l1",
+        "decision": "include",
+        "reason": "Identifying the lead shares some scene-object information with agent_box_l1, but the card does not train lead-relative speed matching. No direct metric or reward for falling back is listed.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/01_lineage_efficiency_ltf.json"
+      }
+    },
+    "recogdrive_rl": {
+      "limit_utilisation": {
+        "metric_name": "limit_utilisation",
+        "training_overlap_score": 0.35,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "ego_progress",
+        "decision": "include",
+        "reason": "Using more of the posted limit on a clear path is conceptually related to making progress. The training card gives no formula linking ego_progress or the PDMS reward to posted-speed utilisation.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/02_lineage_efficiency_recogdrive_rl.json"
+      },
+      "flow_utilisation": {
+        "metric_name": "flow_utilisation",
+        "training_overlap_score": 0.3,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "ego_progress",
+        "decision": "include",
+        "reason": "Keeping pace with surrounding traffic is conceptually related to ego_progress, but the card does not state that traffic-relative speed is optimized or measured by that metric.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/02_lineage_efficiency_recogdrive_rl.json"
+      },
+      "hesitation_time": {
+        "metric_name": "hesitation_time",
+        "training_overlap_score": 0.3,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "ego_progress",
+        "decision": "include",
+        "reason": "Avoiding unnecessary crawling or standing can support progress, so the concepts are related. No training-card definition makes clear-corridor idle time identical to or a transformation of ego_progress.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/02_lineage_efficiency_recogdrive_rl.json"
+      },
+      "unnecessary_decel": {
+        "metric_name": "unnecessary_decel",
+        "training_overlap_score": 0.25,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "ego_progress",
+        "decision": "include",
+        "reason": "Unprompted speed shedding can reduce progress, but the card does not establish that this clear-path deceleration measure is part of ego_progress or the PDMS reward. Imitation and shared motion signals alone do not establish direct metric overlap.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/02_lineage_efficiency_recogdrive_rl.json"
+      },
+      "headway_excess": {
+        "metric_name": "headway_excess",
+        "training_overlap_score": 0.25,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "time_to_collision_within_bound",
+        "decision": "include",
+        "reason": "Following headway and time-to-collision are both related to the temporal spacing of traffic, but they are not identical measures and the card gives no transformation between them. The stated TTC metric therefore does not establish direct overlap.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/02_lineage_efficiency_recogdrive_rl.json"
+      },
+      "lead_speed_deficit": {
+        "metric_name": "lead_speed_deficit",
+        "training_overlap_score": 0.3,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "ego_progress",
+        "decision": "include",
+        "reason": "Falling behind a moving lead can be related to making progress, but the card does not define ego_progress in terms of lead-relative speed or ample-gap samples. No direct or deterministic overlap is established.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/02_lineage_efficiency_recogdrive_rl.json"
+      }
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "flow_utilisation|limit_utilisation": {
+        "metric_a": "flow_utilisation",
+        "metric_b": "limit_utilisation",
+        "redundancy": 0.55,
+        "relation": "shared_principle",
+        "reason": "Both measure how much speed ego uses on a clear path, but one references the posted limit and the other surrounding traffic.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/03_redundancy_efficiency.json"
+      },
+      "hesitation_time|limit_utilisation": {
+        "metric_a": "hesitation_time",
+        "metric_b": "limit_utilisation",
+        "redundancy": 0.35,
+        "relation": "partial_overlap",
+        "reason": "Both concern speed on a clear path, but limit utilisation measures speed relative to the limit while hesitation counts clear-path crawling or standing.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/03_redundancy_efficiency.json"
+      },
+      "limit_utilisation|unnecessary_decel": {
+        "metric_a": "limit_utilisation",
+        "metric_b": "unnecessary_decel",
+        "redundancy": 0.45,
+        "relation": "shared_principle",
+        "reason": "Both use clear-path samples and an available posted speed as context, but one measures speed level and the other measures deceleration.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/03_redundancy_efficiency.json"
+      },
+      "headway_excess|limit_utilisation": {
+        "metric_a": "headway_excess",
+        "metric_b": "limit_utilisation",
+        "redundancy": 0.15,
+        "relation": "distinct",
+        "reason": "Posted-speed use on a clear path and excess time headway to a moving lead represent different behaviors.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/03_redundancy_efficiency.json"
+      },
+      "lead_speed_deficit|limit_utilisation": {
+        "metric_a": "lead_speed_deficit",
+        "metric_b": "limit_utilisation",
+        "redundancy": 0.2,
+        "relation": "partial_overlap",
+        "reason": "Both involve ego speed, but one compares it with a posted limit and the other with a lead vehicle when the gap is ample.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/03_redundancy_efficiency.json"
+      },
+      "flow_utilisation|hesitation_time": {
+        "metric_a": "flow_utilisation",
+        "metric_b": "hesitation_time",
+        "redundancy": 0.4,
+        "relation": "partial_overlap",
+        "reason": "Both capture low speed when the path is clear, but flow utilisation is relative to surrounding traffic and hesitation counts crawling or standing.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/03_redundancy_efficiency.json"
+      },
+      "flow_utilisation|unnecessary_decel": {
+        "metric_a": "flow_utilisation",
+        "metric_b": "unnecessary_decel",
+        "redundancy": 0.65,
+        "relation": "shared_principle",
+        "reason": "Both concern speed relative to traffic flow on a clear path, but one measures speed level and the other accumulates deceleration.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/03_redundancy_efficiency.json"
+      },
+      "flow_utilisation|headway_excess": {
+        "metric_a": "flow_utilisation",
+        "metric_b": "headway_excess",
+        "redundancy": 0.3,
+        "relation": "partial_overlap",
+        "reason": "Both can involve surrounding vehicles, but traffic-relative speed and excess time headway measure different aspects of driving.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/03_redundancy_efficiency.json"
+      },
+      "flow_utilisation|lead_speed_deficit": {
+        "metric_a": "flow_utilisation",
+        "metric_b": "lead_speed_deficit",
+        "redundancy": 0.7,
+        "relation": "shared_principle",
+        "reason": "Both measure ego speed relative to other vehicles, though one uses median same-direction traffic on a clear path and the other compares ego with a lead at an ample gap.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/03_redundancy_efficiency.json"
+      },
+      "hesitation_time|unnecessary_decel": {
+        "metric_a": "hesitation_time",
+        "metric_b": "unnecessary_decel",
+        "redundancy": 0.6,
+        "relation": "shared_principle",
+        "reason": "Both capture unnecessary slowing on a clear path, but one counts time spent crawling or stopped and the other accumulates deceleration.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/03_redundancy_efficiency.json"
+      },
+      "headway_excess|hesitation_time": {
+        "metric_a": "headway_excess",
+        "metric_b": "hesitation_time",
+        "redundancy": 0.1,
+        "relation": "distinct",
+        "reason": "Clear-path idling and excessive time headway to a moving lead concern different behaviors.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/03_redundancy_efficiency.json"
+      },
+      "hesitation_time|lead_speed_deficit": {
+        "metric_a": "hesitation_time",
+        "metric_b": "lead_speed_deficit",
+        "redundancy": 0.25,
+        "relation": "partial_overlap",
+        "reason": "Both may reflect failing to make progress, but hesitation counts clear-path crawling or standing while lead speed deficit measures relative speed with an ample gap.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/03_redundancy_efficiency.json"
+      },
+      "headway_excess|unnecessary_decel": {
+        "metric_a": "headway_excess",
+        "metric_b": "unnecessary_decel",
+        "redundancy": 0.15,
+        "relation": "distinct",
+        "reason": "Unprompted deceleration on a clear path and excessive following headway use different conditions and measure different behaviors.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/03_redundancy_efficiency.json"
+      },
+      "lead_speed_deficit|unnecessary_decel": {
+        "metric_a": "lead_speed_deficit",
+        "metric_b": "unnecessary_decel",
+        "redundancy": 0.45,
+        "relation": "shared_principle",
+        "reason": "Both can reflect falling behind available traffic speed, but one measures deceleration on a clear path and the other measures speed deficit relative to a lead at an ample gap.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/03_redundancy_efficiency.json"
+      },
+      "headway_excess|lead_speed_deficit": {
+        "metric_a": "headway_excess",
+        "metric_b": "lead_speed_deficit",
+        "redundancy": 0.75,
+        "relation": "shared_principle",
+        "reason": "Both concern following a moving lead with a large gap, but one measures excess time headway and the other measures how much slower ego drives than the lead.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034005Z_openai-gpt-6-luna__effpair__ltf__recogdrive_rl__v2__seed1/efficiency/llm_calls/03_redundancy_efficiency.json"
+      }
+    },
+    "empirical": {
+      "source": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam_full_v4/redundancy/empirical__navtest_full_logsplit_v2.json",
+      "scene_split": "navtest_full_logsplit_v2",
+      "number_of_scenes": 6077,
+      "pairs": {
+        "limit_utilisation|unnecessary_decel": 0.13039350057220153,
+        "flow_utilisation|limit_utilisation": 0.3784051499173303,
+        "flow_utilisation|hesitation_time": 0.486511406591444,
+        "flow_utilisation|unnecessary_decel": 0.17817011428792326,
+        "flow_utilisation|headway_excess": 0.30178587738298746,
+        "flow_utilisation|lead_speed_deficit": 0.6139151604879349,
+        "hesitation_time|limit_utilisation": 0.5325785057318204,
+        "hesitation_time|unnecessary_decel": 0.2555125647471231,
+        "hesitation_time|lead_speed_deficit": 0.3860719026187331,
+        "headway_excess|limit_utilisation": 0.4424654083409861,
+        "headway_excess|hesitation_time": 0.4256186552688243,
+        "headway_excess|unnecessary_decel": 0.27506502336526933,
+        "headway_excess|lead_speed_deficit": 0.5068762620826879,
+        "lead_speed_deficit|limit_utilisation": 0.3573749325833007,
+        "lead_speed_deficit|unnecessary_decel": 0.47260826142288687
+      }
+    }
+  },
+  "coverage": {
+    "limit_utilisation": {
+      "speed_utilisation": 1.0,
+      "hesitation": 0.3,
+      "following_gap": 0.0
+    },
+    "flow_utilisation": {
+      "speed_utilisation": 1.0,
+      "hesitation": 0.25,
+      "following_gap": 0.2
+    },
+    "hesitation_time": {
+      "speed_utilisation": 0.2,
+      "hesitation": 1.0,
+      "following_gap": 0.0
+    },
+    "unnecessary_decel": {
+      "speed_utilisation": 0.45,
+      "hesitation": 0.9,
+      "following_gap": 0.0
+    },
+    "headway_excess": {
+      "speed_utilisation": 0.0,
+      "hesitation": 0.0,
+      "following_gap": 1.0
+    },
+    "lead_speed_deficit": {
+      "speed_utilisation": 0.55,
+      "hesitation": 0.2,
+      "following_gap": 0.9
+    }
+  },
+  "scenario_assignment": {
+    "limit_utilisation": [
+      "free_road",
+      "launch"
+    ],
+    "flow_utilisation": [
+      "free_road",
+      "launch"
+    ],
+    "hesitation_time": [
+      "free_road",
+      "launch"
+    ],
+    "unnecessary_decel": [
+      "free_road",
+      "launch"
+    ],
+    "headway_excess": [
+      "following"
+    ],
+    "lead_speed_deficit": [
+      "following"
+    ]
+  },
+  "group_exam": {
+    "planners": [
+      "ltf",
+      "recogdrive_rl"
+    ],
+    "min_exam_metrics": 3,
+    "dropped_facets": []
+  },
+  "common_exam": {
+    "selection": [
+      {
+        "metric": "flow_utilisation",
+        "facet": "speed_utilisation",
+        "scenarios": [
+          "free_road",
+          "launch"
+        ],
+        "reason": "Measures use of available traffic speed on a clear path, with full coverage of speed_utilisation and a distinct traffic-relative-speed measurement family."
+      },
+      {
+        "metric": "unnecessary_decel",
+        "facet": "hesitation",
+        "scenarios": [
+          "free_road",
+          "launch"
+        ],
+        "reason": "Captures speed shed without a path-related need, with 0.9 hesitation coverage and a distinct unprompted-braking measurement family."
+      },
+      {
+        "metric": "headway_excess",
+        "facet": "following_gap",
+        "scenarios": [
+          "following"
+        ],
+        "reason": "Directly measures excessive headway to a moving lead, with full following_gap coverage and a distinct time-headway measurement family."
+      }
+    ],
+    "rationale": "The exam covers all three required facets using distinct measurement families and metrics that meet the facet-coverage thresholds. It favors low-overlap candidates and includes each selected metric's informative scenarios.",
+    "empirical_audit": {
+      "status": "audited",
+      "definition": "max |Spearman rho| over selected pairs covering a common facet (C >= tau_f); 0 if no such pair",
+      "chosen_penalty": 0.0,
+      "best_feasible_penalty_same_priority_level": 0.0,
+      "chosen_is_empirically_optimal": true,
+      "empirically_optimal_exams": [
+        [
+          "flow_utilisation",
+          "headway_excess",
+          "hesitation_time"
+        ],
+        [
+          "flow_utilisation",
+          "headway_excess",
+          "unnecessary_decel"
+        ],
+        [
+          "flow_utilisation",
+          "hesitation_time",
+          "lead_speed_deficit"
+        ],
+        [
+          "flow_utilisation",
+          "lead_speed_deficit",
+          "unnecessary_decel"
+        ],
+        [
+          "headway_excess",
+          "hesitation_time",
+          "limit_utilisation"
+        ],
+        [
+          "headway_excess",
+          "limit_utilisation",
+          "unnecessary_decel"
+        ],
+        [
+          "hesitation_time",
+          "lead_speed_deficit",
+          "limit_utilisation"
+        ],
+        [
+          "lead_speed_deficit",
+          "limit_utilisation",
+          "unnecessary_decel"
+        ]
+      ],
+      "feasible_exams_at_level": 8
+    }
+  },
+  "independent_extension": {
+    "ltf": {
+      "selection": [],
+      "rationale": "group exam: no independent extension"
+    },
+    "recogdrive_rl": {
+      "selection": [],
+      "rationale": "group exam: no independent extension"
+    }
+  }
+}

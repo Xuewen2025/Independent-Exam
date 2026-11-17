@@ -1,0 +1,170 @@
+{
+  "exam_spec_version": 2,
+  "goal": "efficiency",
+  "planner": "ltf",
+  "excluded_metrics": [],
+  "common_exam": [
+    {
+      "metric": "flow_utilisation",
+      "facet": "speed_utilisation",
+      "scenarios": [
+        "free_road",
+        "launch"
+      ],
+      "reason": "Measures whether ego uses available same-direction traffic speed on a clear path, with slightly lower training overlap than the alternative."
+    },
+    {
+      "metric": "hesitation_time",
+      "facet": "hesitation",
+      "scenarios": [
+        "free_road",
+        "launch"
+      ],
+      "reason": "Directly measures unnecessary crawling or standing while the corridor is clear and applies to the full hesitation facet."
+    },
+    {
+      "metric": "lead_speed_deficit",
+      "facet": "following_gap",
+      "scenarios": [
+        "following",
+        "launch"
+      ],
+      "reason": "Captures falling behind a moving lead despite ample gap, with lower training overlap than the alternative."
+    }
+  ],
+  "independent_extension": [],
+  "coverage": {
+    "speed_utilisation": true,
+    "hesitation": true,
+    "following_gap": true
+  },
+  "coverage_map": {
+    "flow_utilisation": {
+      "speed_utilisation": 0.95,
+      "hesitation": 0.1,
+      "following_gap": 0.1
+    },
+    "hesitation_time": {
+      "speed_utilisation": 0.2,
+      "hesitation": 1.0,
+      "following_gap": 0.0
+    },
+    "lead_speed_deficit": {
+      "speed_utilisation": 0.3,
+      "hesitation": 0.05,
+      "following_gap": 0.95
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "flow_utilisation|hesitation_time": {
+        "redundancy": 0.25,
+        "relation": "partial_overlap",
+        "reason": "Both use clear-path speed behavior, but one compares ego with surrounding traffic and the other counts clear-path crawling or standing."
+      },
+      "flow_utilisation|lead_speed_deficit": {
+        "redundancy": 0.6,
+        "relation": "shared_principle",
+        "reason": "Both compare ego speed with other vehicles, but one uses median same-direction traffic on a clear path and the other compares ego with a lead when the gap is ample."
+      },
+      "hesitation_time|lead_speed_deficit": {
+        "redundancy": 0.1,
+        "relation": "distinct",
+        "reason": "Crawling or standing without an obstruction is different from driving slower than a moving lead when the gap is ample."
+      }
+    },
+    "empirical": {
+      "flow_utilisation|hesitation_time": 0.486511406591444,
+      "flow_utilisation|lead_speed_deficit": 0.6139151604879349,
+      "hesitation_time|lead_speed_deficit": 0.3860719026187331
+    },
+    "empirical_source": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam_full_v4/redundancy/empirical__navtest_full_logsplit_v2.json"
+  },
+  "provenance": {
+    "requested_model": "openai/gpt-6-luna",
+    "served_models": [
+      "openai/gpt-6-luna"
+    ],
+    "temperature": 0.0,
+    "seed": 2,
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "ablation": {
+      "skip_decontamination": false,
+      "skip_coverage_constraints": false
+    },
+    "common_exam_planners": [
+      "diffusiondrive_v2",
+      "ltf"
+    ],
+    "group_exam": {
+      "planners": [
+        "diffusiondrive_v2",
+        "ltf"
+      ],
+      "min_exam_metrics": 3,
+      "dropped_facets": []
+    },
+    "excluded_from_common_exam": [],
+    "not_candidates": [],
+    "empirical_audit": {
+      "status": "audited",
+      "definition": "max |Spearman rho| over selected pairs covering a common facet (C >= tau_f); 0 if no such pair",
+      "chosen_penalty": 0.0,
+      "best_feasible_penalty_same_priority_level": 0.0,
+      "chosen_is_empirically_optimal": true,
+      "empirically_optimal_exams": [
+        [
+          "flow_utilisation",
+          "headway_excess",
+          "hesitation_time"
+        ],
+        [
+          "flow_utilisation",
+          "headway_excess",
+          "unnecessary_decel"
+        ],
+        [
+          "flow_utilisation",
+          "hesitation_time",
+          "lead_speed_deficit"
+        ],
+        [
+          "flow_utilisation",
+          "lead_speed_deficit",
+          "unnecessary_decel"
+        ],
+        [
+          "headway_excess",
+          "hesitation_time",
+          "speedup_utilisation"
+        ],
+        [
+          "headway_excess",
+          "speedup_utilisation",
+          "unnecessary_decel"
+        ],
+        [
+          "hesitation_time",
+          "lead_speed_deficit",
+          "speedup_utilisation"
+        ],
+        [
+          "lead_speed_deficit",
+          "speedup_utilisation",
+          "unnecessary_decel"
+        ]
+      ],
+      "feasible_exams_at_level": 8
+    },
+    "llm_call_log_dir": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T090817Z_openai-gpt-6-luna__effpair__diffusiondrive_v2__ltf__v3__seed2/efficiency/llm_calls",
+    "bank_sha256": "0903e2ce0bf78d33567578d7800acce02b18d6a3850544a169e96a36fe5c021c",
+    "card_sha256": {
+      "diffusiondrive_v2": "20591c6c9ce8aa10a167b7f6eb4dbf6c5e4a6fd27c4442927fadea71caad7fd9",
+      "ltf": "65d7a5ba0286766b644c44632927619ef3cdc4c4f969bc87d211b8254e466d22"
+    },
+    "composed_utc": "2026-11-12T09:12:23.107803Z"
+  }
+}

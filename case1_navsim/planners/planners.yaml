@@ -1,0 +1,117 @@
+# case1_navsim/planners/planners.yaml
+#
+# Planner registry: maps a `planner: <key>` config value to the adapter
+# class that builds it and (where applicable) its official checkpoint.
+# Single source of truth for checkpoint provenance (requirement: "record
+# the exact checkpoint filename and source").
+#
+# Used by planners/registry.py; see case1_navsim/benchmark/run_general_eval.py for the
+# CLI that selects a planner by this key.
+
+planners:
+  constant_velocity:
+    description: >
+      Official NAVSIM ConstantVelocityAgent -- rule-based, non-learned
+      kinematic baseline (constant speed + heading). No checkpoint.
+    builder: case1_navsim.planners.navsim_constant_velocity_planner.NavsimConstantVelocityPlanner
+    checkpoint: null
+
+  ego_status_mlp:
+    description: >
+      Official NAVSIM EgoStatusMLPAgent -- learned, blind (ego-status-only)
+      baseline. No sensor data required.
+    builder: case1_navsim.planners.navsim_ego_status_mlp_planner.NavsimEgoStatusMlpPlanner
+    checkpoint:
+      seed: 0
+      file_name: ego_status_mlp_seed_0.ckpt
+      path: /home/ubuntu/navsim_workspace/checkpoints/ego_status_mlp/ego_status_mlp_seed_0.ckpt
+      source_repo: autonomousvision/navsim_baselines
+      source_url: https://huggingface.co/autonomousvision/navsim_baselines/resolve/main/ego_status_mlp/ego_status_mlp_seed_0.ckpt
+      sha256: 87d75b0f43d077ac3531370d7cccac98656d4e9b5ce5fa6618e28b7358b3a86b
+
+  transfuser:
+    description: >
+      Official NAVSIM TransfuserAgent -- learned camera+LiDAR
+      sensor-fusion baseline. Requires real sensor_blobs for the
+      evaluated scenes.
+    builder: case1_navsim.planners.navsim_transfuser_planner.NavsimTransfuserPlanner
+    checkpoint:
+      seed: 0
+      file_name: transfuser_seed_0.ckpt
+      path: /home/ubuntu/navsim_workspace/checkpoints/transfuser/transfuser_seed_0.ckpt
+      source_repo: autonomousvision/navsim_baselines
+      source_url: https://huggingface.co/autonomousvision/navsim_baselines/resolve/main/transfuser/transfuser_seed_0.ckpt
+      sha256: cfe7e2410a3409b3291e20b6b765e6b1a53cccd7ba5471f17dd0acb00e38faf3
+
+  ltf:
+    description: >
+      Official NAVSIM Latent TransFuser (TransfuserAgent, config.latent=True):
+      camera-only at inference (latent LiDAR query), imitation learning +
+      auxiliary perception losses.
+    builder: case1_navsim.planners.navsim_ltf_planner.NavsimLtfPlanner
+    checkpoint:
+      seed: 0
+      file_name: ltf_seed_0.ckpt
+      path: /home/ubuntu/navsim_workspace/checkpoints/ltf/ltf_seed_0.ckpt
+      source_repo: autonomousvision/navsim_baselines
+      source_url: https://huggingface.co/autonomousvision/navsim_baselines/resolve/main/ltf/ltf_seed_0.ckpt
+      sha256: d08e97ba6beb937412697d619171553041622859e026a06935a2e0e118e6309d
+
+  diffusiondrive:
+    description: >
+      DiffusionDrive (Liao et al., CVPR 2025; hustvl): truncated-diffusion
+      planner on a ResNet-34 camera+LiDAR TransFuser backbone, imitation
+      learning. Vendored code: planners/third_party (PROVENANCE.md).
+    builder: case1_navsim.planners.diffusiondrive_planner.DiffusionDrivePlanner
+    checkpoint:
+      seed: null
+      file_name: diffusiondrive_navsim_88p1_PDMS
+      path: /home/ubuntu/navsim_workspace/checkpoints/diffusiondrive/diffusiondrive_navsim_88p1_PDMS
+      source_repo: hustvl/DiffusionDrive
+      source_url: https://huggingface.co/hustvl/DiffusionDrive/resolve/main/diffusiondrive_navsim_88p1_PDMS
+      sha256: 008ffc39cc6c57ff9007025217e601f408818afa036c0bae4e543907993a005b
+
+  diffusiondrive_v2:
+    description: >
+      DiffusionDriveV2 (hustvl): DiffusionDrive fine-tuned with RL whose
+      reward is the official PDMS, plus a mode selector with learned
+      NC/EP/DAC/TTC/C heads (sel checkpoint). Vendored code: planners/third_party.
+    builder: case1_navsim.planners.diffusiondrive_planner.DiffusionDriveV2Planner
+    checkpoint:
+      seed: null
+      file_name: diffusiondrivev2_sel.ckpt
+      path: /home/ubuntu/navsim_workspace/checkpoints/diffusiondrive_v2/diffusiondrivev2_sel.ckpt
+      source_repo: hustvl/DiffusionDriveV2
+      source_url: https://huggingface.co/hustvl/DiffusionDriveV2/resolve/main/diffusiondrivev2_sel.ckpt
+      sha256: 452c4e0dd328c49b981f3fd5ed13eb1c6a2b0f3a9486adf43b40a5645ed543b1
+
+  recogdrive_il:
+    description: >
+      ReCogDrive-Base-IL (Li et al., ICLR 2026; xiaomi-research): frozen
+      ReCogDrive-VLM-2B (InternVL3-2B, front camera) + DiT diffusion planner
+      trained by imitation. Controlled pair with recogdrive_rl (same VLM and
+      initialisation). Needs the `recogdrive` conda env. Vendored code:
+      planners/third_party/recogdrive (PROVENANCE.md). VLM weights:
+      /home/ubuntu/navsim_workspace/checkpoints/recogdrive/ReCogDrive-VLM-2B
+      (owl10/ReCogDrive-VLM-2B, model.safetensors sha256 79fb3929...).
+    builder: case1_navsim.planners.recogdrive_planner.ReCogDriveILPlanner
+    checkpoint:
+      seed: null
+      file_name: ReCogDrive_Diffusion_Planner_2B_IL.ckpt
+      path: /home/ubuntu/navsim_workspace/checkpoints/recogdrive/ReCogDrive_Diffusion_Planner_2B_IL.ckpt
+      source_repo: owl10/ReCogDrive-2B-IL
+      source_url: https://huggingface.co/owl10/ReCogDrive-2B-IL/resolve/main/ReCogDrive_Diffusion_Planner_2B_IL.ckpt
+      sha256: 4569221da6962d4e26d21a463cd70c06a7ad4d76654943fb3870086f43bdb443
+
+  recogdrive_rl:
+    description: >
+      ReCogDrive-Base-RL: recogdrive_il's planner fine-tuned with DiffGRPO,
+      reward = official PDMS (+ 0.1 BC regulariser). Same frozen VLM.
+    builder: case1_navsim.planners.recogdrive_planner.ReCogDriveRLPlanner
+    checkpoint:
+      seed: null
+      file_name: ReCogDrive_Diffusion_Planner_2B_RL.ckpt
+      path: /home/ubuntu/navsim_workspace/checkpoints/recogdrive/ReCogDrive_Diffusion_Planner_2B_RL.ckpt
+      source_repo: owl10/ReCogDrive-2B-RL
+      source_url: https://huggingface.co/owl10/ReCogDrive-2B-RL/resolve/main/ReCogDrive_Diffusion_Planner_2B_RL.ckpt
+      sha256: 23fb949b10387efeff87e093703d5faf41b61b9e5ead16d4076661e3c7c08a20

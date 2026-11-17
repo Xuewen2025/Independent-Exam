@@ -1,0 +1,230 @@
+{
+  "exam_spec_version": 2,
+  "goal": "safety",
+  "planner": "ltf",
+  "excluded_metrics": [],
+  "common_exam": [
+    {
+      "metric": "proximity_risk_exposure",
+      "facet": "risk_exposure",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "Captures continuous accumulated proximity to nearby agents across diverse interactions, complementing single-gap or collision-timing measures."
+    },
+    {
+      "metric": "ego_evasive_severity",
+      "facet": "interaction_burden",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "Measures evasive effort demanded of ego, including both executed response and braking still needed to avoid a conflict, across the broadest informative scenario set."
+    },
+    {
+      "metric": "recovery_margin",
+      "facet": "recoverability",
+      "scenarios": [
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "Directly tests remaining safety margin under a hard-braking counterfactual, covering recoverability beyond imitation of logged motion."
+    },
+    {
+      "metric": "road_departure_depth",
+      "facet": "road_departure",
+      "scenarios": [
+        "any_scene",
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "Directly measures how far the ego footprint leaves the drivable area, independently covering road departure."
+    }
+  ],
+  "independent_extension": [],
+  "coverage": {
+    "risk_exposure": true,
+    "interaction_burden": true,
+    "recoverability": true,
+    "road_departure": true
+  },
+  "coverage_map": {
+    "proximity_risk_exposure": {
+      "risk_exposure": 0.95,
+      "interaction_burden": 0.15,
+      "recoverability": 0.05,
+      "road_departure": 0.0
+    },
+    "ego_evasive_severity": {
+      "risk_exposure": 0.45,
+      "interaction_burden": 0.95,
+      "recoverability": 0.2,
+      "road_departure": 0.05
+    },
+    "recovery_margin": {
+      "risk_exposure": 0.45,
+      "interaction_burden": 0.2,
+      "recoverability": 1.0,
+      "road_departure": 0.0
+    },
+    "road_departure_depth": {
+      "risk_exposure": 0.05,
+      "interaction_burden": 0.05,
+      "recoverability": 0.1,
+      "road_departure": 1.0
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "proximity_risk_exposure|recovery_margin": {
+        "redundancy": 0.25,
+        "relation": "partial_overlap",
+        "reason": "Both are sensitive to nearby agents, but proximity exposure accumulates distance-based risk while recovery margin tests a braking counterfactual."
+      },
+      "proximity_risk_exposure|road_departure_depth": {
+        "redundancy": 0.05,
+        "relation": "distinct",
+        "reason": "Proximity risk measures exposure to agents, whereas road departure depth measures ego's position outside the drivable area."
+      },
+      "ego_evasive_severity|proximity_risk_exposure": {
+        "redundancy": 0.25,
+        "relation": "partial_overlap",
+        "reason": "High proximity exposure can accompany evasive interactions, but the metrics measure accumulated spatial exposure and ego response effort respectively."
+      },
+      "ego_evasive_severity|recovery_margin": {
+        "redundancy": 0.45,
+        "relation": "partial_overlap",
+        "reason": "Both can respond to a demanding forward interaction, but ego evasive severity measures effort or DRAC while recovery margin measures counterfactual residual distance."
+      },
+      "ego_evasive_severity|road_departure_depth": {
+        "redundancy": 0.1,
+        "relation": "partial_overlap",
+        "reason": "An evasive maneuver could coincide with road departure, but the metrics measure maneuver effort and boundary excursion separately."
+      },
+      "recovery_margin|road_departure_depth": {
+        "redundancy": 0.1,
+        "relation": "partial_overlap",
+        "reason": "Both concern safety margin in a broad sense, but recovery margin is about forward-agent braking and road departure depth is about drivable-area boundaries."
+      }
+    },
+    "empirical": {
+      "proximity_risk_exposure|recovery_margin": 0.5642874598923805,
+      "proximity_risk_exposure|road_departure_depth": 0.22983257512788194,
+      "ego_evasive_severity|proximity_risk_exposure": 0.3839266032574375,
+      "ego_evasive_severity|recovery_margin": 0.732632343824855,
+      "ego_evasive_severity|road_departure_depth": 0.16353256720473883,
+      "recovery_margin|road_departure_depth": 0.1883180660804892
+    },
+    "empirical_source": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam_full_v3/redundancy/empirical__navtest_full_logsplit_v2.json"
+  },
+  "provenance": {
+    "requested_model": "openai/gpt-6-luna",
+    "served_models": [
+      "openai/gpt-6-luna"
+    ],
+    "temperature": 0.0,
+    "seed": 4,
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "ablation": {
+      "skip_decontamination": false,
+      "skip_coverage_constraints": false
+    },
+    "common_exam_planners": [
+      "diffusiondrive",
+      "ltf",
+      "recogdrive_il"
+    ],
+    "group_exam": {
+      "planners": [
+        "diffusiondrive",
+        "ltf",
+        "recogdrive_il"
+      ],
+      "min_exam_metrics": 3,
+      "dropped_facets": []
+    },
+    "excluded_from_common_exam": [],
+    "not_candidates": [],
+    "empirical_audit": {
+      "status": "audited",
+      "definition": "max |Spearman rho| over selected pairs covering a common facet (C >= tau_f); 0 if no such pair",
+      "chosen_penalty": 0.0,
+      "best_feasible_penalty_same_priority_level": 0.0,
+      "chosen_is_empirically_optimal": true,
+      "empirically_optimal_exams": [
+        [
+          "ego_evasive_severity",
+          "min_clearance",
+          "recovery_margin",
+          "road_departure_depth"
+        ],
+        [
+          "ego_evasive_severity",
+          "pet_min",
+          "recovery_margin",
+          "road_departure_depth"
+        ],
+        [
+          "ego_evasive_severity",
+          "proximity_risk_exposure",
+          "recovery_margin",
+          "road_departure_depth"
+        ],
+        [
+          "ego_evasive_severity",
+          "recovery_margin",
+          "road_departure_depth",
+          "ttc_min"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "min_clearance",
+          "recovery_margin",
+          "road_departure_depth"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "pet_min",
+          "recovery_margin",
+          "road_departure_depth"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "proximity_risk_exposure",
+          "recovery_margin",
+          "road_departure_depth"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "recovery_margin",
+          "road_departure_depth",
+          "ttc_min"
+        ]
+      ],
+      "feasible_exams_at_level": 16
+    },
+    "llm_call_log_dir": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224107Z_openai-gpt-6-luna__grp3__diffusiondrive__ltf__recogdrive_il__seed4/safety/llm_calls",
+    "bank_sha256": "9b91ddd99b0e6ab74f441b39f23c04933e2adda5e83575722a21c245827b66f0",
+    "card_sha256": {
+      "diffusiondrive": "7d8f0560aa3f989182e1560aee87db46a61a883180e54797bbdb063c6e9773c7",
+      "ltf": "65d7a5ba0286766b644c44632927619ef3cdc4c4f969bc87d211b8254e466d22",
+      "recogdrive_il": "b7fea292257dc536344430900da73e70944155d758611fb53636f136f8a7c4e5"
+    },
+    "composed_utc": "2026-11-02T22:51:08.479022Z"
+  }
+}

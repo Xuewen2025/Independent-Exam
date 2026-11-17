@@ -1,0 +1,43 @@
+# goal_exam/configs/ablations.yaml
+#
+# Stage 19 ablation settings (independent_examiner/stage9_exam_quality/run_ablations.py).
+#
+# Methods compared (per goal, common exam only):
+#   fixed_metric_exam      PRIMARY fixed baseline: expert-designed metric set,
+#                          same for every planner, no training card, no LLM;
+#                          scenarios = each metric's bank applicable_scenarios
+#   benchmark_aligned_fixed_exam
+#                          SECONDARY fixed baseline: PDMS-related components
+#                          (conventional practice: reuse the benchmark's metrics)
+#   random_selection       K = #active facets metrics drawn uniformly (without
+#                          replacement) from the implemented bank, no rules;
+#                          scenarios = bank applicable_scenarios; `random_seeds` draws
+#   llm_no_decontamination compose_goal_exam.py --ablation skip_decontamination
+#   llm_no_coverage        compose_goal_exam.py --ablation skip_coverage_constraints
+#   full_composer          the regular composer run
+#
+# Every method is judged with the SAME reference judgements (lineage
+# overlap, coverage map, semantic redundancy) taken from the full-composer
+# run, plus the empirical redundancy and the frozen calibration, so the
+# criteria compare exams, not judges.
+
+# Expert-designed fixed exam (user decision 2026-10-15): one metric per facet,
+# distinct measurement families -- a strong static baseline that lacks only
+# planner-specific decontamination. "surrounding-agent evasive severity" is
+# the bank's imposed_agent_deceleration (agent-perspective DRAC; NAVSIM
+# agents are non-reactive, see banks/safety.yaml).
+fixed_metric_exam:
+  safety: [min_clearance, imposed_agent_deceleration, recovery_margin]
+  comfort: [lon_jerk_rms, lat_accel_rms, heading_jitter]
+
+# Benchmark-aligned fixed exam: metrics sharing lineage with NAVSIM PDMS
+# sub-scores (TTC; collision -> clearance and evasive severity; comfort-check
+# signals).
+benchmark_aligned_fixed_exam:
+  safety: [ttc_min, min_clearance, ego_evasive_severity]
+  comfort: [lon_accel_rms, lon_jerk_rms, heading_jitter]
+
+random_seeds: 20
+bootstrap_samples: 1000
+bootstrap_seed: 0
+confidence_level: 0.95

@@ -1,0 +1,244 @@
+{
+  "exam_spec_version": 2,
+  "goal": "comfort",
+  "planner": "constant_velocity",
+  "excluded_metrics": [],
+  "common_exam": [
+    {
+      "metric": "lon_jerk_rms",
+      "facet": "longitudinal_smoothness",
+      "scenarios": [
+        "acceleration",
+        "braking",
+        "curve",
+        "lane_change",
+        "stop_and_go"
+      ],
+      "reason": "Directly measures longitudinal jerk, has high facet coverage, and applies across the full range of informative scenarios."
+    },
+    {
+      "metric": "lat_jerk_rms",
+      "facet": "lateral_smoothness",
+      "scenarios": [
+        "curve",
+        "lane_change"
+      ],
+      "reason": "Measures lateral jerk during steering maneuvers, with high facet coverage and comparatively low training overlap."
+    },
+    {
+      "metric": "heading_jitter",
+      "facet": "oscillation",
+      "scenarios": [
+        "curve",
+        "lane_change"
+      ],
+      "reason": "Directly captures back-and-forth yaw-rate oscillation and has the strongest oscillation facet coverage."
+    }
+  ],
+  "independent_extension": [
+    {
+      "metric": "lon_accel_rms",
+      "facet": "longitudinal_smoothness",
+      "scenarios": [
+        "acceleration",
+        "braking"
+      ],
+      "reason": "Adds longitudinal acceleration evidence distinct from jerk, with no training overlap for constant_velocity."
+    },
+    {
+      "metric": "curvature_variation",
+      "facet": "oscillation",
+      "scenarios": [
+        "curve",
+        "lane_change"
+      ],
+      "reason": "Measures path-curvature variability as a different geometry-based view of oscillation, with no training overlap for constant_velocity."
+    }
+  ],
+  "coverage": {
+    "longitudinal_smoothness": true,
+    "lateral_smoothness": true,
+    "oscillation": true
+  },
+  "coverage_map": {
+    "lon_jerk_rms": {
+      "longitudinal_smoothness": 0.95,
+      "lateral_smoothness": 0.0,
+      "oscillation": 0.0
+    },
+    "lat_jerk_rms": {
+      "longitudinal_smoothness": 0.0,
+      "lateral_smoothness": 0.9,
+      "oscillation": 0.35
+    },
+    "heading_jitter": {
+      "longitudinal_smoothness": 0.0,
+      "lateral_smoothness": 0.35,
+      "oscillation": 0.95
+    },
+    "lon_accel_rms": {
+      "longitudinal_smoothness": 0.8,
+      "lateral_smoothness": 0.0,
+      "oscillation": 0.0
+    },
+    "curvature_variation": {
+      "longitudinal_smoothness": 0.0,
+      "lateral_smoothness": 0.4,
+      "oscillation": 0.8
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "lat_jerk_rms|lon_jerk_rms": {
+        "redundancy": 0.05,
+        "relation": "distinct",
+        "reason": "Both measure jerk, but they capture acceleration changes along different axes using different signals."
+      },
+      "lat_jerk_rms|lon_accel_rms": {
+        "redundancy": 0.02,
+        "relation": "distinct",
+        "reason": "Longitudinal acceleration magnitude and lateral acceleration change concern different axes and signals."
+      },
+      "heading_jitter|lon_jerk_rms": {
+        "redundancy": 0.01,
+        "relation": "distinct",
+        "reason": "Longitudinal jerk and yaw-rate oscillation assess separate motion behaviors."
+      },
+      "heading_jitter|lat_jerk_rms": {
+        "redundancy": 0.55,
+        "relation": "shared_principle",
+        "reason": "Both can respond to yaw-rate oscillations, though lateral jerk measures changes in lateral acceleration rather than yaw-rate variation itself."
+      },
+      "heading_jitter|lon_accel_rms": {
+        "redundancy": 0.01,
+        "relation": "distinct",
+        "reason": "Longitudinal acceleration magnitude and back-and-forth yaw-rate oscillation measure different behaviors."
+      },
+      "lon_accel_rms|lon_jerk_rms": {
+        "redundancy": 0.55,
+        "relation": "shared_principle",
+        "reason": "Both measure longitudinal smoothness from acceleration behavior, but one measures acceleration magnitude and the other its rate of change."
+      },
+      "curvature_variation|lon_jerk_rms": {
+        "redundancy": 0.01,
+        "relation": "distinct",
+        "reason": "Longitudinal jerk and path-curvature variability use different signals and measure different aspects of motion."
+      },
+      "curvature_variation|lat_jerk_rms": {
+        "redundancy": 0.4,
+        "relation": "partial_overlap",
+        "reason": "Both can reflect irregular lateral path behavior, but lateral jerk measures acceleration change while curvature variation measures path geometry."
+      },
+      "curvature_variation|heading_jitter": {
+        "redundancy": 0.55,
+        "relation": "shared_principle",
+        "reason": "Both describe irregular lateral path behavior from yaw-rate-related signals, but one isolates back-and-forth oscillation and the other measures curvature variability."
+      },
+      "curvature_variation|lon_accel_rms": {
+        "redundancy": 0.01,
+        "relation": "distinct",
+        "reason": "Longitudinal acceleration magnitude and path-curvature variability use different signals and assess different behaviors."
+      }
+    },
+    "empirical": {
+      "lat_jerk_rms|lon_jerk_rms": 0.020403399302649245,
+      "lat_jerk_rms|lon_accel_rms": 0.30439570412687217,
+      "heading_jitter|lon_jerk_rms": 0.01921446312740782,
+      "heading_jitter|lat_jerk_rms": 0.8557826379123703,
+      "heading_jitter|lon_accel_rms": 0.24111608360289752,
+      "lon_accel_rms|lon_jerk_rms": 0.5836747650148553,
+      "curvature_variation|lon_jerk_rms": 0.010827298955731667,
+      "curvature_variation|lat_jerk_rms": 0.9002790509604505,
+      "curvature_variation|heading_jitter": 0.723358157699759,
+      "curvature_variation|lon_accel_rms": 0.28142390980168314
+    },
+    "empirical_source": "/home/ubuntu/evaluation/results/goal_exam_full/redundancy/empirical__navtest_full_logsplit_v2.json"
+  },
+  "provenance": {
+    "requested_model": "openai/gpt-6-luna",
+    "served_models": [
+      "openai/gpt-6-luna"
+    ],
+    "temperature": 0.0,
+    "seed": 0,
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "ablation": {
+      "skip_decontamination": false,
+      "skip_coverage_constraints": false
+    },
+    "common_exam_planners": [
+      "constant_velocity",
+      "ego_status_mlp",
+      "transfuser",
+      "ltf",
+      "diffusiondrive",
+      "diffusiondrive_v2"
+    ],
+    "excluded_from_common_exam": [],
+    "not_candidates": [],
+    "empirical_audit": {
+      "status": "audited",
+      "definition": "max |Spearman rho| over selected pairs covering a common facet (C >= tau_f); 0 if no such pair",
+      "chosen_penalty": 0.0,
+      "best_feasible_penalty_same_priority_level": 0.0,
+      "chosen_is_empirically_optimal": true,
+      "empirically_optimal_exams": [
+        [
+          "curvature_variation",
+          "lat_accel_rms",
+          "lon_accel_rms"
+        ],
+        [
+          "curvature_variation",
+          "lat_accel_rms",
+          "lon_jerk_rms"
+        ],
+        [
+          "curvature_variation",
+          "lat_jerk_rms",
+          "lon_accel_rms"
+        ],
+        [
+          "curvature_variation",
+          "lat_jerk_rms",
+          "lon_jerk_rms"
+        ],
+        [
+          "heading_jitter",
+          "lat_accel_rms",
+          "lon_accel_rms"
+        ],
+        [
+          "heading_jitter",
+          "lat_accel_rms",
+          "lon_jerk_rms"
+        ],
+        [
+          "heading_jitter",
+          "lat_jerk_rms",
+          "lon_accel_rms"
+        ],
+        [
+          "heading_jitter",
+          "lat_jerk_rms",
+          "lon_jerk_rms"
+        ]
+      ],
+      "feasible_exams_at_level": 8
+    },
+    "llm_call_log_dir": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T050803Z_openai-gpt-6-luna__seed0/comfort/llm_calls",
+    "bank_sha256": "7c007a075f6cf1857f2f3c8edb640d42e6c5a723a7679cecab1994f2ea010a7f",
+    "card_sha256": {
+      "constant_velocity": "ec3e924e365358963876e65c1faf6ce456a656aa8aecc42b92163d60267a940e",
+      "diffusiondrive": "7d8f0560aa3f989182e1560aee87db46a61a883180e54797bbdb063c6e9773c7",
+      "diffusiondrive_v2": "20591c6c9ce8aa10a167b7f6eb4dbf6c5e4a6fd27c4442927fadea71caad7fd9",
+      "ego_status_mlp": "8a02a80b044ad6eea6103483a773aec6e21f6f477ece523b1ac68b7fec2f8bad",
+      "ltf": "65d7a5ba0286766b644c44632927619ef3cdc4c4f969bc87d211b8254e466d22",
+      "transfuser": "a15cc4c3e55964fee83fb2ceda5ade60e4fda8272b255ae2b19d1e91dfdd6a9b"
+    },
+    "composed_utc": "2026-10-22T05:18:49.851610Z"
+  }
+}

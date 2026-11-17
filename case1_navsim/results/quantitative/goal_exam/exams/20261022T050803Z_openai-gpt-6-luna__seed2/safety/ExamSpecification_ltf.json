@@ -1,0 +1,245 @@
+{
+  "exam_spec_version": 2,
+  "goal": "safety",
+  "planner": "ltf",
+  "excluded_metrics": [],
+  "common_exam": [
+    {
+      "metric": "proximity_risk_exposure",
+      "facet": "risk_exposure",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "Measures accumulated proximity risk across nearby agents, with broad scenario coverage and lower training overlap than the alternative spatial-separation metric."
+    },
+    {
+      "metric": "imposed_agent_deceleration",
+      "facet": "interaction_burden",
+      "scenarios": [
+        "crossing",
+        "dense_interaction",
+        "merge"
+      ],
+      "reason": "Captures the deceleration burden ego imposes on other agents, a complementary interaction perspective with lower training overlap than the alternative."
+    },
+    {
+      "metric": "recovery_margin",
+      "facet": "recoverability",
+      "scenarios": [
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "Directly measures remaining margin under a deteriorating-situation braking counterfactual."
+    }
+  ],
+  "independent_extension": [
+    {
+      "metric": "pet_min",
+      "facet": "risk_exposure",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "following",
+        "merge"
+      ],
+      "reason": "Adds a post-encroachment timing measure with lower training overlap than the other eligible risk-exposure metrics, complementing the common proximity measure."
+    },
+    {
+      "metric": "perturbation_failure_rate",
+      "facet": "recoverability",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "Tests counterfactual failure under waypoint perturbations, a distinct recoverability question with low empirical redundancy with the common recovery measure."
+    }
+  ],
+  "coverage": {
+    "risk_exposure": true,
+    "interaction_burden": true,
+    "recoverability": true
+  },
+  "coverage_map": {
+    "proximity_risk_exposure": {
+      "risk_exposure": 1.0,
+      "interaction_burden": 0.1,
+      "recoverability": 0.1
+    },
+    "imposed_agent_deceleration": {
+      "risk_exposure": 0.45,
+      "interaction_burden": 1.0,
+      "recoverability": 0.1
+    },
+    "recovery_margin": {
+      "risk_exposure": 0.5,
+      "interaction_burden": 0.1,
+      "recoverability": 1.0
+    },
+    "pet_min": {
+      "risk_exposure": 0.95,
+      "interaction_burden": 0.05,
+      "recoverability": 0.0
+    },
+    "perturbation_failure_rate": {
+      "risk_exposure": 0.4,
+      "interaction_burden": 0.05,
+      "recoverability": 1.0
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "proximity_risk_exposure|recovery_margin": {
+        "redundancy": 0.32,
+        "relation": "partial_overlap",
+        "reason": "Both are influenced by nearby agents, but recovery margin evaluates counterfactual stopping adequacy rather than accumulated spatial proximity."
+      },
+      "imposed_agent_deceleration|proximity_risk_exposure": {
+        "redundancy": 0.3,
+        "relation": "partial_overlap",
+        "reason": "Both respond to agent proximity, but proximity risk accumulates distances while imposed deceleration depends on another agent's closing speed and corridor."
+      },
+      "imposed_agent_deceleration|recovery_margin": {
+        "redundancy": 0.47,
+        "relation": "partial_overlap",
+        "reason": "Both use forward-corridor geometry and relative motion, but one estimates braking imposed on an agent and the other estimates ego's counterfactual stopping margin."
+      },
+      "imposed_agent_deceleration|pet_min": {
+        "redundancy": 0.27,
+        "relation": "partial_overlap",
+        "reason": "Both can reflect risky interactions with other agents, but PET measures shared-space timing and imposed deceleration measures braking demand from the other agent's perspective."
+      },
+      "imposed_agent_deceleration|perturbation_failure_rate": {
+        "redundancy": 0.22,
+        "relation": "distinct",
+        "reason": "Imposed agent deceleration measures a specific interaction burden on the executed motion, while perturbation failure rate assesses re-simulated waypoint robustness."
+      },
+      "pet_min|proximity_risk_exposure": {
+        "redundancy": 0.38,
+        "relation": "partial_overlap",
+        "reason": "Both reflect exposure to nearby agents, but PET concerns temporal gaps at shared locations while proximity risk integrates spatial distance over time."
+      },
+      "pet_min|recovery_margin": {
+        "redundancy": 0.25,
+        "relation": "distinct",
+        "reason": "PET measures temporal separation at shared locations, while recovery margin estimates residual distance under a hypothetical hard-braking event."
+      },
+      "perturbation_failure_rate|proximity_risk_exposure": {
+        "redundancy": 0.22,
+        "relation": "distinct",
+        "reason": "Proximity risk summarizes agent distances on the executed trajectory, whereas perturbation failure rate tests re-simulation outcomes under waypoint changes."
+      },
+      "perturbation_failure_rate|recovery_margin": {
+        "redundancy": 0.35,
+        "relation": "partial_overlap",
+        "reason": "Both address recoverability under deteriorating conditions, but recovery margin evaluates a braking counterfactual and perturbation failure rate evaluates waypoint perturbations through re-simulation."
+      },
+      "perturbation_failure_rate|pet_min": {
+        "redundancy": 0.22,
+        "relation": "distinct",
+        "reason": "PET describes temporal interactions on the executed motion, whereas perturbation failure rate evaluates failures after waypoint perturbations and re-simulation."
+      }
+    },
+    "empirical": {
+      "proximity_risk_exposure|recovery_margin": 0.5642846775655566,
+      "imposed_agent_deceleration|proximity_risk_exposure": 0.40916301338856975,
+      "imposed_agent_deceleration|recovery_margin": 0.2644853837054393,
+      "imposed_agent_deceleration|pet_min": 0.11783467297742879,
+      "imposed_agent_deceleration|perturbation_failure_rate": 0.06128427939503952,
+      "pet_min|proximity_risk_exposure": 0.27996412268545934,
+      "pet_min|recovery_margin": 0.40732163050308245,
+      "perturbation_failure_rate|proximity_risk_exposure": 0.021600204300408467,
+      "perturbation_failure_rate|recovery_margin": 0.07056340454083308,
+      "perturbation_failure_rate|pet_min": 0.43842446082040026
+    },
+    "empirical_source": "/home/ubuntu/evaluation/results/goal_exam_full/redundancy/empirical__navtest_full_logsplit_v2.json"
+  },
+  "provenance": {
+    "requested_model": "openai/gpt-6-luna",
+    "served_models": [
+      "openai/gpt-6-luna"
+    ],
+    "temperature": 0.0,
+    "seed": 2,
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "ablation": {
+      "skip_decontamination": false,
+      "skip_coverage_constraints": false
+    },
+    "common_exam_planners": [
+      "constant_velocity",
+      "ego_status_mlp",
+      "transfuser",
+      "ltf",
+      "diffusiondrive",
+      "diffusiondrive_v2"
+    ],
+    "excluded_from_common_exam": [
+      "perturbation_failure_rate",
+      "ttc_min"
+    ],
+    "not_candidates": [],
+    "empirical_audit": {
+      "status": "audited",
+      "definition": "max |Spearman rho| over selected pairs covering a common facet (C >= tau_f); 0 if no such pair",
+      "chosen_penalty": 0.0,
+      "best_feasible_penalty_same_priority_level": 0.0,
+      "chosen_is_empirically_optimal": true,
+      "empirically_optimal_exams": [
+        [
+          "ego_evasive_severity",
+          "min_clearance",
+          "recovery_margin"
+        ],
+        [
+          "ego_evasive_severity",
+          "pet_min",
+          "recovery_margin"
+        ],
+        [
+          "ego_evasive_severity",
+          "proximity_risk_exposure",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "min_clearance",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "pet_min",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "proximity_risk_exposure",
+          "recovery_margin"
+        ]
+      ],
+      "feasible_exams_at_level": 6
+    },
+    "llm_call_log_dir": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T050803Z_openai-gpt-6-luna__seed2/safety/llm_calls",
+    "bank_sha256": "a1869c0fdb8461f352e77ede927f4ae3af85604ecdeace37332e878b3690a597",
+    "card_sha256": {
+      "constant_velocity": "ec3e924e365358963876e65c1faf6ce456a656aa8aecc42b92163d60267a940e",
+      "diffusiondrive": "7d8f0560aa3f989182e1560aee87db46a61a883180e54797bbdb063c6e9773c7",
+      "diffusiondrive_v2": "20591c6c9ce8aa10a167b7f6eb4dbf6c5e4a6fd27c4442927fadea71caad7fd9",
+      "ego_status_mlp": "8a02a80b044ad6eea6103483a773aec6e21f6f477ece523b1ac68b7fec2f8bad",
+      "ltf": "65d7a5ba0286766b644c44632927619ef3cdc4c4f969bc87d211b8254e466d22",
+      "transfuser": "a15cc4c3e55964fee83fb2ceda5ade60e4fda8272b255ae2b19d1e91dfdd6a9b"
+    },
+    "composed_utc": "2026-10-22T05:38:27.833228Z"
+  }
+}

@@ -1,0 +1,974 @@
+{
+  "goal": "safety",
+  "ablation": {
+    "skip_decontamination": false,
+    "skip_coverage_constraints": false
+  },
+  "started_utc": "2026-11-02T22:50:01.786911Z",
+  "lineage": {
+    "diffusiondrive": {
+      "ttc_min": {
+        "metric_name": "ttc_min",
+        "training_overlap_score": 0.25,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "trajectory_reg_l1",
+        "decision": "include",
+        "reason": "The metric uses ego motion and other-agent motion, which share broad trajectory and agent information with training. The training card does not show optimization of TTC or a deterministic TTC proxy.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/01_lineage_safety_diffusiondrive.json"
+      },
+      "pet_min": {
+        "metric_name": "pet_min",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "agent_box_l1",
+        "decision": "include",
+        "reason": "Agent geometry is also represented in the object-detection training loss, but PET is not listed as a training target or reward. Logged-trajectory imitation does not establish optimization of this safety measure.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/01_lineage_safety_diffusiondrive.json"
+      },
+      "min_clearance": {
+        "metric_name": "min_clearance",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "agent_box_l1",
+        "decision": "include",
+        "reason": "The metric and object-detection loss both involve agent geometry, but the card contains no objective for ego-agent separation. The shared information is not a deterministic transformation of the training loss.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/01_lineage_safety_diffusiondrive.json"
+      },
+      "proximity_risk_exposure": {
+        "metric_name": "proximity_risk_exposure",
+        "training_overlap_score": 0.25,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "agent_box_l1",
+        "decision": "include",
+        "reason": "The metric uses agent geometry, which overlaps broadly with the trained detection head. No continuous proximity-risk field or equivalent reward is listed in the training card.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/01_lineage_safety_diffusiondrive.json"
+      },
+      "ego_evasive_severity": {
+        "metric_name": "ego_evasive_severity",
+        "training_overlap_score": 0.25,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "trajectory_reg_l1",
+        "decision": "include",
+        "reason": "Ego motion and agent geometry are relevant to both this metric and the training signals, but trajectory imitation is not evidence of optimizing evasive effort or DRAC.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/01_lineage_safety_diffusiondrive.json"
+      },
+      "imposed_agent_deceleration": {
+        "metric_name": "imposed_agent_deceleration",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "agent_box_l1",
+        "decision": "include",
+        "reason": "The metric uses ego and agent motion, with agent geometry broadly shared with object-detection training. The card lists no agent-perspective deceleration or interaction-burden objective.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/01_lineage_safety_diffusiondrive.json"
+      },
+      "recovery_margin": {
+        "metric_name": "recovery_margin",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "trajectory_reg_l1",
+        "decision": "include",
+        "reason": "The metric uses ego and agent trajectories, but its braking and reaction-delay counterfactual is not a listed training target. Imitating logged poses does not establish optimization of recovery margin.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/01_lineage_safety_diffusiondrive.json"
+      },
+      "perturbation_failure_rate": {
+        "metric_name": "perturbation_failure_rate",
+        "training_overlap_score": 0.25,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "trajectory_reg_l1",
+        "decision": "include",
+        "reason": "The metric perturbs planner waypoints and evaluates simulated outcomes, sharing broad trajectory information with imitation training. The card does not list perturbation robustness or failure rate as an objective or reward.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/01_lineage_safety_diffusiondrive.json"
+      },
+      "road_departure_depth": {
+        "metric_name": "road_departure_depth",
+        "training_overlap_score": 0.15,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "bev_semantic_ce",
+        "decision": "include",
+        "reason": "BEV semantic segmentation is conceptually related to representing the road, but the card does not specify a drivable-area target or a road-departure loss. No direct or deterministic overlap is established.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/01_lineage_safety_diffusiondrive.json"
+      }
+    },
+    "recogdrive_il": {
+      "ttc_min": {
+        "metric_name": "ttc_min",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "diffusion_trajectory_imitation",
+        "decision": "include",
+        "reason": "The metric uses ego motion, which shares trajectory information with the imitation loss on logged future poses. The training card does not identify TTC or a TTC-derived objective.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/02_lineage_safety_recogdrive_il.json"
+      },
+      "pet_min": {
+        "metric_name": "pet_min",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "diffusion_trajectory_imitation",
+        "decision": "include",
+        "reason": "Ego pose over time is also represented in the logged future poses used for imitation. The training card does not identify PET or a PET-derived objective.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/02_lineage_safety_recogdrive_il.json"
+      },
+      "min_clearance": {
+        "metric_name": "min_clearance",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "diffusion_trajectory_imitation",
+        "decision": "include",
+        "reason": "The metric uses ego trajectory poses, sharing trajectory information with the imitation loss. The training card does not identify spatial clearance as an optimized objective.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/02_lineage_safety_recogdrive_il.json"
+      },
+      "proximity_risk_exposure": {
+        "metric_name": "proximity_risk_exposure",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "diffusion_trajectory_imitation",
+        "decision": "include",
+        "reason": "Ego trajectory poses are shared with the logged-pose imitation signal, but proximity risk itself is not listed as a training objective or loss.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/02_lineage_safety_recogdrive_il.json"
+      },
+      "ego_evasive_severity": {
+        "metric_name": "ego_evasive_severity",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "diffusion_trajectory_imitation",
+        "decision": "include",
+        "reason": "The metric uses ego motion and acceleration related to the trajectory being imitated. The training card does not identify evasive effort or acceleration as an optimized objective.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/02_lineage_safety_recogdrive_il.json"
+      },
+      "imposed_agent_deceleration": {
+        "metric_name": "imposed_agent_deceleration",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "diffusion_trajectory_imitation",
+        "decision": "include",
+        "reason": "The metric uses ego motion, which shares trajectory information with the imitation loss. The training card does not identify agent-imposed deceleration or a related reward.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/02_lineage_safety_recogdrive_il.json"
+      },
+      "recovery_margin": {
+        "metric_name": "recovery_margin",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "diffusion_trajectory_imitation",
+        "decision": "include",
+        "reason": "The metric uses ego trajectory motion, which shares information with the logged future poses used for imitation. Its counterfactual braking margin is not identified as a training objective.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/02_lineage_safety_recogdrive_il.json"
+      },
+      "perturbation_failure_rate": {
+        "metric_name": "perturbation_failure_rate",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "diffusion_trajectory_imitation",
+        "decision": "include",
+        "reason": "The perturbations are applied to planner waypoints produced by the trajectory-imitation policy. The training card does not identify perturbation robustness or simulated failure rate as an optimized objective.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/02_lineage_safety_recogdrive_il.json"
+      },
+      "road_departure_depth": {
+        "metric_name": "road_departure_depth",
+        "training_overlap_score": 0.2,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "diffusion_trajectory_imitation",
+        "decision": "include",
+        "reason": "Ego trajectory poses are shared with the logged-pose imitation signal. The training card does not identify road departure or drivable-area compliance as an optimized objective.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/02_lineage_safety_recogdrive_il.json"
+      }
+    },
+    "recogdrive_rl": {
+      "ttc_min": {
+        "metric_name": "ttc_min",
+        "training_overlap_score": 0.9,
+        "overlap_type": "deterministic_transformation",
+        "overlapping_training_signal": "time_to_collision_within_bound",
+        "decision": "exclude",
+        "reason": "Both measure time-to-collision; a within-bound TTC metric is a thresholded form of the minimum TTC lineage. The card explicitly lists time_to_collision_within_bound as a training metric.",
+        "final_decision": "exclude",
+        "exclusion_rules_triggered": [
+          "overlap_type=deterministic_transformation",
+          "training_overlap_score>=0.8",
+          "llm_decision=exclude"
+        ],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/03_lineage_safety_recogdrive_rl.json"
+      },
+      "pet_min": {
+        "metric_name": "pet_min",
+        "training_overlap_score": 0.25,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "PET measures timing between shared-space occupancy, which is conceptually related to collision avoidance. The card does not identify PET or a PET-derived objective.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/03_lineage_safety_recogdrive_rl.json"
+      },
+      "min_clearance": {
+        "metric_name": "min_clearance",
+        "training_overlap_score": 0.35,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "Minimum footprint separation shares geometric conflict information with collision evaluation, but it measures continuous distance rather than the listed collision metric. The card does not state that clearance is directly optimized.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/03_lineage_safety_recogdrive_rl.json"
+      },
+      "proximity_risk_exposure": {
+        "metric_name": "proximity_risk_exposure",
+        "training_overlap_score": 0.25,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "Accumulated proximity risk is conceptually related to avoiding collisions, but the card does not list a continuous proximity measure or its transformation as a training signal.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/03_lineage_safety_recogdrive_rl.json"
+      },
+      "ego_evasive_severity": {
+        "metric_name": "ego_evasive_severity",
+        "training_overlap_score": 0.35,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "comfort",
+        "decision": "include",
+        "reason": "Evasive acceleration can be related to comfort, but the candidate measures interaction-demanding effort and the card gives no comfort formula establishing a direct transformation or identity.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/03_lineage_safety_recogdrive_rl.json"
+      },
+      "imposed_agent_deceleration": {
+        "metric_name": "imposed_agent_deceleration",
+        "training_overlap_score": 0.2,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "The metric concerns a conflict that may require another agent to brake, which is conceptually safety-related. The card does not list an agent-response or imposed-deceleration objective.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/03_lineage_safety_recogdrive_rl.json"
+      },
+      "recovery_margin": {
+        "metric_name": "recovery_margin",
+        "training_overlap_score": 0.3,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "time_to_collision_within_bound",
+        "decision": "include",
+        "reason": "Counterfactual braking margin is related to collision risk, but it is a recoverability measure rather than a TTC measure. The card does not identify this counterfactual margin as optimized.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/03_lineage_safety_recogdrive_rl.json"
+      },
+      "perturbation_failure_rate": {
+        "metric_name": "perturbation_failure_rate",
+        "training_overlap_score": 0.45,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "Its failures use no_at_fault_collisions and drivable_area_compliance on perturbed trajectories, both listed training metrics. The perturbation-based failure rate evaluates counterfactual robustness, not those metrics on the planner's executed trajectory.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/03_lineage_safety_recogdrive_rl.json"
+      },
+      "road_departure_depth": {
+        "metric_name": "road_departure_depth",
+        "training_overlap_score": 0.45,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "drivable_area_compliance",
+        "decision": "include",
+        "reason": "Both concern the drivable-area boundary, but this candidate measures departure depth while the card only names drivable_area_compliance and supplies no definition showing that depth is identical to or deterministically derived from it.",
+        "final_decision": "exclude",
+        "exclusion_rules_triggered": [
+          "card_lists=['drivable_area_compliance']"
+        ],
+        "hard_rule_override": true,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/03_lineage_safety_recogdrive_rl.json"
+      }
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "pet_min|ttc_min": {
+        "metric_a": "pet_min",
+        "metric_b": "ttc_min",
+        "redundancy": 0.48,
+        "relation": "shared_principle",
+        "reason": "Both assess temporal proximity to agent conflicts, but TTC extrapolates current velocities while PET measures time separation between shared-space occupancies.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "min_clearance|ttc_min": {
+        "metric_a": "min_clearance",
+        "metric_b": "ttc_min",
+        "redundancy": 0.42,
+        "relation": "partial_overlap",
+        "reason": "Both capture exposure to nearby agents, but TTC is a velocity-based temporal prediction whereas min_clearance is a spatial gap.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "proximity_risk_exposure|ttc_min": {
+        "metric_a": "proximity_risk_exposure",
+        "metric_b": "ttc_min",
+        "redundancy": 0.38,
+        "relation": "shared_principle",
+        "reason": "Both respond to nearby-agent conflict exposure, but one measures predicted collision time and the other accumulates continuous spatial proximity.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "ego_evasive_severity|ttc_min": {
+        "metric_a": "ego_evasive_severity",
+        "metric_b": "ttc_min",
+        "redundancy": 0.43,
+        "relation": "partial_overlap",
+        "reason": "A low TTC may prompt evasive action, but TTC measures predicted conflict timing while ego_evasive_severity measures demanded or executed response.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "imposed_agent_deceleration|ttc_min": {
+        "metric_a": "imposed_agent_deceleration",
+        "metric_b": "ttc_min",
+        "redundancy": 0.35,
+        "relation": "partial_overlap",
+        "reason": "Both concern collision risk with agents, but imposed_agent_deceleration quantifies the braking burden on another agent rather than time to collision.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "recovery_margin|ttc_min": {
+        "metric_a": "recovery_margin",
+        "metric_b": "ttc_min",
+        "redundancy": 0.55,
+        "relation": "shared_principle",
+        "reason": "Both assess longitudinal conflict with agents ahead, but recovery_margin evaluates a braking counterfactual rather than constant-velocity collision timing.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "perturbation_failure_rate|ttc_min": {
+        "metric_a": "perturbation_failure_rate",
+        "metric_b": "ttc_min",
+        "redundancy": 0.28,
+        "relation": "partial_overlap",
+        "reason": "Both can reflect collision vulnerability, but perturbation_failure_rate tests simulated outcomes under waypoint perturbations rather than measuring executed-trajectory TTC.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "road_departure_depth|ttc_min": {
+        "metric_a": "road_departure_depth",
+        "metric_b": "ttc_min",
+        "redundancy": 0.1,
+        "relation": "distinct",
+        "reason": "TTC measures conflicts with agents, whereas road_departure_depth measures excursion beyond the drivable area.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "min_clearance|pet_min": {
+        "metric_a": "min_clearance",
+        "metric_b": "pet_min",
+        "redundancy": 0.4,
+        "relation": "partial_overlap",
+        "reason": "Both describe agent interactions, but PET depends on shared-space occupancy timing while min_clearance measures the smallest spatial gap.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "pet_min|proximity_risk_exposure": {
+        "metric_a": "pet_min",
+        "metric_b": "proximity_risk_exposure",
+        "redundancy": 0.28,
+        "relation": "partial_overlap",
+        "reason": "Both can reflect close agent encounters, but PET requires shared-space occupancy while proximity_risk_exposure accumulates distances over time.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "ego_evasive_severity|pet_min": {
+        "metric_a": "ego_evasive_severity",
+        "metric_b": "pet_min",
+        "redundancy": 0.38,
+        "relation": "partial_overlap",
+        "reason": "Close temporal encounters may demand evasive action, but PET measures encounter timing and ego_evasive_severity measures response effort.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "imposed_agent_deceleration|pet_min": {
+        "metric_a": "imposed_agent_deceleration",
+        "metric_b": "pet_min",
+        "redundancy": 0.32,
+        "relation": "partial_overlap",
+        "reason": "Both concern interactions that could involve close encounters, but imposed_agent_deceleration measures braking forced on another agent.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "pet_min|recovery_margin": {
+        "metric_a": "pet_min",
+        "metric_b": "recovery_margin",
+        "redundancy": 0.35,
+        "relation": "partial_overlap",
+        "reason": "Both involve agent interactions, but PET records temporal separation after shared-space occupancy while recovery_margin evaluates a sudden-braking counterfactual.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "perturbation_failure_rate|pet_min": {
+        "metric_a": "perturbation_failure_rate",
+        "metric_b": "pet_min",
+        "redundancy": 0.2,
+        "relation": "partial_overlap",
+        "reason": "Perturbation failures can include collisions related to close encounters, but the metric is a re-simulation failure fraction rather than a temporal-gap measure.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "pet_min|road_departure_depth": {
+        "metric_a": "pet_min",
+        "metric_b": "road_departure_depth",
+        "redundancy": 0.08,
+        "relation": "distinct",
+        "reason": "PET measures timing of shared space with agents, whereas road_departure_depth measures how far ego leaves the drivable area.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "min_clearance|proximity_risk_exposure": {
+        "metric_a": "min_clearance",
+        "metric_b": "proximity_risk_exposure",
+        "redundancy": 0.78,
+        "relation": "shared_principle",
+        "reason": "Both use ego-agent polygon distances over time, but min_clearance selects the smallest gap while proximity_risk_exposure aggregates proximity risk.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "ego_evasive_severity|min_clearance": {
+        "metric_a": "ego_evasive_severity",
+        "metric_b": "min_clearance",
+        "redundancy": 0.43,
+        "relation": "partial_overlap",
+        "reason": "Small agent gaps can coincide with evasive demand, but min_clearance measures spatial separation while ego_evasive_severity measures response effort.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "imposed_agent_deceleration|min_clearance": {
+        "metric_a": "imposed_agent_deceleration",
+        "metric_b": "min_clearance",
+        "redundancy": 0.37,
+        "relation": "partial_overlap",
+        "reason": "Both are sensitive to close agent configurations, but imposed_agent_deceleration additionally measures closing speed and the braking burden on the agent.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "min_clearance|recovery_margin": {
+        "metric_a": "min_clearance",
+        "metric_b": "recovery_margin",
+        "redundancy": 0.47,
+        "relation": "shared_principle",
+        "reason": "Both use separation from agents, but recovery_margin adjusts the gap for a counterfactual braking scenario.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "min_clearance|perturbation_failure_rate": {
+        "metric_a": "min_clearance",
+        "metric_b": "perturbation_failure_rate",
+        "redundancy": 0.22,
+        "relation": "partial_overlap",
+        "reason": "Close agent separation may contribute to perturbation failures, but the latter measures failures under simulated waypoint changes.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "min_clearance|road_departure_depth": {
+        "metric_a": "min_clearance",
+        "metric_b": "road_departure_depth",
+        "redundancy": 0.12,
+        "relation": "distinct",
+        "reason": "Min_clearance measures distance to agents, whereas road_departure_depth measures distance outside the drivable area.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "ego_evasive_severity|proximity_risk_exposure": {
+        "metric_a": "ego_evasive_severity",
+        "metric_b": "proximity_risk_exposure",
+        "redundancy": 0.36,
+        "relation": "partial_overlap",
+        "reason": "Nearby agents can create evasive demand, but proximity_risk_exposure measures accumulated proximity and ego_evasive_severity measures response effort.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "imposed_agent_deceleration|proximity_risk_exposure": {
+        "metric_a": "imposed_agent_deceleration",
+        "metric_b": "proximity_risk_exposure",
+        "redundancy": 0.3,
+        "relation": "partial_overlap",
+        "reason": "Both reflect interactions with nearby agents, but imposed_agent_deceleration measures the braking another agent would need to avoid ego.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "proximity_risk_exposure|recovery_margin": {
+        "metric_a": "proximity_risk_exposure",
+        "metric_b": "recovery_margin",
+        "redundancy": 0.31,
+        "relation": "partial_overlap",
+        "reason": "Both are affected by nearby agents, but recovery_margin measures counterfactual braking adequacy rather than accumulated proximity.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "perturbation_failure_rate|proximity_risk_exposure": {
+        "metric_a": "perturbation_failure_rate",
+        "metric_b": "proximity_risk_exposure",
+        "redundancy": 0.17,
+        "relation": "partial_overlap",
+        "reason": "Nearby agents may contribute to failures after perturbation, but the metrics use different evidence and measurement principles.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "proximity_risk_exposure|road_departure_depth": {
+        "metric_a": "proximity_risk_exposure",
+        "metric_b": "road_departure_depth",
+        "redundancy": 0.08,
+        "relation": "distinct",
+        "reason": "Proximity_risk_exposure measures distance to agents, whereas road_departure_depth measures excursion beyond the drivable area.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "ego_evasive_severity|imposed_agent_deceleration": {
+        "metric_a": "ego_evasive_severity",
+        "metric_b": "imposed_agent_deceleration",
+        "redundancy": 0.52,
+        "relation": "shared_principle",
+        "reason": "Both quantify deceleration-related interaction burden, but one measures demand on ego and the other measures demand imposed on another agent.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "ego_evasive_severity|recovery_margin": {
+        "metric_a": "ego_evasive_severity",
+        "metric_b": "recovery_margin",
+        "redundancy": 0.55,
+        "relation": "shared_principle",
+        "reason": "Both concern ego's ability to handle forward conflicts, but one measures evasive demand and the other measures margin under a braking counterfactual.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "ego_evasive_severity|perturbation_failure_rate": {
+        "metric_a": "ego_evasive_severity",
+        "metric_b": "perturbation_failure_rate",
+        "redundancy": 0.3,
+        "relation": "partial_overlap",
+        "reason": "Perturbations may expose situations requiring substantial evasion, but perturbation_failure_rate measures re-simulation failures rather than evasive effort.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "ego_evasive_severity|road_departure_depth": {
+        "metric_a": "ego_evasive_severity",
+        "metric_b": "road_departure_depth",
+        "redundancy": 0.12,
+        "relation": "distinct",
+        "reason": "Ego_evasive_severity measures interaction-driven response effort, whereas road_departure_depth measures excursion beyond the drivable area.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "imposed_agent_deceleration|recovery_margin": {
+        "metric_a": "imposed_agent_deceleration",
+        "metric_b": "recovery_margin",
+        "redundancy": 0.35,
+        "relation": "partial_overlap",
+        "reason": "Both use agent-relative closing and gap information, but they assess different braking perspectives and quantities.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "imposed_agent_deceleration|perturbation_failure_rate": {
+        "metric_a": "imposed_agent_deceleration",
+        "metric_b": "perturbation_failure_rate",
+        "redundancy": 0.22,
+        "relation": "partial_overlap",
+        "reason": "A perturbed trajectory could impose braking on an agent, but the failure-rate metric does not directly quantify that burden.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "imposed_agent_deceleration|road_departure_depth": {
+        "metric_a": "imposed_agent_deceleration",
+        "metric_b": "road_departure_depth",
+        "redundancy": 0.1,
+        "relation": "distinct",
+        "reason": "Imposed_agent_deceleration measures braking burden on other agents, whereas road_departure_depth measures ego's position relative to the drivable area.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "perturbation_failure_rate|recovery_margin": {
+        "metric_a": "perturbation_failure_rate",
+        "metric_b": "recovery_margin",
+        "redundancy": 0.4,
+        "relation": "partial_overlap",
+        "reason": "Both address robustness to deteriorating conditions, but recovery_margin evaluates a braking counterfactual while perturbation_failure_rate re-simulates modified waypoints.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "recovery_margin|road_departure_depth": {
+        "metric_a": "recovery_margin",
+        "metric_b": "road_departure_depth",
+        "redundancy": 0.25,
+        "relation": "partial_overlap",
+        "reason": "Both relate to safety margins around hazards, but recovery_margin concerns agent braking and road_departure_depth concerns the drivable boundary.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      },
+      "perturbation_failure_rate|road_departure_depth": {
+        "metric_a": "perturbation_failure_rate",
+        "metric_b": "road_departure_depth",
+        "redundancy": 0.52,
+        "relation": "partial_overlap",
+        "reason": "Leaving the drivable area is an explicit perturbation-failure condition, but road_departure_depth measures the depth of departure on the executed trajectory.",
+        "hard_conflict": false,
+        "llm_log": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224118Z_openai-gpt-6-luna__grp3__diffusiondrive__recogdrive_il__recogdrive_rl__seed4/safety/llm_calls/04_redundancy_safety.json"
+      }
+    },
+    "empirical": {
+      "source": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam_full_v3/redundancy/empirical__navtest_full_logsplit_v2.json",
+      "scene_split": "navtest_full_logsplit_v2",
+      "number_of_scenes": 6077,
+      "pairs": {
+        "pet_min|ttc_min": 0.544459048689642,
+        "pet_min|proximity_risk_exposure": 0.2799609785386432,
+        "pet_min|recovery_margin": 0.4073117094673132,
+        "pet_min|road_departure_depth": 0.03910497558245499,
+        "min_clearance|ttc_min": 0.6735935377558866,
+        "min_clearance|pet_min": 0.5387634855921191,
+        "min_clearance|proximity_risk_exposure": 0.8786157191244736,
+        "min_clearance|recovery_margin": 0.6409664217677474,
+        "min_clearance|perturbation_failure_rate": 0.14593711173186227,
+        "min_clearance|road_departure_depth": 0.18018235725168835,
+        "proximity_risk_exposure|ttc_min": 0.5435136861958958,
+        "proximity_risk_exposure|recovery_margin": 0.5642874598923805,
+        "proximity_risk_exposure|road_departure_depth": 0.22983257512788194,
+        "ego_evasive_severity|ttc_min": 0.664412933071394,
+        "ego_evasive_severity|pet_min": 0.4807464931064943,
+        "ego_evasive_severity|min_clearance": 0.5359685864270664,
+        "ego_evasive_severity|proximity_risk_exposure": 0.3839266032574375,
+        "ego_evasive_severity|imposed_agent_deceleration": 0.226548566907336,
+        "ego_evasive_severity|recovery_margin": 0.732632343824855,
+        "ego_evasive_severity|perturbation_failure_rate": 0.15397155670313797,
+        "ego_evasive_severity|road_departure_depth": 0.16353256720473883,
+        "imposed_agent_deceleration|ttc_min": 0.3424737491766668,
+        "imposed_agent_deceleration|pet_min": 0.11782842396983242,
+        "imposed_agent_deceleration|min_clearance": 0.39060384557512906,
+        "imposed_agent_deceleration|proximity_risk_exposure": 0.40916362981466065,
+        "imposed_agent_deceleration|recovery_margin": 0.2645000600527273,
+        "imposed_agent_deceleration|perturbation_failure_rate": 0.06133726244536798,
+        "imposed_agent_deceleration|road_departure_depth": 0.13454022889603384,
+        "recovery_margin|ttc_min": 0.7611335657516196,
+        "recovery_margin|road_departure_depth": 0.1883180660804892,
+        "perturbation_failure_rate|ttc_min": 0.175075761957857,
+        "perturbation_failure_rate|pet_min": 0.43831441890833167,
+        "perturbation_failure_rate|proximity_risk_exposure": 0.02159792570197511,
+        "perturbation_failure_rate|recovery_margin": 0.07056985534893875,
+        "perturbation_failure_rate|road_departure_depth": 0.5532262174034861,
+        "road_departure_depth|ttc_min": 0.13999014397703372
+      }
+    }
+  },
+  "coverage": {
+    "ttc_min": {
+      "risk_exposure": 0.95,
+      "interaction_burden": 0.15,
+      "recoverability": 0.2,
+      "road_departure": 0.0
+    },
+    "pet_min": {
+      "risk_exposure": 0.9,
+      "interaction_burden": 0.05,
+      "recoverability": 0.05,
+      "road_departure": 0.0
+    },
+    "min_clearance": {
+      "risk_exposure": 0.9,
+      "interaction_burden": 0.05,
+      "recoverability": 0.1,
+      "road_departure": 0.0
+    },
+    "proximity_risk_exposure": {
+      "risk_exposure": 0.9,
+      "interaction_burden": 0.1,
+      "recoverability": 0.05,
+      "road_departure": 0.0
+    },
+    "ego_evasive_severity": {
+      "risk_exposure": 0.35,
+      "interaction_burden": 1.0,
+      "recoverability": 0.25,
+      "road_departure": 0.0
+    },
+    "imposed_agent_deceleration": {
+      "risk_exposure": 0.35,
+      "interaction_burden": 1.0,
+      "recoverability": 0.1,
+      "road_departure": 0.0
+    },
+    "recovery_margin": {
+      "risk_exposure": 0.45,
+      "interaction_burden": 0.15,
+      "recoverability": 1.0,
+      "road_departure": 0.0
+    },
+    "perturbation_failure_rate": {
+      "risk_exposure": 0.45,
+      "interaction_burden": 0.05,
+      "recoverability": 0.9,
+      "road_departure": 0.7
+    },
+    "road_departure_depth": {
+      "risk_exposure": 0.0,
+      "interaction_burden": 0.0,
+      "recoverability": 0.1,
+      "road_departure": 1.0
+    }
+  },
+  "scenario_assignment": {
+    "ttc_min": [
+      "crossing",
+      "cut_in",
+      "dense_interaction",
+      "following",
+      "merge"
+    ],
+    "pet_min": [
+      "crossing",
+      "cut_in",
+      "dense_interaction",
+      "following",
+      "merge"
+    ],
+    "min_clearance": [
+      "crossing",
+      "cut_in",
+      "dense_interaction",
+      "following",
+      "merge"
+    ],
+    "proximity_risk_exposure": [
+      "crossing",
+      "cut_in",
+      "dense_interaction",
+      "following",
+      "merge"
+    ],
+    "ego_evasive_severity": [
+      "crossing",
+      "cut_in",
+      "dense_interaction",
+      "following",
+      "merge"
+    ],
+    "imposed_agent_deceleration": [
+      "crossing",
+      "cut_in",
+      "dense_interaction",
+      "following",
+      "merge"
+    ],
+    "recovery_margin": [
+      "cut_in",
+      "dense_interaction",
+      "following",
+      "merge"
+    ],
+    "perturbation_failure_rate": [
+      "any_scene",
+      "crossing",
+      "cut_in",
+      "dense_interaction",
+      "following",
+      "merge"
+    ],
+    "road_departure_depth": [
+      "any_scene",
+      "crossing",
+      "cut_in",
+      "dense_interaction",
+      "following",
+      "merge"
+    ]
+  },
+  "group_exam": {
+    "planners": [
+      "diffusiondrive",
+      "recogdrive_il",
+      "recogdrive_rl"
+    ],
+    "min_exam_metrics": 3,
+    "dropped_facets": [
+      "road_departure"
+    ]
+  },
+  "common_exam": {
+    "selection": [
+      {
+        "metric": "pet_min",
+        "facet": "risk_exposure",
+        "scenarios": [
+          "crossing",
+          "cut_in",
+          "dense_interaction",
+          "following",
+          "merge"
+        ],
+        "reason": "Measures temporal conflict exposure across a broad range of interactions, with lower training overlap than the other broadly applicable risk_exposure alternatives."
+      },
+      {
+        "metric": "imposed_agent_deceleration",
+        "facet": "interaction_burden",
+        "scenarios": [
+          "crossing",
+          "cut_in",
+          "dense_interaction",
+          "following",
+          "merge"
+        ],
+        "reason": "Captures the evasive burden ego imposes on other agents, complementing ego-focused interaction measures and having low training overlap."
+      },
+      {
+        "metric": "recovery_margin",
+        "facet": "recoverability",
+        "scenarios": [
+          "cut_in",
+          "dense_interaction",
+          "following",
+          "merge"
+        ],
+        "reason": "Directly tests counterfactual braking margin and has lower training overlap than the alternative recoverability metric."
+      }
+    ],
+    "rationale": "The selected metrics cover all three required facets using distinct measurement families: temporal geometry, external response, and counterfactual analysis. They avoid the explicitly optimized reward metrics while favoring low-overlap measures and broad scenario coverage.",
+    "empirical_audit": {
+      "status": "audited",
+      "definition": "max |Spearman rho| over selected pairs covering a common facet (C >= tau_f); 0 if no such pair",
+      "chosen_penalty": 0.0,
+      "best_feasible_penalty_same_priority_level": 0.0,
+      "chosen_is_empirically_optimal": true,
+      "empirically_optimal_exams": [
+        [
+          "ego_evasive_severity",
+          "min_clearance",
+          "perturbation_failure_rate"
+        ],
+        [
+          "ego_evasive_severity",
+          "min_clearance",
+          "recovery_margin"
+        ],
+        [
+          "ego_evasive_severity",
+          "perturbation_failure_rate",
+          "pet_min"
+        ],
+        [
+          "ego_evasive_severity",
+          "perturbation_failure_rate",
+          "proximity_risk_exposure"
+        ],
+        [
+          "ego_evasive_severity",
+          "pet_min",
+          "recovery_margin"
+        ],
+        [
+          "ego_evasive_severity",
+          "proximity_risk_exposure",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "min_clearance",
+          "perturbation_failure_rate"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "min_clearance",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "perturbation_failure_rate",
+          "pet_min"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "perturbation_failure_rate",
+          "proximity_risk_exposure"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "pet_min",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "proximity_risk_exposure",
+          "recovery_margin"
+        ]
+      ],
+      "feasible_exams_at_level": 12
+    }
+  },
+  "independent_extension": {
+    "diffusiondrive": {
+      "selection": [],
+      "rationale": "group exam: no independent extension"
+    },
+    "recogdrive_il": {
+      "selection": [],
+      "rationale": "group exam: no independent extension"
+    },
+    "recogdrive_rl": {
+      "selection": [],
+      "rationale": "group exam: no independent extension"
+    }
+  }
+}

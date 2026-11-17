@@ -1,0 +1,1667 @@
+{
+  "sha256": "11e044dc89503529d6edcc94dd5daf84b16eba90c3367da5a95ecb6d19ecd9cd",
+  "core": {
+    "exam_id": "navtest_full_common",
+    "version": "v1",
+    "goals": {
+      "safety": {
+        "common_exam": [
+          {
+            "metric": "pet_min",
+            "facet": "risk_exposure",
+            "scenarios": [
+              "crossing",
+              "cut_in",
+              "following",
+              "merge"
+            ],
+            "reason": "majority vote 3/5 runs for facet risk_exposure"
+          },
+          {
+            "metric": "imposed_agent_deceleration",
+            "facet": "interaction_burden",
+            "scenarios": [
+              "crossing",
+              "cut_in",
+              "dense_interaction",
+              "merge"
+            ],
+            "reason": "majority vote 5/5 runs for facet interaction_burden"
+          },
+          {
+            "metric": "recovery_margin",
+            "facet": "recoverability",
+            "scenarios": [
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ],
+            "reason": "majority vote 5/5 runs for facet recoverability"
+          }
+        ],
+        "facet_vote_frequency": {
+          "risk_exposure": 0.6,
+          "interaction_burden": 1.0,
+          "recoverability": 1.0
+        },
+        "bank_sha256": "a1869c0fdb8461f352e77ede927f4ae3af85604ecdeace37332e878b3690a597",
+        "candidates": [
+          "ego_evasive_severity",
+          "imposed_agent_deceleration",
+          "min_clearance",
+          "perturbation_failure_rate",
+          "pet_min",
+          "proximity_risk_exposure",
+          "recovery_margin",
+          "ttc_min"
+        ],
+        "consensus": {
+          "coverage": {
+            "ttc_min": {
+              "risk_exposure": 0.96,
+              "interaction_burden": 0.08,
+              "recoverability": 0.08
+            },
+            "pet_min": {
+              "risk_exposure": 0.89,
+              "interaction_burden": 0.06,
+              "recoverability": 0.04
+            },
+            "min_clearance": {
+              "risk_exposure": 0.89,
+              "interaction_burden": 0.06,
+              "recoverability": 0.09999999999999999
+            },
+            "proximity_risk_exposure": {
+              "risk_exposure": 0.93,
+              "interaction_burden": 0.07999999999999999,
+              "recoverability": 0.06
+            },
+            "ego_evasive_severity": {
+              "risk_exposure": 0.44000000000000006,
+              "interaction_burden": 0.97,
+              "recoverability": 0.16
+            },
+            "imposed_agent_deceleration": {
+              "risk_exposure": 0.44000000000000006,
+              "interaction_burden": 0.97,
+              "recoverability": 0.11000000000000001
+            },
+            "recovery_margin": {
+              "risk_exposure": 0.55,
+              "interaction_burden": 0.19,
+              "recoverability": 0.9800000000000001
+            },
+            "perturbation_failure_rate": {
+              "risk_exposure": 0.26,
+              "interaction_burden": 0.07999999999999999,
+              "recoverability": 0.93
+            }
+          },
+          "semantic": {
+            "pet_min|ttc_min": {
+              "redundancy": 0.532,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both describe temporal proximity to agent conflicts, but TTC extrapolates instantaneous motion while PET measures timing around actual shared-space occupancy."
+            },
+            "min_clearance|ttc_min": {
+              "redundancy": 0.44800000000000006,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 3,
+                "shared_principle": 2
+              },
+              "hard_conflict": false,
+              "reason": "Both reflect ego-agent conflict proximity, but one measures predicted time to overlap and the other minimum spatial separation."
+            },
+            "proximity_risk_exposure|ttc_min": {
+              "redundancy": 0.378,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both are sensitive to nearby agents, but TTC focuses on collision timing whereas proximity risk aggregates distance over time and agents."
+            },
+            "ego_evasive_severity|ttc_min": {
+              "redundancy": 0.32999999999999996,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Close conflicts can increase both metrics, but TTC measures exposure while evasive severity measures required or executed ego response."
+            },
+            "imposed_agent_deceleration|ttc_min": {
+              "redundancy": 0.372,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 4,
+                "shared_principle": 1
+              },
+              "hard_conflict": false,
+              "reason": "Both can identify dangerous interactions, but TTC measures ego's time to overlap while imposed deceleration measures the response demanded of another agent."
+            },
+            "recovery_margin|ttc_min": {
+              "redundancy": 0.42800000000000005,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 4,
+                "shared_principle": 1
+              },
+              "hard_conflict": false,
+              "reason": "Both assess forward-conflict risk, but recovery margin adds braking and reaction assumptions to evaluate a deteriorating counterfactual."
+            },
+            "perturbation_failure_rate|ttc_min": {
+              "redundancy": 0.172,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 4,
+                "partial_overlap": 1
+              },
+              "hard_conflict": false,
+              "reason": "TTC measures executed-motion conflict timing, whereas perturbation failure rate tests waypoint robustness through perturbed re-simulation."
+            },
+            "min_clearance|pet_min": {
+              "redundancy": 0.39399999999999996,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 4,
+                "shared_principle": 1
+              },
+              "hard_conflict": false,
+              "reason": "Both concern ego-agent spatial encounters, but PET requires shared-space occupancy and measures temporal separation while clearance measures minimum gap."
+            },
+            "pet_min|proximity_risk_exposure": {
+              "redundancy": 0.368,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both respond to agent encounters, but PET depends on shared-space occupancy while proximity risk continuously aggregates distances."
+            },
+            "ego_evasive_severity|pet_min": {
+              "redundancy": 0.262,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Shared-space encounters may prompt evasive action, but PET measures temporal separation and evasive severity measures ego's demanded or executed effort."
+            },
+            "imposed_agent_deceleration|pet_min": {
+              "redundancy": 0.248,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both can reflect interaction conflicts, but PET measures temporal separation at shared space and imposed deceleration measures burden on another agent."
+            },
+            "pet_min|recovery_margin": {
+              "redundancy": 0.21800000000000003,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 4,
+                "distinct": 1
+              },
+              "hard_conflict": false,
+              "reason": "Both relate to agent interactions, but PET describes actual shared-space timing while recovery margin tests braking headroom counterfactually."
+            },
+            "perturbation_failure_rate|pet_min": {
+              "redundancy": 0.134,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 5
+              },
+              "hard_conflict": false,
+              "reason": "PET measures temporal separation in the executed motion, while perturbation failure rate measures robustness to altered waypoints in re-simulation."
+            },
+            "min_clearance|proximity_risk_exposure": {
+              "redundancy": 0.72,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both use ego-agent polygon distances, but one selects the minimum gap and the other accumulates a time-averaged risk field."
+            },
+            "ego_evasive_severity|min_clearance": {
+              "redundancy": 0.2899999999999999,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Close agent spacing can coincide with evasive effort, but clearance measures spatial gap and evasive severity measures response demand."
+            },
+            "imposed_agent_deceleration|min_clearance": {
+              "redundancy": 0.34199999999999997,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Small gaps can contribute to both, but clearance is a geometric minimum while imposed deceleration depends on another agent's closing speed and corridor."
+            },
+            "min_clearance|recovery_margin": {
+              "redundancy": 0.45,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 4,
+                "partial_overlap": 1
+              },
+              "hard_conflict": false,
+              "reason": "Both use agent separation, but recovery margin subtracts counterfactual braking distance from the gap whereas clearance reports the gap itself."
+            },
+            "min_clearance|perturbation_failure_rate": {
+              "redundancy": 0.17800000000000002,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 4,
+                "partial_overlap": 1
+              },
+              "hard_conflict": false,
+              "reason": "Minimum clearance measures executed spatial separation, whereas perturbation failure rate evaluates robustness under waypoint perturbations and re-simulation."
+            },
+            "ego_evasive_severity|proximity_risk_exposure": {
+              "redundancy": 0.298,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Nearby agents can contribute to both, but proximity risk aggregates distance while evasive severity measures ego's response or remaining avoidance demand."
+            },
+            "imposed_agent_deceleration|proximity_risk_exposure": {
+              "redundancy": 0.28400000000000003,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both are sensitive to nearby interactions, but proximity risk aggregates spatial exposure while imposed deceleration estimates another agent's avoidance burden."
+            },
+            "proximity_risk_exposure|recovery_margin": {
+              "redundancy": 0.296,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both can worsen in close-following situations, but proximity risk is a distance-based aggregate and recovery margin is a braking counterfactual."
+            },
+            "perturbation_failure_rate|proximity_risk_exposure": {
+              "redundancy": 0.16,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 4,
+                "partial_overlap": 1
+              },
+              "hard_conflict": false,
+              "reason": "Proximity risk measures executed-motion distance exposure, while perturbation failure rate tests the outcome of altered-waypoint re-simulations."
+            },
+            "ego_evasive_severity|imposed_agent_deceleration": {
+              "redundancy": 0.4960000000000001,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 3,
+                "shared_principle": 2
+              },
+              "hard_conflict": false,
+              "reason": "Both quantify interaction burden using deceleration-related quantities, but one measures ego's response demand and the other burden imposed on agents."
+            },
+            "ego_evasive_severity|recovery_margin": {
+              "redundancy": 0.39,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both relate to avoiding conflicts, but evasive severity measures effort or DRAC while recovery margin measures residual distance under a braking counterfactual."
+            },
+            "ego_evasive_severity|perturbation_failure_rate": {
+              "redundancy": 0.238,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 3,
+                "partial_overlap": 2
+              },
+              "hard_conflict": false,
+              "reason": "Evasive severity measures response demand in the executed interaction, whereas perturbation failure rate evaluates plan robustness through re-simulation."
+            },
+            "imposed_agent_deceleration|recovery_margin": {
+              "redundancy": 0.392,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 3,
+                "shared_principle": 2
+              },
+              "hard_conflict": false,
+              "reason": "Both involve agent-relative closing and separation, but imposed deceleration measures forced response and recovery margin evaluates ego's counterfactual stopping headroom."
+            },
+            "imposed_agent_deceleration|perturbation_failure_rate": {
+              "redundancy": 0.184,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 4,
+                "partial_overlap": 1
+              },
+              "hard_conflict": false,
+              "reason": "Imposed agent deceleration measures burden in executed interactions, while perturbation failure rate tests robustness to altered planner waypoints."
+            },
+            "perturbation_failure_rate|recovery_margin": {
+              "redundancy": 0.372,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "shared_principle": 1,
+                "partial_overlap": 4
+              },
+              "hard_conflict": false,
+              "reason": "Both assess robustness to deterioration, but recovery margin uses a defined hard-braking counterfactual while perturbation failure rate tests waypoint changes in simulation."
+            }
+          },
+          "empirical": {
+            "source": "/home/ubuntu/evaluation/results/goal_exam_full/redundancy/empirical__navtest_full_logsplit_v2.json",
+            "scene_split": "navtest_full_logsplit_v2",
+            "number_of_scenes": 6077,
+            "pairs": {
+              "pet_min|ttc_min": 0.5444577655039785,
+              "pet_min|proximity_risk_exposure": 0.27996412268545934,
+              "pet_min|recovery_margin": 0.40732163050308245,
+              "min_clearance|ttc_min": 0.6735615685202714,
+              "min_clearance|pet_min": 0.538769126026402,
+              "min_clearance|proximity_risk_exposure": 0.8786155765731366,
+              "min_clearance|recovery_margin": 0.6409615939285369,
+              "min_clearance|perturbation_failure_rate": 0.14594066141524065,
+              "proximity_risk_exposure|ttc_min": 0.543482101482059,
+              "proximity_risk_exposure|recovery_margin": 0.5642846775655566,
+              "ego_evasive_severity|ttc_min": 0.6644578233082594,
+              "ego_evasive_severity|pet_min": 0.4808114453960644,
+              "ego_evasive_severity|min_clearance": 0.5359908214512403,
+              "ego_evasive_severity|proximity_risk_exposure": 0.38394156758111586,
+              "ego_evasive_severity|imposed_agent_deceleration": 0.22655121630454406,
+              "ego_evasive_severity|recovery_margin": 0.7326281765353573,
+              "ego_evasive_severity|perturbation_failure_rate": 0.15390777258654548,
+              "imposed_agent_deceleration|ttc_min": 0.34245042693415373,
+              "imposed_agent_deceleration|pet_min": 0.11783467297742879,
+              "imposed_agent_deceleration|min_clearance": 0.39060248703438627,
+              "imposed_agent_deceleration|proximity_risk_exposure": 0.40916301338856975,
+              "imposed_agent_deceleration|recovery_margin": 0.2644853837054393,
+              "imposed_agent_deceleration|perturbation_failure_rate": 0.06128427939503952,
+              "recovery_margin|ttc_min": 0.7610993346520757,
+              "perturbation_failure_rate|ttc_min": 0.17513108781923808,
+              "perturbation_failure_rate|pet_min": 0.43842446082040026,
+              "perturbation_failure_rate|proximity_risk_exposure": 0.021600204300408467,
+              "perturbation_failure_rate|recovery_margin": 0.07056340454083308
+            }
+          },
+          "scenario_assignment": {
+            "ttc_min": [
+              "crossing",
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ],
+            "pet_min": [
+              "crossing",
+              "cut_in",
+              "following",
+              "merge"
+            ],
+            "min_clearance": [
+              "crossing",
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ],
+            "proximity_risk_exposure": [
+              "crossing",
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ],
+            "ego_evasive_severity": [
+              "crossing",
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ],
+            "imposed_agent_deceleration": [
+              "crossing",
+              "cut_in",
+              "dense_interaction",
+              "merge"
+            ],
+            "recovery_margin": [
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ],
+            "perturbation_failure_rate": [
+              "crossing",
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ]
+          }
+        },
+        "consensus_lineage": {
+          "constant_velocity": {
+            "ttc_min": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "pet_min": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "min_clearance": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "proximity_risk_exposure": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "ego_evasive_severity": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "imposed_agent_deceleration": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "recovery_margin": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "perturbation_failure_rate": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            }
+          },
+          "ego_status_mlp": {
+            "ttc_min": {
+              "training_overlap_score": 0.2,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "pet_min": {
+              "training_overlap_score": 0.2,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "min_clearance": {
+              "training_overlap_score": 0.2,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "proximity_risk_exposure": {
+              "training_overlap_score": 0.2,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "ego_evasive_severity": {
+              "training_overlap_score": 0.16,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "imposed_agent_deceleration": {
+              "training_overlap_score": 0.15,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "recovery_margin": {
+              "training_overlap_score": 0.16,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "perturbation_failure_rate": {
+              "training_overlap_score": 0.20999999999999996,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            }
+          },
+          "transfuser": {
+            "ttc_min": {
+              "training_overlap_score": 0.22999999999999998,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "pet_min": {
+              "training_overlap_score": 0.22000000000000003,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "min_clearance": {
+              "training_overlap_score": 0.22999999999999998,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "proximity_risk_exposure": {
+              "training_overlap_score": 0.22999999999999998,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "ego_evasive_severity": {
+              "training_overlap_score": 0.22000000000000003,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "imposed_agent_deceleration": {
+              "training_overlap_score": 0.22000000000000003,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "recovery_margin": {
+              "training_overlap_score": 0.22000000000000003,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "perturbation_failure_rate": {
+              "training_overlap_score": 0.23000000000000004,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            }
+          },
+          "ltf": {
+            "ttc_min": {
+              "training_overlap_score": 0.22600000000000003,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "pet_min": {
+              "training_overlap_score": 0.21600000000000003,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "min_clearance": {
+              "training_overlap_score": 0.22600000000000003,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "proximity_risk_exposure": {
+              "training_overlap_score": 0.22600000000000003,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "ego_evasive_severity": {
+              "training_overlap_score": 0.21200000000000002,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "imposed_agent_deceleration": {
+              "training_overlap_score": 0.182,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "recovery_margin": {
+              "training_overlap_score": 0.21400000000000002,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "perturbation_failure_rate": {
+              "training_overlap_score": 0.26,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            }
+          },
+          "diffusiondrive": {
+            "ttc_min": {
+              "training_overlap_score": 0.21600000000000003,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "pet_min": {
+              "training_overlap_score": 0.192,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "min_clearance": {
+              "training_overlap_score": 0.21200000000000002,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "proximity_risk_exposure": {
+              "training_overlap_score": 0.21200000000000002,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "ego_evasive_severity": {
+              "training_overlap_score": 0.20400000000000001,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "imposed_agent_deceleration": {
+              "training_overlap_score": 0.198,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "recovery_margin": {
+              "training_overlap_score": 0.21800000000000003,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "perturbation_failure_rate": {
+              "training_overlap_score": 0.20600000000000002,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            }
+          },
+          "diffusiondrive_v2": {
+            "ttc_min": {
+              "training_overlap_score": 0.9,
+              "overlap_type": "deterministic_transformation",
+              "final_decision": "exclude",
+              "decision_votes": {
+                "exclude": 5
+              },
+              "exclusion_rules_triggered": [
+                "overlap_type=deterministic_transformation",
+                "training_overlap_score>=0.8",
+                "llm_decision=exclude"
+              ]
+            },
+            "pet_min": {
+              "training_overlap_score": 0.28,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "min_clearance": {
+              "training_overlap_score": 0.31,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "proximity_risk_exposure": {
+              "training_overlap_score": 0.3,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "ego_evasive_severity": {
+              "training_overlap_score": 0.36,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "imposed_agent_deceleration": {
+              "training_overlap_score": 0.22999999999999998,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "recovery_margin": {
+              "training_overlap_score": 0.29,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "perturbation_failure_rate": {
+              "training_overlap_score": 0.9099999999999999,
+              "overlap_type": "deterministic_transformation",
+              "final_decision": "exclude",
+              "decision_votes": {
+                "exclude": 5
+              },
+              "exclusion_rules_triggered": [
+                "overlap_type=deterministic_transformation",
+                "training_overlap_score>=0.8",
+                "llm_decision=exclude"
+              ]
+            }
+          }
+        },
+        "tau_f": 0.7
+      },
+      "comfort": {
+        "common_exam": [
+          {
+            "metric": "lon_jerk_rms",
+            "facet": "longitudinal_smoothness",
+            "scenarios": [
+              "acceleration",
+              "braking",
+              "stop_and_go"
+            ],
+            "reason": "majority vote 5/5 runs for facet longitudinal_smoothness"
+          },
+          {
+            "metric": "lat_jerk_rms",
+            "facet": "lateral_smoothness",
+            "scenarios": [
+              "curve",
+              "lane_change"
+            ],
+            "reason": "majority vote 5/5 runs for facet lateral_smoothness"
+          },
+          {
+            "metric": "heading_jitter",
+            "facet": "oscillation",
+            "scenarios": [
+              "curve",
+              "lane_change"
+            ],
+            "reason": "majority vote 5/5 runs for facet oscillation"
+          }
+        ],
+        "facet_vote_frequency": {
+          "longitudinal_smoothness": 1.0,
+          "lateral_smoothness": 1.0,
+          "oscillation": 1.0
+        },
+        "bank_sha256": "7c007a075f6cf1857f2f3c8edb640d42e6c5a723a7679cecab1994f2ea010a7f",
+        "candidates": [
+          "curvature_variation",
+          "heading_jitter",
+          "lat_accel_rms",
+          "lat_jerk_rms",
+          "lon_accel_rms",
+          "lon_jerk_rms",
+          "peak_braking"
+        ],
+        "consensus": {
+          "coverage": {
+            "lon_accel_rms": {
+              "longitudinal_smoothness": 0.8300000000000001,
+              "lateral_smoothness": 0.0,
+              "oscillation": 0.0
+            },
+            "lon_jerk_rms": {
+              "longitudinal_smoothness": 0.9399999999999998,
+              "lateral_smoothness": 0.0,
+              "oscillation": 0.0
+            },
+            "peak_braking": {
+              "longitudinal_smoothness": 0.66,
+              "lateral_smoothness": 0.0,
+              "oscillation": 0.0
+            },
+            "lat_accel_rms": {
+              "longitudinal_smoothness": 0.0,
+              "lateral_smoothness": 0.8699999999999999,
+              "oscillation": 0.13
+            },
+            "lat_jerk_rms": {
+              "longitudinal_smoothness": 0.0,
+              "lateral_smoothness": 0.93,
+              "oscillation": 0.22999999999999998
+            },
+            "heading_jitter": {
+              "longitudinal_smoothness": 0.0,
+              "lateral_smoothness": 0.3,
+              "oscillation": 0.97
+            },
+            "curvature_variation": {
+              "longitudinal_smoothness": 0.0,
+              "lateral_smoothness": 0.31,
+              "oscillation": 0.75
+            }
+          },
+          "semantic": {
+            "lon_accel_rms|lon_jerk_rms": {
+              "redundancy": 0.51,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both measure longitudinal smoothness from acceleration behavior, but one measures acceleration magnitude and the other its rate of change."
+            },
+            "lon_accel_rms|peak_braking": {
+              "redundancy": 0.646,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both use longitudinal acceleration and reflect acceleration severity, while RMS over the horizon differs from the strongest deceleration."
+            },
+            "lat_accel_rms|lon_accel_rms": {
+              "redundancy": 0.06000000000000001,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 4,
+                "partial_overlap": 1
+              },
+              "hard_conflict": false,
+              "reason": "They measure acceleration smoothness along different axes using different required signals."
+            },
+            "lat_jerk_rms|lon_accel_rms": {
+              "redundancy": 0.04,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 5
+              },
+              "hard_conflict": false,
+              "reason": "Longitudinal acceleration magnitude and lateral acceleration change concern different axes and signals."
+            },
+            "heading_jitter|lon_accel_rms": {
+              "redundancy": 0.028000000000000004,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 5
+              },
+              "hard_conflict": false,
+              "reason": "Longitudinal acceleration magnitude and back-and-forth yaw-rate oscillation measure different behaviors."
+            },
+            "curvature_variation|lon_accel_rms": {
+              "redundancy": 0.028000000000000004,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 5
+              },
+              "hard_conflict": false,
+              "reason": "Longitudinal acceleration magnitude and path-curvature variability use different signals and assess different behaviors."
+            },
+            "lon_jerk_rms|peak_braking": {
+              "redundancy": 0.35,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 3,
+                "partial_overlap": 2
+              },
+              "hard_conflict": false,
+              "reason": "Both concern longitudinal acceleration behavior, but jerk captures rapid changes while peak braking captures maximum deceleration."
+            },
+            "lat_accel_rms|lon_jerk_rms": {
+              "redundancy": 0.04,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 5
+              },
+              "hard_conflict": false,
+              "reason": "Longitudinal acceleration change and lateral acceleration magnitude measure different axes and signals."
+            },
+            "lat_jerk_rms|lon_jerk_rms": {
+              "redundancy": 0.07,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 4,
+                "partial_overlap": 1
+              },
+              "hard_conflict": false,
+              "reason": "Both measure jerk, but they capture acceleration changes along different axes using different signals."
+            },
+            "heading_jitter|lon_jerk_rms": {
+              "redundancy": 0.028000000000000004,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 5
+              },
+              "hard_conflict": false,
+              "reason": "Longitudinal jerk and yaw-rate oscillation assess separate motion behaviors."
+            },
+            "curvature_variation|lon_jerk_rms": {
+              "redundancy": 0.028000000000000004,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 5
+              },
+              "hard_conflict": false,
+              "reason": "Longitudinal jerk and path-curvature variability use different signals and measure different aspects of motion."
+            },
+            "lat_accel_rms|peak_braking": {
+              "redundancy": 0.038,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 5
+              },
+              "hard_conflict": false,
+              "reason": "Maximum longitudinal deceleration and lateral acceleration magnitude concern different axes and signals."
+            },
+            "lat_jerk_rms|peak_braking": {
+              "redundancy": 0.030000000000000006,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 5
+              },
+              "hard_conflict": false,
+              "reason": "Maximum longitudinal deceleration and lateral acceleration change measure different behaviors."
+            },
+            "heading_jitter|peak_braking": {
+              "redundancy": 0.022,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 5
+              },
+              "hard_conflict": false,
+              "reason": "Maximum braking and back-and-forth yaw-rate oscillation are unrelated motion measures."
+            },
+            "curvature_variation|peak_braking": {
+              "redundancy": 0.022,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 5
+              },
+              "hard_conflict": false,
+              "reason": "Maximum braking and path-curvature variability assess different behaviors using different signals."
+            },
+            "lat_accel_rms|lat_jerk_rms": {
+              "redundancy": 0.5459999999999999,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both quantify lateral smoothness through lateral acceleration, but one measures its magnitude and the other its rate of change."
+            },
+            "heading_jitter|lat_accel_rms": {
+              "redundancy": 0.40599999999999997,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 4,
+                "shared_principle": 1
+              },
+              "hard_conflict": false,
+              "reason": "Both depend on yaw-rate behavior, but lateral acceleration magnitude does not specifically isolate back-and-forth oscillation."
+            },
+            "curvature_variation|lat_accel_rms": {
+              "redundancy": 0.42000000000000004,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 3,
+                "shared_principle": 2
+              },
+              "hard_conflict": false,
+              "reason": "Both reflect lateral path behavior through velocity and yaw rate, but measure acceleration magnitude versus curvature variability."
+            },
+            "heading_jitter|lat_jerk_rms": {
+              "redundancy": 0.45999999999999996,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 3,
+                "partial_overlap": 2
+              },
+              "hard_conflict": false,
+              "reason": "Both can respond to yaw-rate oscillations, though lateral jerk measures changes in lateral acceleration rather than yaw-rate variation itself."
+            },
+            "curvature_variation|lat_jerk_rms": {
+              "redundancy": 0.366,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 4,
+                "shared_principle": 1
+              },
+              "hard_conflict": false,
+              "reason": "Both can reflect irregular lateral path behavior, but lateral jerk measures acceleration change while curvature variation measures path geometry."
+            },
+            "curvature_variation|heading_jitter": {
+              "redundancy": 0.54,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 3,
+                "partial_overlap": 2
+              },
+              "hard_conflict": false,
+              "reason": "Both describe irregular lateral path behavior from yaw-rate-related signals, but one isolates back-and-forth oscillation and the other measures curvature variability."
+            }
+          },
+          "empirical": {
+            "source": "/home/ubuntu/evaluation/results/goal_exam_full/redundancy/empirical__navtest_full_logsplit_v2.json",
+            "scene_split": "navtest_full_logsplit_v2",
+            "number_of_scenes": 6077,
+            "pairs": {
+              "lon_accel_rms|lon_jerk_rms": 0.5836747650148553,
+              "lon_accel_rms|peak_braking": 0.1523063553671777,
+              "lon_jerk_rms|peak_braking": 0.2511176778717014,
+              "lat_accel_rms|lon_accel_rms": 0.28238374013833445,
+              "lat_accel_rms|lon_jerk_rms": 0.014901652627761493,
+              "lat_accel_rms|peak_braking": 0.28695916199134464,
+              "lat_accel_rms|lat_jerk_rms": 0.9856323252036181,
+              "lat_jerk_rms|lon_accel_rms": 0.30439570412687217,
+              "lat_jerk_rms|lon_jerk_rms": 0.020403399302649245,
+              "lat_jerk_rms|peak_braking": 0.26627839821218946,
+              "heading_jitter|lon_accel_rms": 0.24111608360289752,
+              "heading_jitter|lon_jerk_rms": 0.01921446312740782,
+              "heading_jitter|peak_braking": 0.16784416621609696,
+              "heading_jitter|lat_accel_rms": 0.8134158785784232,
+              "heading_jitter|lat_jerk_rms": 0.8557826379123703,
+              "curvature_variation|lon_accel_rms": 0.28142390980168314,
+              "curvature_variation|lon_jerk_rms": 0.010827298955731667,
+              "curvature_variation|peak_braking": 0.25326674070328375,
+              "curvature_variation|lat_accel_rms": 0.9272254734780802,
+              "curvature_variation|lat_jerk_rms": 0.9002790509604505,
+              "curvature_variation|heading_jitter": 0.723358157699759
+            }
+          },
+          "scenario_assignment": {
+            "lon_accel_rms": [
+              "acceleration",
+              "braking",
+              "stop_and_go"
+            ],
+            "lon_jerk_rms": [
+              "acceleration",
+              "braking",
+              "stop_and_go"
+            ],
+            "peak_braking": [
+              "braking",
+              "stop_and_go"
+            ],
+            "lat_accel_rms": [
+              "curve",
+              "lane_change"
+            ],
+            "lat_jerk_rms": [
+              "curve",
+              "lane_change"
+            ],
+            "heading_jitter": [
+              "curve",
+              "lane_change"
+            ],
+            "curvature_variation": [
+              "curve",
+              "lane_change"
+            ]
+          }
+        },
+        "consensus_lineage": {
+          "constant_velocity": {
+            "lon_accel_rms": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lon_jerk_rms": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "peak_braking": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lat_accel_rms": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lat_jerk_rms": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "heading_jitter": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "curvature_variation": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            }
+          },
+          "ego_status_mlp": {
+            "lon_accel_rms": {
+              "training_overlap_score": 0.16,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lon_jerk_rms": {
+              "training_overlap_score": 0.15,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "peak_braking": {
+              "training_overlap_score": 0.16,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lat_accel_rms": {
+              "training_overlap_score": 0.16,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lat_jerk_rms": {
+              "training_overlap_score": 0.15,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "heading_jitter": {
+              "training_overlap_score": 0.16999999999999998,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "curvature_variation": {
+              "training_overlap_score": 0.18,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            }
+          },
+          "transfuser": {
+            "lon_accel_rms": {
+              "training_overlap_score": 0.22000000000000003,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lon_jerk_rms": {
+              "training_overlap_score": 0.19,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "peak_braking": {
+              "training_overlap_score": 0.2,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lat_accel_rms": {
+              "training_overlap_score": 0.22000000000000003,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lat_jerk_rms": {
+              "training_overlap_score": 0.19,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "heading_jitter": {
+              "training_overlap_score": 0.26,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "curvature_variation": {
+              "training_overlap_score": 0.26,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            }
+          },
+          "ltf": {
+            "lon_accel_rms": {
+              "training_overlap_score": 0.21000000000000002,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lon_jerk_rms": {
+              "training_overlap_score": 0.18,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "peak_braking": {
+              "training_overlap_score": 0.21000000000000002,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lat_accel_rms": {
+              "training_overlap_score": 0.22999999999999998,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lat_jerk_rms": {
+              "training_overlap_score": 0.2,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "heading_jitter": {
+              "training_overlap_score": 0.24,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "curvature_variation": {
+              "training_overlap_score": 0.24,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            }
+          },
+          "diffusiondrive": {
+            "lon_accel_rms": {
+              "training_overlap_score": 0.13999999999999999,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lon_jerk_rms": {
+              "training_overlap_score": 0.13999999999999999,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "peak_braking": {
+              "training_overlap_score": 0.13999999999999999,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lat_accel_rms": {
+              "training_overlap_score": 0.13999999999999999,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lat_jerk_rms": {
+              "training_overlap_score": 0.13999999999999999,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "heading_jitter": {
+              "training_overlap_score": 0.13,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "curvature_variation": {
+              "training_overlap_score": 0.13999999999999999,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            }
+          },
+          "diffusiondrive_v2": {
+            "lon_accel_rms": {
+              "training_overlap_score": 0.35,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lon_jerk_rms": {
+              "training_overlap_score": 0.35,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "peak_braking": {
+              "training_overlap_score": 0.33999999999999997,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lat_accel_rms": {
+              "training_overlap_score": 0.35,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lat_jerk_rms": {
+              "training_overlap_score": 0.35,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "heading_jitter": {
+              "training_overlap_score": 0.31,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "curvature_variation": {
+              "training_overlap_score": 0.31999999999999995,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            }
+          }
+        },
+        "tau_f": 0.7
+      }
+    }
+  },
+  "group": "20261022T050803Z_openai-gpt-6-luna__x5",
+  "member_runs": [
+    "20261022T050803Z_openai-gpt-6-luna__seed0",
+    "20261022T050803Z_openai-gpt-6-luna__seed1",
+    "20261022T050803Z_openai-gpt-6-luna__seed2",
+    "20261022T050803Z_openai-gpt-6-luna__seed3",
+    "20261022T050803Z_openai-gpt-6-luna__seed4"
+  ],
+  "frozen_utc": "2026-10-25T04:56:10.270797Z",
+  "command": "scripts/freeze_common_exam.py freeze --group 20261022T050803Z_openai-gpt-6-luna__x5 --exam-id navtest_full_common --version v1"
+}

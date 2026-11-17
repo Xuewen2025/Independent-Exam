@@ -1,0 +1,212 @@
+{
+  "exam_spec_version": 3,
+  "goal": "safety",
+  "planner": "ltf",
+  "excluded_metrics": [],
+  "common_exam": [
+    {
+      "metric": "pet_min",
+      "facet": "risk_exposure",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "following",
+        "merge"
+      ],
+      "reason": "majority vote 4/5 runs for facet risk_exposure"
+    },
+    {
+      "metric": "imposed_agent_deceleration",
+      "facet": "interaction_burden",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "majority vote 5/5 runs for facet interaction_burden"
+    },
+    {
+      "metric": "recovery_margin",
+      "facet": "recoverability",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "majority vote 5/5 runs for facet recoverability"
+    }
+  ],
+  "independent_extension": [],
+  "coverage": {
+    "risk_exposure": true,
+    "interaction_burden": true,
+    "recoverability": true,
+    "road_departure": false
+  },
+  "coverage_map": {
+    "pet_min": {
+      "risk_exposure": 0.8699999999999999,
+      "interaction_burden": 0.04,
+      "recoverability": 0.09,
+      "road_departure": 0.0
+    },
+    "imposed_agent_deceleration": {
+      "risk_exposure": 0.52,
+      "interaction_burden": 0.9700000000000001,
+      "recoverability": 0.09,
+      "road_departure": 0.01
+    },
+    "recovery_margin": {
+      "risk_exposure": 0.58,
+      "interaction_burden": 0.16999999999999998,
+      "recoverability": 0.992,
+      "road_departure": 0.0
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "pet_min|recovery_margin": {
+        "redundancy": 0.30599999999999994,
+        "relation": "partial_overlap",
+        "reason": "Both involve ego-agent encounters, but PET measures temporal separation after shared-space occupancy whereas recovery_margin measures counterfactual braking distance."
+      },
+      "imposed_agent_deceleration|pet_min": {
+        "redundancy": 0.298,
+        "relation": "partial_overlap",
+        "reason": "Both can indicate close interaction events, but PET measures the timing of shared-space occupancy while imposed_agent_deceleration measures braking demand on another agent."
+      },
+      "imposed_agent_deceleration|recovery_margin": {
+        "redundancy": 0.44400000000000006,
+        "relation": "partial_overlap",
+        "reason": "Both use forward-agent configurations and braking-related quantities, but imposed_agent_deceleration estimates demand on another agent while recovery_margin tests ego's counterfactual stopping margin."
+      }
+    },
+    "empirical": {
+      "pet_min|recovery_margin": 0.4073117094673132,
+      "imposed_agent_deceleration|pet_min": 0.11782842396983242,
+      "imposed_agent_deceleration|recovery_margin": 0.2645000600527273
+    },
+    "empirical_source": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam_full_v3/redundancy/empirical__navtest_full_logsplit_v2.json"
+  },
+  "provenance": {
+    "requested_model": "openai/gpt-6-luna",
+    "served_models": [
+      "openai/gpt-6-luna"
+    ],
+    "temperature": 0.0,
+    "seed": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "ablation": {
+      "skip_decontamination": false,
+      "skip_coverage_constraints": false
+    },
+    "common_exam_planners": [
+      "diffusiondrive",
+      "ltf",
+      "recogdrive_rl"
+    ],
+    "group_exam": {
+      "planners": [
+        "diffusiondrive",
+        "ltf",
+        "recogdrive_rl"
+      ],
+      "min_exam_metrics": 3,
+      "dropped_facets": [
+        "road_departure"
+      ]
+    },
+    "excluded_from_common_exam": [
+      "road_departure_depth",
+      "ttc_min"
+    ],
+    "not_candidates": [],
+    "empirical_audit": {
+      "status": "audited",
+      "definition": "max |Spearman rho| over selected pairs covering a common facet (C >= tau_f); 0 if no such pair",
+      "chosen_penalty": 0.0,
+      "best_feasible_penalty_same_priority_level": 0.0,
+      "chosen_is_empirically_optimal": true,
+      "empirically_optimal_exams": [
+        [
+          "ego_evasive_severity",
+          "min_clearance",
+          "recovery_margin"
+        ],
+        [
+          "ego_evasive_severity",
+          "pet_min",
+          "recovery_margin"
+        ],
+        [
+          "ego_evasive_severity",
+          "proximity_risk_exposure",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "min_clearance",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "pet_min",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "proximity_risk_exposure",
+          "recovery_margin"
+        ]
+      ],
+      "feasible_exams_at_level": 6
+    },
+    "llm_call_log_dir": [
+      "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224115Z_openai-gpt-6-luna__grp3__diffusiondrive__ltf__recogdrive_rl__seed0/safety/llm_calls",
+      "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224115Z_openai-gpt-6-luna__grp3__diffusiondrive__ltf__recogdrive_rl__seed1/safety/llm_calls",
+      "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224115Z_openai-gpt-6-luna__grp3__diffusiondrive__ltf__recogdrive_rl__seed2/safety/llm_calls",
+      "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224115Z_openai-gpt-6-luna__grp3__diffusiondrive__ltf__recogdrive_rl__seed3/safety/llm_calls",
+      "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261102T224115Z_openai-gpt-6-luna__grp3__diffusiondrive__ltf__recogdrive_rl__seed4/safety/llm_calls"
+    ],
+    "bank_sha256": "9b91ddd99b0e6ab74f441b39f23c04933e2adda5e83575722a21c245827b66f0",
+    "card_sha256": {
+      "diffusiondrive": "7d8f0560aa3f989182e1560aee87db46a61a883180e54797bbdb063c6e9773c7",
+      "ltf": "65d7a5ba0286766b644c44632927619ef3cdc4c4f969bc87d211b8254e466d22",
+      "recogdrive_rl": "75d1a8f9377b5f4e3f46afb811068de8ff4755bbeeb97484acf7e5b004a8924b"
+    },
+    "composed_utc": "2026-11-02T22:51:43.246577Z"
+  },
+  "frozen_exam": {
+    "exam_id": "grp3__diffusiondrive__ltf__recogdrive_rl",
+    "version": "v1",
+    "manifest": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/frozen_exams/grp3__diffusiondrive__ltf__recogdrive_rl/v1.json",
+    "sha256": "2e1f8c192171ed0d2ad96111bce54d6082976d815c97f224c3cdac7c1202c1fd",
+    "facet_vote_frequency": {
+      "risk_exposure": 0.8,
+      "interaction_burden": 1.0,
+      "recoverability": 1.0
+    },
+    "not_comparable_facets": [],
+    "group": "20261102T224115Z_openai-gpt-6-luna__grp3__diffusiondrive__ltf__recogdrive_rl__x5",
+    "member_runs": [
+      "20261102T224115Z_openai-gpt-6-luna__grp3__diffusiondrive__ltf__recogdrive_rl__seed0",
+      "20261102T224115Z_openai-gpt-6-luna__grp3__diffusiondrive__ltf__recogdrive_rl__seed1",
+      "20261102T224115Z_openai-gpt-6-luna__grp3__diffusiondrive__ltf__recogdrive_rl__seed2",
+      "20261102T224115Z_openai-gpt-6-luna__grp3__diffusiondrive__ltf__recogdrive_rl__seed3",
+      "20261102T224115Z_openai-gpt-6-luna__grp3__diffusiondrive__ltf__recogdrive_rl__seed4"
+    ]
+  }
+}

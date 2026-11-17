@@ -1,0 +1,120 @@
+# IE v4 (2026-11-12): Goal Evidence Bank for g = efficiency, bank v3.
+# Bank history: v1 first bank; v2 unnecessary_decel needs a reference speed; v3 (user decision 2026-11-12)
+# speedup_utilisation REPLACES limit_utilisation (limit_utilisation's variance across the 8 planners was ~95% scene,
+# i.e. the shared initial speed, so it could not separate planners; speedup_utilisation subtracts the initial speed).
+# Same contract as banks/safety.yaml: the composer can only
+# select these `metric_name`s.
+#
+# Shared conventions (independent_examiner/stage4_evidence/metrics/efficiency/):
+#   - computed on the `pdm_simulated` trajectory (41 samples @ 10 Hz) with the scene context (all logged objects) and the
+#     rule context (lanes, posted limits, logged traffic-light status);
+#   - every metric is conditioned on the scene's opportunity (clear corridor ahead, posted limit, traffic flow, a moving
+#     lead) and uses NO reference trajectory: neither the logged human trajectory (the imitation target of IL planners)
+#     nor PDM-Closed (the reference of PDMS's ego progress, EP). Speeding and tailgating never earn credit (caps at 1,
+#     one-sided headway penalty);
+#   - NaN = the scene offers no such opportunity (fewer than 10 qualifying samples).
+
+goal: efficiency
+
+metrics:
+  - metric_name: speedup_utilisation
+    goal: efficiency
+    facet: speed_utilisation
+    status: implemented
+    description: When ego starts below the available speed (posted limit, else traffic flow) and its path is clear, the share of the feasible extra distance (accelerating comfortably towards that speed) it gains over keeping its initial speed. Scores the planner's own choice, not the shared initial speed; speed above the reference earns nothing.
+    formula_or_definition: on the clear prefix (>= 2 s from t = 0, v0 <= ref - 1 m/s), clip((sum min(v, ref) - n v0) / (sum min(ref, v0 + 1.5 m/s^2 t) - n v0), -1, 1), ref = median posted limit (else traffic flow) on the prefix
+    direction: higher_is_better
+    units: ratio
+    required_signals: [ego_velocity, scene_objects, lane_speed_limits, agent_velocity, traffic_lights]
+    measurement_family: speed_gap_closure
+    lineage_root: speed_gap_closure
+    applicable_scenarios: [free_road, launch]
+    implementation_path: independent_examiner/stage4_evidence/metrics/efficiency/efficiency.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: medium
+    params: {comfort_accel: 1.5, min_gap_mps: 1.0, min_samples: 20}
+
+  - metric_name: flow_utilisation
+    goal: efficiency
+    facet: speed_utilisation
+    status: implemented
+    description: Ego speed relative to the speed of surrounding same-direction traffic while its path ahead is clear.
+    formula_or_definition: mean over clear samples with traffic flow of min(v / median same-direction vehicle speed within 50 m, 1)
+    direction: higher_is_better
+    units: ratio
+    required_signals: [ego_velocity, scene_objects, agent_velocity]
+    measurement_family: traffic_relative_speed
+    lineage_root: traffic_flow_relative_speed
+    applicable_scenarios: [free_road]
+    implementation_path: independent_examiner/stage4_evidence/metrics/efficiency/efficiency.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: medium
+    params: {min_samples: 10}
+
+  - metric_name: hesitation_time
+    goal: efficiency
+    facet: hesitation
+    status: implemented
+    description: Time ego crawls or stands while nothing in its path (road user, object, red light) requires it.
+    formula_or_definition: dt x number of samples with a clear corridor and v < 2 m/s
+    direction: lower_is_better
+    units: s
+    required_signals: [ego_velocity, scene_objects, traffic_lights]
+    measurement_family: idle_time
+    lineage_root: unnecessary_idling
+    applicable_scenarios: [free_road, launch]
+    implementation_path: independent_examiner/stage4_evidence/metrics/efficiency/efficiency.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: medium
+    params: {slow_mps: 2.0, min_samples: 10}
+
+  - metric_name: unnecessary_decel
+    goal: efficiency
+    facet: hesitation
+    status: implemented
+    description: Speed ego sheds while its path is clear and it is already below the available speed (posted limit, or traffic flow where no limit is posted), on a lane (not an intersection connector) and not turning; undefined without a reference speed.
+    formula_or_definition: dt x sum of max(-a_lon, 0) over clear samples with v < reference speed (limit, else flow), on a lane, |yaw rate| < 0.1 rad/s
+    direction: lower_is_better
+    units: m/s
+    required_signals: [ego_acceleration, ego_yaw_rate, scene_objects, lane_speed_limits, traffic_lights]
+    measurement_family: unprompted_braking
+    lineage_root: unprompted_deceleration
+    applicable_scenarios: [free_road, launch]
+    implementation_path: independent_examiner/stage4_evidence/metrics/efficiency/efficiency.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: medium
+    params: {max_yaw_rate: 0.1, min_samples: 10}
+
+  - metric_name: headway_excess
+    goal: efficiency
+    facet: following_gap
+    status: implemented
+    description: How far ego's time headway to a moving lead exceeds a comfortable 3 s (one-sided; closer following earns nothing).
+    formula_or_definition: mean over samples with a moving same-direction lead of min(max(0, gap / v - 3 s), 5 s)
+    direction: lower_is_better
+    units: s
+    required_signals: [ego_velocity, scene_objects, agent_velocity]
+    measurement_family: time_headway
+    lineage_root: time_headway
+    applicable_scenarios: [following]
+    implementation_path: independent_examiner/stage4_evidence/metrics/efficiency/efficiency.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: medium
+    params: {target_headway_s: 3.0, cap_s: 5.0, min_samples: 10}
+
+  - metric_name: lead_speed_deficit
+    goal: efficiency
+    facet: following_gap
+    status: implemented
+    description: How much slower than its lead ego drives while the gap is already ample (falling back).
+    formula_or_definition: mean over samples with a moving lead and gap / v > 2 s of max(0, v_lead - v) / v_lead
+    direction: lower_is_better
+    units: ratio
+    required_signals: [ego_velocity, scene_objects, agent_velocity]
+    measurement_family: lead_relative_speed
+    lineage_root: lead_speed_matching
+    applicable_scenarios: [following]
+    implementation_path: independent_examiner/stage4_evidence/metrics/efficiency/efficiency.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: medium
+    params: {ample_headway_s: 2.0, min_samples: 10}

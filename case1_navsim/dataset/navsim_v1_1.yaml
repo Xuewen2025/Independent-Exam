@@ -1,0 +1,148 @@
+# case1_navsim/dataset/navsim_v1_1.yaml
+#
+# Single source of truth for the NAVSIM v1.1 pin, required environment
+# variables, dataset layout, and official evaluation-protocol constants
+# used by case1_navsim/benchmark/smoke_test_pdm_score.py's assertions (idea.tex
+# requirement: "add assertions verifying NAVSIM v1.1, trajectory horizon,
+# and official scorer is being called").
+#
+# Update this file (not hardcoded values scattered in scripts) if the
+# pinned devkit version or workspace layout ever changes.
+
+navsim:
+  repo: https://github.com/autonomousvision/navsim.git
+  pinned_tag: "v1.1"
+  pinned_commit: "0811876c274e8b058ab2be9b3dcd4d37bd23f177"
+  # `importlib.metadata.version("navsim")` must equal this (set by the
+  # devkit's own setup.py at this commit).
+  installed_package_version: "1.1.0"
+
+workspace:
+  root: /home/ubuntu/navsim_workspace
+  devkit_root: /home/ubuntu/navsim_workspace/navsim
+  exp_root: /home/ubuntu/navsim_workspace/exp
+  dataset_root: /home/ubuntu/navsim_workspace/dataset
+
+env_vars:
+  NUPLAN_MAP_VERSION: "nuplan-maps-v1.0"
+  NUPLAN_MAPS_ROOT: "/home/ubuntu/navsim_workspace/dataset/maps"
+  NAVSIM_EXP_ROOT: "/home/ubuntu/navsim_workspace/exp"
+  NAVSIM_DEVKIT_ROOT: "/home/ubuntu/navsim_workspace/navsim"
+  OPENSCENE_DATA_ROOT: "/home/ubuntu/navsim_workspace/dataset"
+
+conda:
+  env_name: navsim
+  python_executable: /home/ubuntu/miniconda3/envs/navsim/bin/python
+
+evaluation_protocol:
+  train_test_split: navtest
+  data_split: test
+  # From navsim/planning/script/config/pdm_scoring/default_scoring_parameters.yaml
+  # (read at runtime by general_eval/navsim_pdm_runner.py, not duplicated
+  # in code -- these values are only asserted against, never hardcoded
+  # into the scoring path).
+  trajectory_horizon_s: 4.0
+  trajectory_frequency_hz: 10
+  num_poses: 40
+  interval_length_s: 0.1
+
+official_scorer:
+  module: "navsim.evaluate.pdm_score"
+  function: "pdm_score"
+
+smoke_test:
+  # One navtest log, confirmed present in both the downloaded test-split
+  # metadata and the official navtest.yaml log_names list (136 logs
+  # total). Caching this single log yields 43 official navtest scenes.
+  log_name: "2021.06.03.12.02.06_veh-35_01100_01227"
+  metric_cache_path: /home/ubuntu/navsim_workspace/exp/metric_cache_smoke_test
+  agent: constant_velocity_agent
+
+three_planner_comparison:
+  # Log chosen because its sensor data (camera + LiDAR) is available
+  # locally: it was found inside shard index 0 of the official
+  # openscene_sensor_test_{camera,lidar} shards (32 shards each, ~217GB
+  # total for the full navtest sensor data). Downloading just this one
+  # shard pair (~6.3GB) was enough to get one real, officially-labeled
+  # navtest log with full sensor coverage -- required for TransfuserAgent,
+  # which needs real camera+LiDAR input (ConstantVelocityAgent and
+  # EgoStatusMLPAgent need no sensors at all and would work with any log).
+  log_name: "2021.05.25.14.26.37_veh-27_04122_04279"
+  metric_cache_path: /home/ubuntu/navsim_workspace/exp/metric_cache_3planner
+  sensor_shard_index: 0
+  sensor_shards:
+    camera: openscene-v1.1/openscene_sensor_test_camera/openscene_sensor_test_camera_0.tgz
+    lidar: openscene-v1.1/openscene_sensor_test_lidar/openscene_sensor_test_lidar_0.tgz
+  planners: [constant_velocity, ego_status_mlp, transfuser]
+
+general_eval:
+  # Step 3 ("general_eval module"): the real, standing scene set used by
+  # case1_navsim/benchmark/run_general_eval.py going forward. Expanded beyond
+  # three_planner_comparison's single log (25 scenes) for more meaningful
+  # percentile statistics (p10/p25/p75/p90), by extracting the official
+  # navtest logs found inside shard indices 0, 1, and 2 of the
+  # openscene_sensor_test_{camera,lidar} archives (~18GB combined
+  # download instead of the full 217GB). Yields 10 logs / 630 cached
+  # navtest scenes with full sensor coverage, usable by all three
+  # registered planners including TransfuserAgent.
+  log_names:
+    - "2021.05.25.14.16.10_veh-35_03373_03550"
+    - "2021.05.25.14.24.08_veh-25_00934_01067"
+    - "2021.05.25.14.26.37_veh-27_04122_04279"
+    - "2021.05.25.18.38.25_veh-25_04058_04186"
+    - "2021.06.28.16.29.11_veh-38_00022_00368"
+    - "2021.06.28.16.57.59_veh-26_00016_00484"
+    - "2021.09.16.19.12.04_veh-42_00289_00398"
+    - "2021.09.29.14.44.26_veh-28_00238_00320"
+    - "2021.09.29.14.44.26_veh-28_01059_01191"
+    - "2021.09.29.19.02.14_veh-28_00273_00514"
+  metric_cache_path: /home/ubuntu/navsim_workspace/exp/metric_cache_general_eval
+  sensor_shard_indices: [0, 1, 2]
+  expected_number_of_scenes: 630
+  planners: [constant_velocity, ego_status_mlp, transfuser]
+  random_seed: 0
+
+# Step 4: deterministic debug subset, used by `case1_navsim/benchmark/run_general_eval.py
+# --split debug`. A fixed 80-token subset of the `general_eval` scene set
+# above (same 10 logs, same metric cache -- no extra download/caching
+# needed), stratified 8 tokens/log, seeded for full reproducibility.
+# SOFTWARE VALIDATION ONLY -- see case1_navsim/dataset/navtest_debug_tokens.txt header
+# and README "Deterministic debug subset" for why these scores must never
+# be reported as a benchmark result.
+debug_split:
+  tokens_file: case1_navsim/dataset/navtest_debug_tokens.txt
+  # Same 10 logs as `general_eval` above (duplicated here, not an
+  # OmegaConf reference, since this file is loaded with plain
+  # `yaml.safe_load` everywhere in the codebase): used only to speed up
+  # `SceneLoader` I/O (skip opening the other 126 test-split log files),
+  # never to restrict which tokens are in-scope -- the token list in
+  # navtest_debug_tokens.txt is the sole source of truth for that.
+  log_names:
+    - "2021.05.25.14.16.10_veh-35_03373_03550"
+    - "2021.05.25.14.24.08_veh-25_00934_01067"
+    - "2021.05.25.14.26.37_veh-27_04122_04279"
+    - "2021.05.25.18.38.25_veh-25_04058_04186"
+    - "2021.06.28.16.29.11_veh-38_00022_00368"
+    - "2021.06.28.16.57.59_veh-26_00016_00484"
+    - "2021.09.16.19.12.04_veh-42_00289_00398"
+    - "2021.09.29.14.44.26_veh-28_00238_00320"
+    - "2021.09.29.14.44.26_veh-28_01059_01191"
+    - "2021.09.29.19.02.14_veh-28_00273_00514"
+  metric_cache_path: /home/ubuntu/navsim_workspace/exp/metric_cache_general_eval
+  seed: 0
+  tokens_per_log: 8
+  target_total_tokens: 80
+  never_report_as_benchmark: true
+
+# The TRUE, full official navtest split (all 136 logs / 12146 scenes),
+# selected with `--split navtest_full` (case1_navsim/results/quantitative/general_eval_full,
+# case1_navsim/results/quantitative/goal_exam_full). Resourced 2026-10-14: all 32+32 OpenScene test
+# sensor shards streamed via case1_navsim/dataset/download_navtest_full_sensors.sh
+# (navtest-log files only) + case1_navsim/dataset/run_metric_caching_navtest_full.sh.
+# `--split navtest` keeps meaning the 630-scene `general_eval` set above so
+# earlier results stay reproducible.
+full_navtest:
+  log_names: null  # null = all 136 official navtest logs
+  metric_cache_path: /home/ubuntu/navsim_workspace/exp/metric_cache_navtest_full
+  expected_number_of_scenes: 12146
+  random_seed: 0

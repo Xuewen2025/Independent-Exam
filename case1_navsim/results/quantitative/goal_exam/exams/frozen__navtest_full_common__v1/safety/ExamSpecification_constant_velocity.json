@@ -1,0 +1,236 @@
+{
+  "exam_spec_version": 3,
+  "goal": "safety",
+  "planner": "constant_velocity",
+  "excluded_metrics": [],
+  "common_exam": [
+    {
+      "metric": "pet_min",
+      "facet": "risk_exposure",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "following",
+        "merge"
+      ],
+      "reason": "majority vote 3/5 runs for facet risk_exposure"
+    },
+    {
+      "metric": "imposed_agent_deceleration",
+      "facet": "interaction_burden",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "merge"
+      ],
+      "reason": "majority vote 5/5 runs for facet interaction_burden"
+    },
+    {
+      "metric": "recovery_margin",
+      "facet": "recoverability",
+      "scenarios": [
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "majority vote 5/5 runs for facet recoverability"
+    }
+  ],
+  "independent_extension": [
+    {
+      "metric": "perturbation_failure_rate",
+      "facet": "recoverability",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "merge"
+      ],
+      "reason": "majority vote 5/5 runs"
+    }
+  ],
+  "coverage": {
+    "risk_exposure": true,
+    "interaction_burden": true,
+    "recoverability": true
+  },
+  "coverage_map": {
+    "pet_min": {
+      "risk_exposure": 0.89,
+      "interaction_burden": 0.06,
+      "recoverability": 0.04
+    },
+    "imposed_agent_deceleration": {
+      "risk_exposure": 0.44000000000000006,
+      "interaction_burden": 0.97,
+      "recoverability": 0.11000000000000001
+    },
+    "recovery_margin": {
+      "risk_exposure": 0.55,
+      "interaction_burden": 0.19,
+      "recoverability": 0.9800000000000001
+    },
+    "perturbation_failure_rate": {
+      "risk_exposure": 0.26,
+      "interaction_burden": 0.07999999999999999,
+      "recoverability": 0.93
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "pet_min|recovery_margin": {
+        "redundancy": 0.21800000000000003,
+        "relation": "partial_overlap",
+        "reason": "Both relate to agent interactions, but PET describes actual shared-space timing while recovery margin tests braking headroom counterfactually."
+      },
+      "imposed_agent_deceleration|pet_min": {
+        "redundancy": 0.248,
+        "relation": "partial_overlap",
+        "reason": "Both can reflect interaction conflicts, but PET measures temporal separation at shared space and imposed deceleration measures burden on another agent."
+      },
+      "imposed_agent_deceleration|recovery_margin": {
+        "redundancy": 0.392,
+        "relation": "partial_overlap",
+        "reason": "Both involve agent-relative closing and separation, but imposed deceleration measures forced response and recovery margin evaluates ego's counterfactual stopping headroom."
+      },
+      "imposed_agent_deceleration|perturbation_failure_rate": {
+        "redundancy": 0.184,
+        "relation": "distinct",
+        "reason": "Imposed agent deceleration measures burden in executed interactions, while perturbation failure rate tests robustness to altered planner waypoints."
+      },
+      "perturbation_failure_rate|pet_min": {
+        "redundancy": 0.134,
+        "relation": "distinct",
+        "reason": "PET measures temporal separation in the executed motion, while perturbation failure rate measures robustness to altered waypoints in re-simulation."
+      },
+      "perturbation_failure_rate|recovery_margin": {
+        "redundancy": 0.372,
+        "relation": "partial_overlap",
+        "reason": "Both assess robustness to deterioration, but recovery margin uses a defined hard-braking counterfactual while perturbation failure rate tests waypoint changes in simulation."
+      }
+    },
+    "empirical": {
+      "pet_min|recovery_margin": 0.40732163050308245,
+      "imposed_agent_deceleration|pet_min": 0.11783467297742879,
+      "imposed_agent_deceleration|recovery_margin": 0.2644853837054393,
+      "imposed_agent_deceleration|perturbation_failure_rate": 0.06128427939503952,
+      "perturbation_failure_rate|pet_min": 0.43842446082040026,
+      "perturbation_failure_rate|recovery_margin": 0.07056340454083308
+    },
+    "empirical_source": "/home/ubuntu/evaluation/results/goal_exam_full/redundancy/empirical__navtest_full_logsplit_v2.json"
+  },
+  "provenance": {
+    "requested_model": "openai/gpt-6-luna",
+    "served_models": [
+      "openai/gpt-6-luna"
+    ],
+    "temperature": 0.0,
+    "seed": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "ablation": {
+      "skip_decontamination": false,
+      "skip_coverage_constraints": false
+    },
+    "common_exam_planners": [
+      "constant_velocity",
+      "ego_status_mlp",
+      "transfuser",
+      "ltf",
+      "diffusiondrive",
+      "diffusiondrive_v2"
+    ],
+    "excluded_from_common_exam": [
+      "perturbation_failure_rate",
+      "ttc_min"
+    ],
+    "not_candidates": [],
+    "empirical_audit": {
+      "status": "audited",
+      "definition": "max |Spearman rho| over selected pairs covering a common facet (C >= tau_f); 0 if no such pair",
+      "chosen_penalty": 0.0,
+      "best_feasible_penalty_same_priority_level": 0.0,
+      "chosen_is_empirically_optimal": true,
+      "empirically_optimal_exams": [
+        [
+          "ego_evasive_severity",
+          "min_clearance",
+          "recovery_margin"
+        ],
+        [
+          "ego_evasive_severity",
+          "pet_min",
+          "recovery_margin"
+        ],
+        [
+          "ego_evasive_severity",
+          "proximity_risk_exposure",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "min_clearance",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "pet_min",
+          "recovery_margin"
+        ],
+        [
+          "imposed_agent_deceleration",
+          "proximity_risk_exposure",
+          "recovery_margin"
+        ]
+      ],
+      "feasible_exams_at_level": 6
+    },
+    "llm_call_log_dir": [
+      "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T050803Z_openai-gpt-6-luna__seed0/safety/llm_calls",
+      "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T050803Z_openai-gpt-6-luna__seed1/safety/llm_calls",
+      "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T050803Z_openai-gpt-6-luna__seed2/safety/llm_calls",
+      "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T050803Z_openai-gpt-6-luna__seed3/safety/llm_calls",
+      "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T050803Z_openai-gpt-6-luna__seed4/safety/llm_calls"
+    ],
+    "bank_sha256": "a1869c0fdb8461f352e77ede927f4ae3af85604ecdeace37332e878b3690a597",
+    "card_sha256": {
+      "constant_velocity": "ec3e924e365358963876e65c1faf6ce456a656aa8aecc42b92163d60267a940e",
+      "diffusiondrive": "7d8f0560aa3f989182e1560aee87db46a61a883180e54797bbdb063c6e9773c7",
+      "diffusiondrive_v2": "20591c6c9ce8aa10a167b7f6eb4dbf6c5e4a6fd27c4442927fadea71caad7fd9",
+      "ego_status_mlp": "8a02a80b044ad6eea6103483a773aec6e21f6f477ece523b1ac68b7fec2f8bad",
+      "ltf": "65d7a5ba0286766b644c44632927619ef3cdc4c4f969bc87d211b8254e466d22",
+      "transfuser": "a15cc4c3e55964fee83fb2ceda5ade60e4fda8272b255ae2b19d1e91dfdd6a9b"
+    },
+    "composed_utc": "2026-10-25T04:56:10.273893Z"
+  },
+  "frozen_exam": {
+    "exam_id": "navtest_full_common",
+    "version": "v1",
+    "manifest": "/home/ubuntu/evaluation/results/goal_exam/frozen_exams/navtest_full_common/v1.json",
+    "sha256": "11e044dc89503529d6edcc94dd5daf84b16eba90c3367da5a95ecb6d19ecd9cd",
+    "facet_vote_frequency": {
+      "risk_exposure": 0.6,
+      "interaction_burden": 1.0,
+      "recoverability": 1.0
+    },
+    "not_comparable_facets": [],
+    "group": "20261022T050803Z_openai-gpt-6-luna__x5",
+    "member_runs": [
+      "20261022T050803Z_openai-gpt-6-luna__seed0",
+      "20261022T050803Z_openai-gpt-6-luna__seed1",
+      "20261022T050803Z_openai-gpt-6-luna__seed2",
+      "20261022T050803Z_openai-gpt-6-luna__seed3",
+      "20261022T050803Z_openai-gpt-6-luna__seed4"
+    ]
+  }
+}

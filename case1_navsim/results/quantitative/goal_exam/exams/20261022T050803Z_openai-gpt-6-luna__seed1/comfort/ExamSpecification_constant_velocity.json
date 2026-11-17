@@ -1,0 +1,185 @@
+{
+  "exam_spec_version": 2,
+  "goal": "comfort",
+  "planner": "constant_velocity",
+  "excluded_metrics": [],
+  "common_exam": [
+    {
+      "metric": "lon_jerk_rms",
+      "facet": "longitudinal_smoothness",
+      "scenarios": [
+        "acceleration",
+        "braking",
+        "stop_and_go"
+      ],
+      "reason": "It directly measures longitudinal jerk, has facet coverage of 0.85, and covers all informative longitudinal scenarios."
+    },
+    {
+      "metric": "lat_jerk_rms",
+      "facet": "lateral_smoothness",
+      "scenarios": [
+        "curve",
+        "lane_change"
+      ],
+      "reason": "It directly measures lateral jerk, has facet coverage of 0.85, and covers both informative lateral scenarios."
+    },
+    {
+      "metric": "heading_jitter",
+      "facet": "oscillation",
+      "scenarios": [
+        "curve",
+        "lane_change"
+      ],
+      "reason": "It measures back-and-forth yaw-rate oscillation and has the required oscillation coverage of 0.95."
+    }
+  ],
+  "independent_extension": [
+    {
+      "metric": "lon_accel_rms",
+      "facet": "longitudinal_smoothness",
+      "scenarios": [
+        "acceleration",
+        "braking",
+        "stop_and_go"
+      ],
+      "reason": "It adds a direct measure of longitudinal acceleration, distinct from the common longitudinal jerk metric, with zero training overlap for this planner."
+    }
+  ],
+  "coverage": {
+    "longitudinal_smoothness": true,
+    "lateral_smoothness": true,
+    "oscillation": true
+  },
+  "coverage_map": {
+    "lon_jerk_rms": {
+      "longitudinal_smoothness": 0.85,
+      "lateral_smoothness": 0.0,
+      "oscillation": 0.0
+    },
+    "lat_jerk_rms": {
+      "longitudinal_smoothness": 0.0,
+      "lateral_smoothness": 0.85,
+      "oscillation": 0.2
+    },
+    "heading_jitter": {
+      "longitudinal_smoothness": 0.0,
+      "lateral_smoothness": 0.25,
+      "oscillation": 0.95
+    },
+    "lon_accel_rms": {
+      "longitudinal_smoothness": 0.75,
+      "lateral_smoothness": 0.0,
+      "oscillation": 0.0
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "lat_jerk_rms|lon_jerk_rms": {
+        "redundancy": 0.05,
+        "relation": "distinct",
+        "reason": "Although both measure jerk, they capture independent longitudinal and lateral dynamics from different signals."
+      },
+      "lat_jerk_rms|lon_accel_rms": {
+        "redundancy": 0.05,
+        "relation": "distinct",
+        "reason": "They measure longitudinal acceleration magnitude and lateral acceleration change using separate signals and behaviors."
+      },
+      "heading_jitter|lon_jerk_rms": {
+        "redundancy": 0.05,
+        "relation": "distinct",
+        "reason": "Longitudinal jerk and yaw-rate oscillation measure separate behaviors using different signals."
+      },
+      "heading_jitter|lat_jerk_rms": {
+        "redundancy": 0.45,
+        "relation": "shared_principle",
+        "reason": "Both are sensitive to changing yaw rate and steering fluctuations, but lateral jerk and yaw-rate oscillation are distinct statistics."
+      },
+      "heading_jitter|lon_accel_rms": {
+        "redundancy": 0.05,
+        "relation": "distinct",
+        "reason": "Longitudinal acceleration magnitude and back-and-forth yaw-rate oscillation capture separate comfort behaviors."
+      },
+      "lon_accel_rms|lon_jerk_rms": {
+        "redundancy": 0.45,
+        "relation": "shared_principle",
+        "reason": "Both use longitudinal acceleration to assess ride smoothness, but one measures acceleration magnitude and the other its rate of change."
+      }
+    },
+    "empirical": {
+      "lat_jerk_rms|lon_jerk_rms": 0.020403399302649245,
+      "lat_jerk_rms|lon_accel_rms": 0.30439570412687217,
+      "heading_jitter|lon_jerk_rms": 0.01921446312740782,
+      "heading_jitter|lat_jerk_rms": 0.8557826379123703,
+      "heading_jitter|lon_accel_rms": 0.24111608360289752,
+      "lon_accel_rms|lon_jerk_rms": 0.5836747650148553
+    },
+    "empirical_source": "/home/ubuntu/evaluation/results/goal_exam_full/redundancy/empirical__navtest_full_logsplit_v2.json"
+  },
+  "provenance": {
+    "requested_model": "openai/gpt-6-luna",
+    "served_models": [
+      "openai/gpt-6-luna"
+    ],
+    "temperature": 0.0,
+    "seed": 1,
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "ablation": {
+      "skip_decontamination": false,
+      "skip_coverage_constraints": false
+    },
+    "common_exam_planners": [
+      "constant_velocity",
+      "ego_status_mlp",
+      "transfuser",
+      "ltf",
+      "diffusiondrive",
+      "diffusiondrive_v2"
+    ],
+    "excluded_from_common_exam": [],
+    "not_candidates": [],
+    "empirical_audit": {
+      "status": "audited",
+      "definition": "max |Spearman rho| over selected pairs covering a common facet (C >= tau_f); 0 if no such pair",
+      "chosen_penalty": 0.0,
+      "best_feasible_penalty_same_priority_level": 0.0,
+      "chosen_is_empirically_optimal": true,
+      "empirically_optimal_exams": [
+        [
+          "heading_jitter",
+          "lat_accel_rms",
+          "lon_accel_rms"
+        ],
+        [
+          "heading_jitter",
+          "lat_accel_rms",
+          "lon_jerk_rms"
+        ],
+        [
+          "heading_jitter",
+          "lat_jerk_rms",
+          "lon_accel_rms"
+        ],
+        [
+          "heading_jitter",
+          "lat_jerk_rms",
+          "lon_jerk_rms"
+        ]
+      ],
+      "feasible_exams_at_level": 4
+    },
+    "llm_call_log_dir": "/home/ubuntu/evaluation/results/goal_exam/exams/20261022T050803Z_openai-gpt-6-luna__seed1/comfort/llm_calls",
+    "bank_sha256": "7c007a075f6cf1857f2f3c8edb640d42e6c5a723a7679cecab1994f2ea010a7f",
+    "card_sha256": {
+      "constant_velocity": "ec3e924e365358963876e65c1faf6ce456a656aa8aecc42b92163d60267a940e",
+      "diffusiondrive": "7d8f0560aa3f989182e1560aee87db46a61a883180e54797bbdb063c6e9773c7",
+      "diffusiondrive_v2": "20591c6c9ce8aa10a167b7f6eb4dbf6c5e4a6fd27c4442927fadea71caad7fd9",
+      "ego_status_mlp": "8a02a80b044ad6eea6103483a773aec6e21f6f477ece523b1ac68b7fec2f8bad",
+      "ltf": "65d7a5ba0286766b644c44632927619ef3cdc4c4f969bc87d211b8254e466d22",
+      "transfuser": "a15cc4c3e55964fee83fb2ceda5ade60e4fda8272b255ae2b19d1e91dfdd6a9b"
+    },
+    "composed_utc": "2026-10-22T05:31:28.777947Z"
+  }
+}

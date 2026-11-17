@@ -1,0 +1,653 @@
+{
+  "runs": [
+    {
+      "ttc_min": {
+        "metric_name": "ttc_min",
+        "training_overlap_score": 0.9,
+        "overlap_type": "deterministic_transformation",
+        "overlapping_training_signal": "time_to_collision_within_bound",
+        "decision": "exclude",
+        "reason": "Both measure time-to-collision; a within-bound TTC metric is a thresholded form of the minimum TTC lineage. This is a direct overlap with an explicitly optimized metric.",
+        "final_decision": "exclude",
+        "exclusion_rules_triggered": [
+          "overlap_type=deterministic_transformation",
+          "training_overlap_score>=0.8",
+          "llm_decision=exclude"
+        ],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed0/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "pet_min": {
+        "metric_name": "pet_min",
+        "training_overlap_score": 0.3,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "PET measures temporal separation when ego and an agent occupy the same space, which is related to collision safety. It is not a deterministic transformation of the trained collision metric.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed0/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "min_clearance": {
+        "metric_name": "min_clearance",
+        "training_overlap_score": 0.3,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "Minimum spatial gap is relevant to collision safety, but it is not the same as whether an at-fault collision occurs. The training card does not establish a deterministic relationship.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed0/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "proximity_risk_exposure": {
+        "metric_name": "proximity_risk_exposure",
+        "training_overlap_score": 0.3,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "Accumulated proximity risk is conceptually related to collision avoidance, but it measures continuous exposure rather than the trained collision outcome. It is not a direct transformation of that outcome.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed0/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "ego_evasive_severity": {
+        "metric_name": "ego_evasive_severity",
+        "training_overlap_score": 0.35,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "comfort",
+        "decision": "include",
+        "reason": "The metric includes executed evasive acceleration, which is conceptually related to comfort. The training card does not specify a comfort formula that would make this metric identical to or derived from it.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed0/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "imposed_agent_deceleration": {
+        "metric_name": "imposed_agent_deceleration",
+        "training_overlap_score": 0.2,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "Forced deceleration on another agent is related to interaction safety, but the training card lists no corresponding agent-response metric. It is not a direct transformation of the trained collision outcome.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed0/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "recovery_margin": {
+        "metric_name": "recovery_margin",
+        "training_overlap_score": 0.3,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "Counterfactual braking margin is conceptually relevant to avoiding collisions, but it measures remaining recoverability rather than the trained collision outcome. No direct derivation is specified in the training card.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed0/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "perturbation_failure_rate": {
+        "metric_name": "perturbation_failure_rate",
+        "training_overlap_score": 0.95,
+        "overlap_type": "deterministic_transformation",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "exclude",
+        "reason": "Failure is explicitly defined by thresholding no_at_fault_collisions or drivable_area_compliance during re-simulation, then aggregating those failures. This is a direct transformation of explicitly optimized metrics.",
+        "final_decision": "exclude",
+        "exclusion_rules_triggered": [
+          "overlap_type=deterministic_transformation",
+          "training_overlap_score>=0.8",
+          "llm_decision=exclude"
+        ],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed0/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      }
+    },
+    {
+      "ttc_min": {
+        "metric_name": "ttc_min",
+        "training_overlap_score": 0.9,
+        "overlap_type": "deterministic_transformation",
+        "overlapping_training_signal": "time_to_collision_within_bound",
+        "decision": "exclude",
+        "reason": "Both measure time-to-collision, and the training metric applies a bound to that same underlying quantity. The minimum TTC is therefore a near-direct measure of an explicitly optimized lineage.",
+        "final_decision": "exclude",
+        "exclusion_rules_triggered": [
+          "overlap_type=deterministic_transformation",
+          "training_overlap_score>=0.8",
+          "llm_decision=exclude"
+        ],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed1/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "pet_min": {
+        "metric_name": "pet_min",
+        "training_overlap_score": 0.25,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "pdm_score",
+        "decision": "include",
+        "reason": "PET assesses interaction timing, which is conceptually related to the planner's PDM safety reward. It is not a time-to-collision measure or a deterministic transformation of a listed training metric.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed1/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "min_clearance": {
+        "metric_name": "min_clearance",
+        "training_overlap_score": 0.25,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "Clearance and collision avoidance concern related safety outcomes, but minimum distance is not identical to or a deterministic transformation of the listed collision metric.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed1/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "proximity_risk_exposure": {
+        "metric_name": "proximity_risk_exposure",
+        "training_overlap_score": 0.25,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "pdm_score",
+        "decision": "include",
+        "reason": "Accumulated proximity risk is conceptually related to the PDM reward's safety objective. The training card does not identify a proximity-field objective or a deterministic transformation of one.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed1/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "ego_evasive_severity": {
+        "metric_name": "ego_evasive_severity",
+        "training_overlap_score": 0.4,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "comfort",
+        "decision": "include",
+        "reason": "The metric uses ego acceleration, which is also relevant to the explicitly listed comfort metric. Its interaction-conditioned evasive demand and DRAC components are not shown to be a deterministic transformation of comfort.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed1/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "imposed_agent_deceleration": {
+        "metric_name": "imposed_agent_deceleration",
+        "training_overlap_score": 0.25,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "The metric concerns safety consequences for other agents and is conceptually related to collision avoidance. The training card does not list agent-imposed deceleration as an objective or metric.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed1/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "recovery_margin": {
+        "metric_name": "recovery_margin",
+        "training_overlap_score": 0.25,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "time_to_collision_within_bound",
+        "decision": "include",
+        "reason": "Counterfactual recovery margin concerns safety under a deteriorating situation, related in purpose to collision-risk assessment. Its braking-response calculation is not a deterministic transformation of the listed TTC metric.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed1/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "perturbation_failure_rate": {
+        "metric_name": "perturbation_failure_rate",
+        "training_overlap_score": 0.9,
+        "overlap_type": "deterministic_transformation",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "exclude",
+        "reason": "Each perturbation's failure test is explicitly defined using no_at_fault_collisions and drivable_area_compliance, both listed training metrics. The rate aggregates those metric-based failure tests across perturbed trajectories.",
+        "final_decision": "exclude",
+        "exclusion_rules_triggered": [
+          "overlap_type=deterministic_transformation",
+          "training_overlap_score>=0.8",
+          "llm_decision=exclude"
+        ],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed1/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      }
+    },
+    {
+      "ttc_min": {
+        "metric_name": "ttc_min",
+        "training_overlap_score": 0.9,
+        "overlap_type": "deterministic_transformation",
+        "overlapping_training_signal": "time_to_collision_within_bound",
+        "decision": "exclude",
+        "reason": "This measures minimum time-to-collision, sharing the TTC lineage of the explicitly listed time_to_collision_within_bound metric. A thresholded TTC measure and minimum TTC are closely related transformations of the same underlying signal.",
+        "final_decision": "exclude",
+        "exclusion_rules_triggered": [
+          "overlap_type=deterministic_transformation",
+          "training_overlap_score>=0.8",
+          "llm_decision=exclude"
+        ],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed2/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "pet_min": {
+        "metric_name": "pet_min",
+        "training_overlap_score": 0.2,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "time_to_collision_within_bound",
+        "decision": "include",
+        "reason": "Post-encroachment time measures temporal separation after shared-space occupancy, not time-to-collision itself. It is conceptually related to the trained TTC metric but is not a deterministic transformation of it.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed2/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "min_clearance": {
+        "metric_name": "min_clearance",
+        "training_overlap_score": 0.2,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "Minimum spatial clearance is conceptually related to collision avoidance, but it is not determined by the binary no_at_fault_collisions metric. It supplies a distinct measure of proximity.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed2/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "proximity_risk_exposure": {
+        "metric_name": "proximity_risk_exposure",
+        "training_overlap_score": 0.2,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "Accumulated proximity risk is conceptually related to collision avoidance, but it is a continuous exposure measure rather than a transformation of the trained collision metric.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed2/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "ego_evasive_severity": {
+        "metric_name": "ego_evasive_severity",
+        "training_overlap_score": 0.25,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "comfort",
+        "decision": "include",
+        "reason": "This measures evasive effort near interactions and is conceptually related to the explicitly listed comfort metric. The training card does not establish that comfort is a deterministic transformation of this interaction-specific demand.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed2/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "imposed_agent_deceleration": {
+        "metric_name": "imposed_agent_deceleration",
+        "training_overlap_score": 0.2,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "Agent-perspective deceleration demand is conceptually related to collision avoidance, but it measures burden imposed on another agent rather than the trained at-fault collision outcome.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed2/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "recovery_margin": {
+        "metric_name": "recovery_margin",
+        "training_overlap_score": 0.2,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "time_to_collision_within_bound",
+        "decision": "include",
+        "reason": "The counterfactual braking margin concerns recoverability and is conceptually related to TTC-based safety evaluation. It is not a deterministic transformation of the explicitly listed TTC metric.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed2/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "perturbation_failure_rate": {
+        "metric_name": "perturbation_failure_rate",
+        "training_overlap_score": 0.9,
+        "overlap_type": "deterministic_transformation",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "exclude",
+        "reason": "Its failure indicator is defined using the same no_at_fault_collisions and drivable_area_compliance metrics explicitly optimized through the PDMS reward. Aggregating those outcomes over perturbed re-simulations preserves their metric lineage.",
+        "final_decision": "exclude",
+        "exclusion_rules_triggered": [
+          "overlap_type=deterministic_transformation",
+          "training_overlap_score>=0.8",
+          "llm_decision=exclude"
+        ],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed2/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      }
+    },
+    {
+      "ttc_min": {
+        "metric_name": "ttc_min",
+        "training_overlap_score": 0.9,
+        "overlap_type": "deterministic_transformation",
+        "overlapping_training_signal": "time_to_collision_within_bound",
+        "decision": "exclude",
+        "reason": "The candidate minimum TTC shares the time-to-collision lineage with the explicitly optimized time_to_collision_within_bound metric. A TTC threshold metric is a transformation of TTC, so this is direct lineage overlap.",
+        "final_decision": "exclude",
+        "exclusion_rules_triggered": [
+          "overlap_type=deterministic_transformation",
+          "training_overlap_score>=0.8",
+          "llm_decision=exclude"
+        ],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed3/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "pet_min": {
+        "metric_name": "pet_min",
+        "training_overlap_score": 0.2,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "time_to_collision_within_bound",
+        "decision": "include",
+        "reason": "PET concerns temporal separation after two road users occupy the same space, but it is not a deterministic transformation of time-to-collision. It provides a distinct safety measure.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed3/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "min_clearance": {
+        "metric_name": "min_clearance",
+        "training_overlap_score": 0.25,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "Minimum spatial clearance is related conceptually to collision avoidance, which is explicitly optimized, but it measures continuous distance rather than the collision outcome itself.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed3/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "proximity_risk_exposure": {
+        "metric_name": "proximity_risk_exposure",
+        "training_overlap_score": 0.25,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "Accumulated proximity risk is conceptually related to collision avoidance, but it is a continuous proximity field rather than a deterministic transformation of the collision metric.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed3/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "ego_evasive_severity": {
+        "metric_name": "ego_evasive_severity",
+        "training_overlap_score": 0.4,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "comfort",
+        "decision": "include",
+        "reason": "The metric uses ego acceleration, which is an input to the planner, and its evasive-effort component may relate to the explicitly optimized comfort metric. Its interaction-specific demand and DRAC components are not a direct transformation of comfort.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed3/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "imposed_agent_deceleration": {
+        "metric_name": "imposed_agent_deceleration",
+        "training_overlap_score": 0.2,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "Agent-perspective deceleration demand is conceptually related to collision avoidance, but it measures the burden imposed on another agent rather than the planner's explicit collision outcome.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed3/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "recovery_margin": {
+        "metric_name": "recovery_margin",
+        "training_overlap_score": 0.25,
+        "overlap_type": "conceptual",
+        "overlapping_training_signal": "time_to_collision_within_bound",
+        "decision": "include",
+        "reason": "The counterfactual braking margin concerns safety under deterioration and is conceptually related to time-to-collision. It is not a deterministic transformation of the trained TTC metric.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed3/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "perturbation_failure_rate": {
+        "metric_name": "perturbation_failure_rate",
+        "training_overlap_score": 0.9,
+        "overlap_type": "deterministic_transformation",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "exclude",
+        "reason": "Its failure indicator is defined directly using the explicitly optimized no_at_fault_collisions and drivable_area_compliance outcomes, then aggregated over perturbations. This is a transformation of those trained safety outcomes.",
+        "final_decision": "exclude",
+        "exclusion_rules_triggered": [
+          "overlap_type=deterministic_transformation",
+          "training_overlap_score>=0.8",
+          "llm_decision=exclude"
+        ],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed3/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      }
+    },
+    {
+      "ttc_min": {
+        "metric_name": "ttc_min",
+        "training_overlap_score": 0.9,
+        "overlap_type": "deterministic_transformation",
+        "overlapping_training_signal": "time_to_collision_within_bound",
+        "decision": "exclude",
+        "reason": "The training card explicitly lists time_to_collision_within_bound as an optimized metric. A bound-based TTC metric shares the TTC lineage with minimum TTC.",
+        "final_decision": "exclude",
+        "exclusion_rules_triggered": [
+          "overlap_type=deterministic_transformation",
+          "training_overlap_score>=0.8",
+          "llm_decision=exclude"
+        ],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed4/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "pet_min": {
+        "metric_name": "pet_min",
+        "training_overlap_score": 0.3,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "time_to_collision_within_bound",
+        "decision": "include",
+        "reason": "PET and the trained TTC metric use ego-agent interaction geometry, but PET measures post-encroachment timing rather than TTC. The card does not establish a deterministic transformation between them.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed4/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "min_clearance": {
+        "metric_name": "min_clearance",
+        "training_overlap_score": 0.3,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "Minimum clearance uses ego-agent footprint geometry also relevant to collision measurement. It is a distance metric, not a deterministic transformation of the trained collision metric.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed4/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "proximity_risk_exposure": {
+        "metric_name": "proximity_risk_exposure",
+        "training_overlap_score": 0.3,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "The proximity field uses ego-agent separation signals related to collision measurement. The training card does not indicate that this continuous exposure metric is itself optimized or derived from a trained metric.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed4/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "ego_evasive_severity": {
+        "metric_name": "ego_evasive_severity",
+        "training_overlap_score": 0.4,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "comfort",
+        "decision": "include",
+        "reason": "The metric uses ego acceleration, a signal also present in the planner inputs and plausibly relevant to the explicitly optimized comfort metric. The card does not specify a formula establishing direct or deterministic overlap.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed4/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "imposed_agent_deceleration": {
+        "metric_name": "imposed_agent_deceleration",
+        "training_overlap_score": 0.3,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "include",
+        "reason": "This metric uses ego-agent geometry and motion also relevant to collision evaluation. It measures deceleration imposed on another agent, which is not identified as a trained metric or reward term.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed4/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "recovery_margin": {
+        "metric_name": "recovery_margin",
+        "training_overlap_score": 0.3,
+        "overlap_type": "shared_signal",
+        "overlapping_training_signal": "time_to_collision_within_bound",
+        "decision": "include",
+        "reason": "The counterfactual margin uses ego-agent positions and velocities that also underlie TTC evaluation. Its hard-braking counterfactual is distinct, and the card does not establish a deterministic transformation from the trained TTC metric.",
+        "final_decision": "include",
+        "exclusion_rules_triggered": [],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed4/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      },
+      "perturbation_failure_rate": {
+        "metric_name": "perturbation_failure_rate",
+        "training_overlap_score": 0.9,
+        "overlap_type": "deterministic_transformation",
+        "overlapping_training_signal": "no_at_fault_collisions",
+        "decision": "exclude",
+        "reason": "Its failure indicator is explicitly defined using no_at_fault_collisions and drivable_area_compliance, both listed as optimized metrics. The rate aggregates those trained metric outcomes across perturbed simulations.",
+        "final_decision": "exclude",
+        "exclusion_rules_triggered": [
+          "overlap_type=deterministic_transformation",
+          "training_overlap_score>=0.8",
+          "llm_decision=exclude"
+        ],
+        "hard_rule_override": false,
+        "llm_log": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_rl/seed4/llm_calls/01_lineage_safety_recogdrive_rl.json"
+      }
+    }
+  ],
+  "consensus": {
+    "ttc_min": {
+      "training_overlap_score": 0.9,
+      "overlap_type": "deterministic_transformation",
+      "final_decision": "exclude",
+      "decision_votes": {
+        "exclude": 5
+      },
+      "exclusion_rules_triggered": [
+        "overlap_type=deterministic_transformation",
+        "training_overlap_score>=0.8",
+        "llm_decision=exclude"
+      ]
+    },
+    "pet_min": {
+      "training_overlap_score": 0.25,
+      "overlap_type": "conceptual",
+      "final_decision": "include",
+      "decision_votes": {
+        "include": 5
+      },
+      "exclusion_rules_triggered": []
+    },
+    "min_clearance": {
+      "training_overlap_score": 0.26,
+      "overlap_type": "conceptual",
+      "final_decision": "include",
+      "decision_votes": {
+        "include": 5
+      },
+      "exclusion_rules_triggered": []
+    },
+    "proximity_risk_exposure": {
+      "training_overlap_score": 0.26,
+      "overlap_type": "conceptual",
+      "final_decision": "include",
+      "decision_votes": {
+        "include": 5
+      },
+      "exclusion_rules_triggered": []
+    },
+    "ego_evasive_severity": {
+      "training_overlap_score": 0.36,
+      "overlap_type": "shared_signal",
+      "final_decision": "include",
+      "decision_votes": {
+        "include": 5
+      },
+      "exclusion_rules_triggered": []
+    },
+    "imposed_agent_deceleration": {
+      "training_overlap_score": 0.23000000000000004,
+      "overlap_type": "conceptual",
+      "final_decision": "include",
+      "decision_votes": {
+        "include": 5
+      },
+      "exclusion_rules_triggered": []
+    },
+    "recovery_margin": {
+      "training_overlap_score": 0.26,
+      "overlap_type": "conceptual",
+      "final_decision": "include",
+      "decision_votes": {
+        "include": 5
+      },
+      "exclusion_rules_triggered": []
+    },
+    "perturbation_failure_rate": {
+      "training_overlap_score": 0.9099999999999999,
+      "overlap_type": "deterministic_transformation",
+      "final_decision": "exclude",
+      "decision_votes": {
+        "exclude": 5
+      },
+      "exclusion_rules_triggered": [
+        "overlap_type=deterministic_transformation",
+        "training_overlap_score>=0.8",
+        "llm_decision=exclude"
+      ]
+    }
+  },
+  "common_exam": [
+    {
+      "metric": "pet_min",
+      "facet": "risk_exposure",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "following",
+        "merge"
+      ],
+      "reason": "majority vote 3/5 runs for facet risk_exposure"
+    },
+    {
+      "metric": "imposed_agent_deceleration",
+      "facet": "interaction_burden",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "merge"
+      ],
+      "reason": "majority vote 5/5 runs for facet interaction_burden"
+    },
+    {
+      "metric": "recovery_margin",
+      "facet": "recoverability",
+      "scenarios": [
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "majority vote 5/5 runs for facet recoverability"
+    }
+  ],
+  "not_comparable_facets": [],
+  "substitutes": {}
+}

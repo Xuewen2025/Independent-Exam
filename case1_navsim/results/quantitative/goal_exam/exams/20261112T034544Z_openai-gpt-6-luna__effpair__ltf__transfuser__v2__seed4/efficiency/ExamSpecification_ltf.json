@@ -1,0 +1,151 @@
+{
+  "exam_spec_version": 2,
+  "goal": "efficiency",
+  "planner": "ltf",
+  "excluded_metrics": [],
+  "common_exam": [
+    {
+      "metric": "limit_utilisation",
+      "facet": "speed_utilisation",
+      "scenarios": [
+        "following",
+        "free_road",
+        "launch"
+      ],
+      "reason": "Measures use of the posted speed while the path is clear, with low training overlap and coverage across all informative scenarios."
+    },
+    {
+      "metric": "unnecessary_decel",
+      "facet": "hesitation",
+      "scenarios": [
+        "following",
+        "free_road",
+        "launch"
+      ],
+      "reason": "Captures unprompted speed shedding while the path is clear, complementing speed utilisation with a distinct measurement family."
+    },
+    {
+      "metric": "lead_speed_deficit",
+      "facet": "following_gap",
+      "scenarios": [
+        "following"
+      ],
+      "reason": "Assesses whether ego keeps pace with a moving lead when the gap is ample, with strong following-gap coverage and a distinct measurement family."
+    }
+  ],
+  "independent_extension": [],
+  "coverage": {
+    "speed_utilisation": true,
+    "hesitation": true,
+    "following_gap": true
+  },
+  "coverage_map": {
+    "limit_utilisation": {
+      "speed_utilisation": 1.0,
+      "hesitation": 0.55,
+      "following_gap": 0.0
+    },
+    "unnecessary_decel": {
+      "speed_utilisation": 0.5,
+      "hesitation": 1.0,
+      "following_gap": 0.0
+    },
+    "lead_speed_deficit": {
+      "speed_utilisation": 0.8,
+      "hesitation": 0.3,
+      "following_gap": 0.9
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "limit_utilisation|unnecessary_decel": {
+        "redundancy": 0.52,
+        "relation": "shared_principle",
+        "reason": "Both concern unused posted speed on clear-path samples, but one measures speed level and the other accumulates deceleration."
+      },
+      "lead_speed_deficit|limit_utilisation": {
+        "redundancy": 0.24,
+        "relation": "partial_overlap",
+        "reason": "Both can reflect driving below an available speed, but one uses a posted limit and the other compares ego speed with a lead."
+      },
+      "lead_speed_deficit|unnecessary_decel": {
+        "redundancy": 0.34,
+        "relation": "partial_overlap",
+        "reason": "Unnecessary deceleration can cause ego to fall behind a lead, but the metrics assess deceleration and relative speed under different conditions."
+      }
+    },
+    "empirical": {
+      "limit_utilisation|unnecessary_decel": 0.13039350057220153,
+      "lead_speed_deficit|limit_utilisation": 0.3573749325833007,
+      "lead_speed_deficit|unnecessary_decel": 0.47260826142288687
+    },
+    "empirical_source": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam_full_v4/redundancy/empirical__navtest_full_logsplit_v2.json"
+  },
+  "provenance": {
+    "requested_model": "openai/gpt-6-luna",
+    "served_models": [
+      "openai/gpt-6-luna"
+    ],
+    "temperature": 0.0,
+    "seed": 4,
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "ablation": {
+      "skip_decontamination": false,
+      "skip_coverage_constraints": false
+    },
+    "common_exam_planners": [
+      "ltf",
+      "transfuser"
+    ],
+    "group_exam": {
+      "planners": [
+        "ltf",
+        "transfuser"
+      ],
+      "min_exam_metrics": 3,
+      "dropped_facets": []
+    },
+    "excluded_from_common_exam": [],
+    "not_candidates": [],
+    "empirical_audit": {
+      "status": "audited",
+      "definition": "max |Spearman rho| over selected pairs covering a common facet (C >= tau_f); 0 if no such pair",
+      "chosen_penalty": 0.3573749325833007,
+      "best_feasible_penalty_same_priority_level": 0.0,
+      "chosen_is_empirically_optimal": false,
+      "empirically_optimal_exams": [
+        [
+          "flow_utilisation",
+          "headway_excess",
+          "hesitation_time"
+        ],
+        [
+          "flow_utilisation",
+          "headway_excess",
+          "unnecessary_decel"
+        ],
+        [
+          "headway_excess",
+          "hesitation_time",
+          "limit_utilisation"
+        ],
+        [
+          "headway_excess",
+          "limit_utilisation",
+          "unnecessary_decel"
+        ]
+      ],
+      "feasible_exams_at_level": 8
+    },
+    "llm_call_log_dir": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T034544Z_openai-gpt-6-luna__effpair__ltf__transfuser__v2__seed4/efficiency/llm_calls",
+    "bank_sha256": "9edd5501f2891c012b146c457e24f627e5a0e56efc9770b9ffa7d2e9c556cdc7",
+    "card_sha256": {
+      "ltf": "65d7a5ba0286766b644c44632927619ef3cdc4c4f969bc87d211b8254e466d22",
+      "transfuser": "a15cc4c3e55964fee83fb2ceda5ade60e4fda8272b255ae2b19d1e91dfdd6a9b"
+    },
+    "composed_utc": "2026-11-12T03:52:25.113654Z"
+  }
+}

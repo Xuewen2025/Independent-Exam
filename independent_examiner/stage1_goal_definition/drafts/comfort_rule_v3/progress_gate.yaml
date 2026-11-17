@@ -1,0 +1,21 @@
+# independent_examiner/stage1_goal_definition/v2/progress_gate.yaml
+#
+# IE v2 progress gate (decided by the user 2026-10-28). A scene is examined for a planner only if the planner
+# completes the task there; otherwise EVERY goal abstains on that scene for that planner (its metric values are
+# treated as undefined), so a planner cannot look safe or comfortable by not driving.
+#
+#   progress_ratio = executed path length (pdm_simulated, 0-4 s) / executed path length of the logged human plan
+#   gate passes    if  human path length < min_reference_length_m   (nothing to complete: no gate)
+#                  or  progress_ratio >= min_ratio
+#
+# The reference is the logged human drive, not PDM-Closed: the gate must not depend on any PDMS component.
+#
+# Because abstaining could otherwise be rewarded, every report states the planner's pass rate, and the goal
+# confidence is multiplied by C_progress = min(1, pass_rate / reference_pass_rate), where reference_pass_rate is
+# the median pass rate of the calibration reference population (frozen in the calibration file). A planner whose
+# pass rate is below `flag_below` x reference_pass_rate is flagged `progress_limited` (not comparable).
+
+reference: human
+min_ratio: 0.9
+min_reference_length_m: 2.0
+flag_below: 0.9

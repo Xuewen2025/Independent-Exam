@@ -1,0 +1,406 @@
+{
+  "sha256": "651019b12dc5cad4a63b8eb4db8cd6260defe0f2c5bde9e7bd4497ed2d117ce3",
+  "core": {
+    "exam_id": "effpair__diffusiondrive__ltf",
+    "version": "v1",
+    "goals": {
+      "efficiency": {
+        "common_exam": [
+          {
+            "metric": "limit_utilisation",
+            "facet": "speed_utilisation",
+            "scenarios": [
+              "free_road",
+              "launch"
+            ],
+            "reason": "majority vote 4/5 runs for facet speed_utilisation"
+          },
+          {
+            "metric": "unnecessary_decel",
+            "facet": "hesitation",
+            "scenarios": [
+              "free_road",
+              "launch"
+            ],
+            "reason": "majority vote 3/5 runs for facet hesitation"
+          },
+          {
+            "metric": "headway_excess",
+            "facet": "following_gap",
+            "scenarios": [
+              "following"
+            ],
+            "reason": "majority vote 3/5 runs for facet following_gap"
+          }
+        ],
+        "facet_vote_frequency": {
+          "speed_utilisation": 0.8,
+          "hesitation": 0.6,
+          "following_gap": 0.6
+        },
+        "bank_sha256": "c074519d222cea92967ea6b65e3ac2fa95ee1c09bb834fd415f4d9591165bbd5",
+        "candidates": [
+          "flow_utilisation",
+          "headway_excess",
+          "hesitation_time",
+          "lead_speed_deficit",
+          "limit_utilisation",
+          "unnecessary_decel"
+        ],
+        "consensus": {
+          "coverage": {
+            "limit_utilisation": {
+              "speed_utilisation": 0.9800000000000001,
+              "hesitation": 0.3,
+              "following_gap": 0.02
+            },
+            "flow_utilisation": {
+              "speed_utilisation": 0.96,
+              "hesitation": 0.27999999999999997,
+              "following_gap": 0.22999999999999998
+            },
+            "hesitation_time": {
+              "speed_utilisation": 0.31,
+              "hesitation": 1.0,
+              "following_gap": 0.02
+            },
+            "unnecessary_decel": {
+              "speed_utilisation": 0.36,
+              "hesitation": 0.9,
+              "following_gap": 0.02
+            },
+            "headway_excess": {
+              "speed_utilisation": 0.06999999999999999,
+              "hesitation": 0.04,
+              "following_gap": 0.97
+            },
+            "lead_speed_deficit": {
+              "speed_utilisation": 0.29000000000000004,
+              "hesitation": 0.15,
+              "following_gap": 0.95
+            }
+          },
+          "semantic": {
+            "flow_utilisation|limit_utilisation": {
+              "redundancy": 0.55,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both measure ego speed relative to an available speed reference on a clear path, but one uses the posted limit and the other uses surrounding traffic."
+            },
+            "hesitation_time|limit_utilisation": {
+              "redundancy": 0.32999999999999996,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both concern progress when the path is clear, but one measures speed relative to the limit while the other counts time below a crawl-speed threshold."
+            },
+            "limit_utilisation|unnecessary_decel": {
+              "redundancy": 0.35,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 3,
+                "shared_principle": 2
+              },
+              "hard_conflict": false,
+              "reason": "Both assess progress on a clear path with a posted limit, but speed utilisation and unnecessary braking capture different behaviors."
+            },
+            "headway_excess|limit_utilisation": {
+              "redundancy": 0.12,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 3,
+                "partial_overlap": 2
+              },
+              "hard_conflict": false,
+              "reason": "Posted-limit speed use and excess following headway measure different aspects of driving despite some shared scene and velocity signals."
+            },
+            "lead_speed_deficit|limit_utilisation": {
+              "redundancy": 0.2,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 4,
+                "distinct": 1
+              },
+              "hard_conflict": false,
+              "reason": "Both can reflect underuse of available speed, but one compares ego with the posted limit on a clear path and the other compares ego speed with a lead when the gap is ample."
+            },
+            "flow_utilisation|hesitation_time": {
+              "redundancy": 0.33,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both capture weak progress in clear conditions, but flow-relative speed and time spent crawling are different measurements."
+            },
+            "flow_utilisation|unnecessary_decel": {
+              "redundancy": 0.30000000000000004,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both relate to maintaining progress when conditions permit, but one measures speed relative to traffic and the other measures clear-path deceleration."
+            },
+            "flow_utilisation|headway_excess": {
+              "redundancy": 0.35,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both use surrounding-agent context, but one measures speed relative to traffic flow while the other measures excess time gap to a moving lead."
+            },
+            "flow_utilisation|lead_speed_deficit": {
+              "redundancy": 0.63,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both compare ego speed with other vehicles, but flow utilisation uses median traffic speed in clear samples whereas lead speed deficit compares with a lead when the gap is ample."
+            },
+            "hesitation_time|unnecessary_decel": {
+              "redundancy": 0.54,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both target unnecessary loss of progress on a clear path, but one counts crawling or standing time and the other accumulates deceleration."
+            },
+            "headway_excess|hesitation_time": {
+              "redundancy": 0.09,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 5
+              },
+              "hard_conflict": false,
+              "reason": "Unnecessary low-speed time in a clear corridor and excess headway to a moving lead describe different conditions and behaviors."
+            },
+            "hesitation_time|lead_speed_deficit": {
+              "redundancy": 0.16,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 4,
+                "distinct": 1
+              },
+              "hard_conflict": false,
+              "reason": "Both may reflect insufficient progress, but hesitation is defined by low speed in a clear corridor while lead speed deficit concerns speed matching when a lead is far ahead."
+            },
+            "headway_excess|unnecessary_decel": {
+              "redundancy": 0.08,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 5
+              },
+              "hard_conflict": false,
+              "reason": "Clear-path braking and excess following distance measure different behaviors under different scene conditions."
+            },
+            "lead_speed_deficit|unnecessary_decel": {
+              "redundancy": 0.2,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both can indicate avoidable loss of progress, but one measures deceleration on a clear lane and the other measures falling behind a moving lead."
+            },
+            "headway_excess|lead_speed_deficit": {
+              "redundancy": 0.63,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both concern following a moving lead and can reflect falling back, but one measures excess time headway and the other measures speed deficit when the gap is ample."
+            }
+          },
+          "empirical": {
+            "source": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam_full_v4/redundancy/empirical__navtest_full_logsplit_v2.json",
+            "scene_split": "navtest_full_logsplit_v2",
+            "number_of_scenes": 6077,
+            "pairs": {
+              "limit_utilisation|unnecessary_decel": 0.11841811379141869,
+              "flow_utilisation|limit_utilisation": 0.3784051499173303,
+              "flow_utilisation|hesitation_time": 0.486511406591444,
+              "flow_utilisation|unnecessary_decel": 0.015567692781155763,
+              "flow_utilisation|headway_excess": 0.30178587738298746,
+              "flow_utilisation|lead_speed_deficit": 0.6139151604879349,
+              "hesitation_time|limit_utilisation": 0.5325785057318204,
+              "hesitation_time|unnecessary_decel": 0.19387877184293664,
+              "hesitation_time|lead_speed_deficit": 0.3860719026187331,
+              "headway_excess|limit_utilisation": 0.4424654083409861,
+              "headway_excess|hesitation_time": 0.4256186552688243,
+              "headway_excess|unnecessary_decel": 0.17948782511679368,
+              "headway_excess|lead_speed_deficit": 0.5068762620826879,
+              "lead_speed_deficit|limit_utilisation": 0.3573749325833007,
+              "lead_speed_deficit|unnecessary_decel": 0.4635089052397675
+            }
+          },
+          "scenario_assignment": {
+            "limit_utilisation": [
+              "free_road",
+              "launch"
+            ],
+            "flow_utilisation": [
+              "following"
+            ],
+            "hesitation_time": [
+              "free_road",
+              "launch"
+            ],
+            "unnecessary_decel": [
+              "free_road",
+              "launch"
+            ],
+            "headway_excess": [
+              "following"
+            ],
+            "lead_speed_deficit": [
+              "following"
+            ]
+          }
+        },
+        "consensus_lineage": {
+          "diffusiondrive": {
+            "limit_utilisation": {
+              "training_overlap_score": 0.196,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "flow_utilisation": {
+              "training_overlap_score": 0.20600000000000002,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "hesitation_time": {
+              "training_overlap_score": 0.196,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "unnecessary_decel": {
+              "training_overlap_score": 0.196,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "headway_excess": {
+              "training_overlap_score": 0.21399999999999997,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lead_speed_deficit": {
+              "training_overlap_score": 0.21399999999999997,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            }
+          },
+          "ltf": {
+            "limit_utilisation": {
+              "training_overlap_score": 0.22999999999999998,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "flow_utilisation": {
+              "training_overlap_score": 0.25,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "hesitation_time": {
+              "training_overlap_score": 0.22999999999999998,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "unnecessary_decel": {
+              "training_overlap_score": 0.21999999999999997,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "headway_excess": {
+              "training_overlap_score": 0.28,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "lead_speed_deficit": {
+              "training_overlap_score": 0.28,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            }
+          }
+        },
+        "tau_f": 0.7,
+        "group_exam": {
+          "planners": [
+            "diffusiondrive",
+            "ltf"
+          ],
+          "min_exam_metrics": 3,
+          "dropped_facets": []
+        }
+      }
+    }
+  },
+  "group": "20261112T024837Z_openai-gpt-6-luna__effpair__diffusiondrive__ltf__x5",
+  "member_runs": [
+    "20261112T024837Z_openai-gpt-6-luna__effpair__diffusiondrive__ltf__seed0",
+    "20261112T024837Z_openai-gpt-6-luna__effpair__diffusiondrive__ltf__seed1",
+    "20261112T024837Z_openai-gpt-6-luna__effpair__diffusiondrive__ltf__seed2",
+    "20261112T024837Z_openai-gpt-6-luna__effpair__diffusiondrive__ltf__seed3",
+    "20261112T024837Z_openai-gpt-6-luna__effpair__diffusiondrive__ltf__seed4"
+  ],
+  "frozen_utc": "2026-11-12T02:55:09.975651Z",
+  "command": "independent_examiner/stage7_freeze/freeze_common_exam.py freeze --group 20261112T024837Z_openai-gpt-6-luna__effpair__diffusiondrive__ltf__x5 --exam-id effpair__diffusiondrive__ltf --version v1"
+}

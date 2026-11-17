@@ -1,0 +1,202 @@
+# independent_examiner/stage1_goal_definition/v2/banks/comfort.yaml
+#
+# IE v2 comfort bank. v1 entries are carried over unchanged except:
+#   - heading_jitter, curvature_variation: facet oscillation -> lateral_smoothness (v1's oscillation facet is replaced);
+#   - implementation_path updated to the current module paths.
+# New in v2: lat_accel_peak, start_accel_discontinuity, replan_position_deviation, replan_speed_deviation.
+#
+# Shared conventions (see independent_examiner/stage4_evidence/metrics/comfort/):
+#   - computed on the `pdm_simulated` trajectory (41 samples @ 10 Hz):
+#     v = longitudinal rear-axle velocity, a_lon = longitudinal rear-axle
+#     acceleration, yaw_rate = angular velocity, all straight from the
+#     official simulator's state array; a_lat = v * yaw_rate; time
+#     derivatives via np.gradient (dt = 0.1 s);
+#   - EXCEPT start_accel_discontinuity and the replan_* metrics, which compare what the planner INTENDS (its raw
+#     waypoints): with the vehicle's current state, and with the plan it output 0.5 s earlier;
+#   - the in-plan functions are ALSO run on the `planner_raw` waypoints as a diagnostic (raw__*), never scored.
+
+goal: comfort
+
+metrics:
+  - metric_name: lon_accel_rms
+    goal: comfort
+    facet: longitudinal_smoothness
+    status: implemented
+    description: RMS longitudinal acceleration.
+    formula_or_definition: sqrt(mean_t a_lon(t)^2)
+    direction: lower_is_better
+    units: m/s^2
+    required_signals: [ego_acceleration]
+    measurement_family: longitudinal_dynamics
+    lineage_root: longitudinal_acceleration
+    applicable_scenarios: [acceleration, braking, stop_and_go]
+    implementation_path: independent_examiner/stage4_evidence/metrics/comfort/longitudinal_accel.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+
+  - metric_name: lon_jerk_rms
+    goal: comfort
+    facet: longitudinal_smoothness
+    status: implemented
+    description: RMS longitudinal jerk.
+    formula_or_definition: sqrt(mean_t (d a_lon / dt)^2)
+    direction: lower_is_better
+    units: m/s^3
+    required_signals: [ego_acceleration]
+    measurement_family: longitudinal_dynamics
+    lineage_root: longitudinal_jerk
+    applicable_scenarios: [acceleration, braking, stop_and_go]
+    implementation_path: independent_examiner/stage4_evidence/metrics/comfort/longitudinal_jerk.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+
+  - metric_name: peak_braking
+    goal: comfort
+    facet: longitudinal_smoothness
+    status: implemented
+    description: Strongest deceleration over the horizon.
+    formula_or_definition: max_t max(-a_lon(t), 0)
+    direction: lower_is_better
+    units: m/s^2
+    required_signals: [ego_acceleration]
+    measurement_family: longitudinal_dynamics
+    lineage_root: longitudinal_acceleration
+    applicable_scenarios: [braking, stop_and_go]
+    implementation_path: independent_examiner/stage4_evidence/metrics/comfort/longitudinal_accel.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+
+  - metric_name: lat_accel_rms
+    goal: comfort
+    facet: lateral_smoothness
+    status: implemented
+    description: RMS lateral (centripetal) acceleration.
+    formula_or_definition: sqrt(mean_t (v(t) * yaw_rate(t))^2)
+    direction: lower_is_better
+    units: m/s^2
+    required_signals: [ego_velocity, ego_yaw_rate]
+    measurement_family: lateral_dynamics
+    lineage_root: lateral_acceleration
+    applicable_scenarios: [curve, lane_change]
+    implementation_path: independent_examiner/stage4_evidence/metrics/comfort/lateral_accel.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+
+  - metric_name: lat_jerk_rms
+    goal: comfort
+    facet: lateral_smoothness
+    status: implemented
+    description: RMS lateral jerk.
+    formula_or_definition: sqrt(mean_t (d (v * yaw_rate) / dt)^2)
+    direction: lower_is_better
+    units: m/s^3
+    required_signals: [ego_velocity, ego_yaw_rate]
+    measurement_family: lateral_dynamics
+    lineage_root: lateral_jerk
+    applicable_scenarios: [curve, lane_change]
+    implementation_path: independent_examiner/stage4_evidence/metrics/comfort/lateral_jerk.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+
+  - metric_name: heading_jitter
+    goal: comfort
+    facet: lateral_smoothness
+    status: implemented
+    description: Back-and-forth yaw-rate oscillation, excluding the monotone part of a steering manoeuvre.
+    formula_or_definition: sum_t |yaw_rate(t+1) - yaw_rate(t)| - |yaw_rate(T) - yaw_rate(0)|
+    direction: lower_is_better
+    units: rad/s
+    required_signals: [ego_yaw_rate]
+    measurement_family: path_geometry
+    lineage_root: yaw_rate_oscillation
+    applicable_scenarios: [curve, lane_change, acceleration, braking, stop_and_go]
+    implementation_path: independent_examiner/stage4_evidence/metrics/comfort/heading_jitter.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+
+  - metric_name: curvature_variation
+    goal: comfort
+    facet: lateral_smoothness
+    status: implemented
+    description: Variability of path curvature while moving.
+    formula_or_definition: std_t kappa(t), kappa = yaw_rate / v over samples with v >= min_speed; NaN if fewer than min_samples.
+    direction: lower_is_better
+    units: 1/m
+    required_signals: [ego_velocity, ego_yaw_rate]
+    measurement_family: path_geometry
+    lineage_root: path_curvature
+    applicable_scenarios: [curve, lane_change]
+    implementation_path: independent_examiner/stage4_evidence/metrics/comfort/curvature_variation.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+    params: {min_speed: 1.0, min_samples: 5}
+
+  - metric_name: lat_accel_peak
+    goal: comfort
+    facet: lateral_smoothness
+    status: implemented
+    description: Strongest lateral acceleration over the horizon (passengers react to peaks, not only to the average).
+    formula_or_definition: max_t |v(t) * yaw_rate(t)|
+    direction: lower_is_better
+    units: m/s^2
+    required_signals: [ego_velocity, ego_yaw_rate]
+    measurement_family: lateral_dynamics
+    lineage_root: lateral_acceleration
+    applicable_scenarios: [curve, lane_change]
+    implementation_path: independent_examiner/stage4_evidence/metrics/comfort/lateral_accel.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+
+  - metric_name: start_accel_discontinuity
+    goal: comfort
+    facet: longitudinal_smoothness
+    status: implemented
+    description: Jump between the vehicle's current longitudinal acceleration and the acceleration the plan starts with.
+    formula_or_definition: >
+      |a_plan0 - a_ego0|, a_ego0 = logged longitudinal acceleration at t=0,
+      a_plan0 = 2 (v_seg1 - v0) / dt, v_seg1 = mean planned speed over the first raw segment (0..dt), v0 = speed at t=0.
+    direction: lower_is_better
+    units: m/s^2
+    required_signals: [planner_raw_waypoints, ego_velocity, ego_acceleration]
+    measurement_family: plan_continuity
+    lineage_root: initial_state_continuity
+    applicable_scenarios: [acceleration, braking, stop_and_go]
+    implementation_path: independent_examiner/stage4_evidence/metrics/comfort/consistency.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+
+  - metric_name: replan_position_deviation
+    goal: comfort
+    facet: replanning_consistency
+    status: implemented
+    description: How far the current plan departs from the plan output 0.5 s earlier, over the time both cover.
+    formula_or_definition: >
+      mean over tau in {0.5, ..., 3.5} s (relative to now) of || p_now(tau) - p_prev(tau + 0.5) ||, both raw plans
+      in the global frame (each anchored at its own logged ego pose); NaN if the scene has no frame 0.5 s earlier.
+    direction: lower_is_better
+    units: m
+    required_signals: [planner_raw_waypoints, previous_frame_plan, ego_pose]
+    measurement_family: temporal_consistency
+    lineage_root: plan_consistency
+    applicable_scenarios: [acceleration, braking, curve, lane_change, stop_and_go]
+    implementation_path: independent_examiner/stage4_evidence/metrics/comfort/consistency.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+
+  - metric_name: replan_speed_deviation
+    goal: comfort
+    facet: replanning_consistency
+    status: implemented
+    description: How much the planned speed profile changes between consecutive plans, over the time both cover.
+    formula_or_definition: >
+      mean over the common 0.5 s segments of | v_now(seg) - v_prev(seg) |, v = segment length / 0.5 s of the raw plans
+      in the global frame; NaN if the scene has no frame 0.5 s earlier.
+    direction: lower_is_better
+    units: m/s
+    required_signals: [planner_raw_waypoints, previous_frame_plan, ego_pose]
+    measurement_family: temporal_consistency
+    lineage_root: speed_plan_consistency
+    applicable_scenarios: [acceleration, braking, curve, lane_change, stop_and_go]
+    implementation_path: independent_examiner/stage4_evidence/metrics/comfort/consistency.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low

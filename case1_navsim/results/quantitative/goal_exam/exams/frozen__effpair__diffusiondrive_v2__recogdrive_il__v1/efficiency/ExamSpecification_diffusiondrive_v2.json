@@ -1,0 +1,201 @@
+{
+  "exam_spec_version": 3,
+  "goal": "efficiency",
+  "planner": "diffusiondrive_v2",
+  "excluded_metrics": [],
+  "common_exam": [
+    {
+      "metric": "limit_utilisation",
+      "facet": "speed_utilisation",
+      "scenarios": [
+        "free_road",
+        "launch"
+      ],
+      "reason": "majority vote 4/5 runs for facet speed_utilisation"
+    },
+    {
+      "metric": "unnecessary_decel",
+      "facet": "hesitation",
+      "scenarios": [
+        "free_road",
+        "launch"
+      ],
+      "reason": "majority vote 4/5 runs for facet hesitation"
+    },
+    {
+      "metric": "headway_excess",
+      "facet": "following_gap",
+      "scenarios": [
+        "following"
+      ],
+      "reason": "majority vote 3/5 runs for facet following_gap"
+    }
+  ],
+  "independent_extension": [],
+  "coverage": {
+    "speed_utilisation": true,
+    "hesitation": true,
+    "following_gap": true
+  },
+  "coverage_map": {
+    "limit_utilisation": {
+      "speed_utilisation": 0.99,
+      "hesitation": 0.29999999999999993,
+      "following_gap": 0.01
+    },
+    "unnecessary_decel": {
+      "speed_utilisation": 0.26,
+      "hesitation": 0.8800000000000001,
+      "following_gap": 0.01
+    },
+    "headway_excess": {
+      "speed_utilisation": 0.01,
+      "hesitation": 0.030000000000000006,
+      "following_gap": 0.95
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "limit_utilisation|unnecessary_decel": {
+        "redundancy": 0.35,
+        "relation": "partial_overlap",
+        "reason": "Both use clear-path conditions and posted-limit context, but one measures speed utilisation and the other measures deceleration."
+      },
+      "headway_excess|limit_utilisation": {
+        "redundancy": 0.1,
+        "relation": "distinct",
+        "reason": "Posted-limit speed use and excess following headway assess different behaviors despite sharing some scene and ego-speed signals."
+      },
+      "headway_excess|unnecessary_decel": {
+        "redundancy": 0.09,
+        "relation": "distinct",
+        "reason": "Unprompted deceleration on a clear lane and excess time headway to a moving lead assess separate behaviors."
+      }
+    },
+    "empirical": {
+      "limit_utilisation|unnecessary_decel": 0.11841811379141869,
+      "headway_excess|limit_utilisation": 0.4424654083409861,
+      "headway_excess|unnecessary_decel": 0.17948782511679368
+    },
+    "empirical_source": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam_full_v4/redundancy/empirical__navtest_full_logsplit_v2.json"
+  },
+  "provenance": {
+    "requested_model": "openai/gpt-6-luna",
+    "served_models": [
+      "openai/gpt-6-luna"
+    ],
+    "temperature": 0.0,
+    "seed": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "ablation": {
+      "skip_decontamination": false,
+      "skip_coverage_constraints": false
+    },
+    "common_exam_planners": [
+      "diffusiondrive_v2",
+      "recogdrive_il"
+    ],
+    "group_exam": {
+      "planners": [
+        "diffusiondrive_v2",
+        "recogdrive_il"
+      ],
+      "min_exam_metrics": 3,
+      "dropped_facets": []
+    },
+    "excluded_from_common_exam": [],
+    "not_candidates": [],
+    "empirical_audit": {
+      "status": "audited",
+      "definition": "max |Spearman rho| over selected pairs covering a common facet (C >= tau_f); 0 if no such pair",
+      "chosen_penalty": 0.0,
+      "best_feasible_penalty_same_priority_level": 0.0,
+      "chosen_is_empirically_optimal": true,
+      "empirically_optimal_exams": [
+        [
+          "flow_utilisation",
+          "headway_excess",
+          "hesitation_time"
+        ],
+        [
+          "flow_utilisation",
+          "headway_excess",
+          "unnecessary_decel"
+        ],
+        [
+          "flow_utilisation",
+          "hesitation_time",
+          "lead_speed_deficit"
+        ],
+        [
+          "flow_utilisation",
+          "lead_speed_deficit",
+          "unnecessary_decel"
+        ],
+        [
+          "headway_excess",
+          "hesitation_time",
+          "limit_utilisation"
+        ],
+        [
+          "headway_excess",
+          "limit_utilisation",
+          "unnecessary_decel"
+        ],
+        [
+          "hesitation_time",
+          "lead_speed_deficit",
+          "limit_utilisation"
+        ],
+        [
+          "lead_speed_deficit",
+          "limit_utilisation",
+          "unnecessary_decel"
+        ]
+      ],
+      "feasible_exams_at_level": 8
+    },
+    "llm_call_log_dir": [
+      "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T024938Z_openai-gpt-6-luna__effpair__diffusiondrive_v2__recogdrive_il__seed0/efficiency/llm_calls",
+      "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T024938Z_openai-gpt-6-luna__effpair__diffusiondrive_v2__recogdrive_il__seed1/efficiency/llm_calls",
+      "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T024938Z_openai-gpt-6-luna__effpair__diffusiondrive_v2__recogdrive_il__seed2/efficiency/llm_calls",
+      "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T024938Z_openai-gpt-6-luna__effpair__diffusiondrive_v2__recogdrive_il__seed3/efficiency/llm_calls",
+      "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/exams/20261112T024938Z_openai-gpt-6-luna__effpair__diffusiondrive_v2__recogdrive_il__seed4/efficiency/llm_calls"
+    ],
+    "bank_sha256": "c074519d222cea92967ea6b65e3ac2fa95ee1c09bb834fd415f4d9591165bbd5",
+    "card_sha256": {
+      "diffusiondrive_v2": "20591c6c9ce8aa10a167b7f6eb4dbf6c5e4a6fd27c4442927fadea71caad7fd9",
+      "recogdrive_il": "b7fea292257dc536344430900da73e70944155d758611fb53636f136f8a7c4e5"
+    },
+    "composed_utc": "2026-11-12T02:56:29.464843Z"
+  },
+  "frozen_exam": {
+    "exam_id": "effpair__diffusiondrive_v2__recogdrive_il",
+    "version": "v1",
+    "manifest": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam/frozen_exams/effpair__diffusiondrive_v2__recogdrive_il/v1.json",
+    "sha256": "faba83ed3e1ddf8e471a6dc5439d92a4e97e4b2698183c53ec2b8e3366f190aa",
+    "facet_vote_frequency": {
+      "speed_utilisation": 0.8,
+      "hesitation": 0.8,
+      "following_gap": 0.6
+    },
+    "not_comparable_facets": [],
+    "group": "20261112T024938Z_openai-gpt-6-luna__effpair__diffusiondrive_v2__recogdrive_il__x5",
+    "member_runs": [
+      "20261112T024938Z_openai-gpt-6-luna__effpair__diffusiondrive_v2__recogdrive_il__seed0",
+      "20261112T024938Z_openai-gpt-6-luna__effpair__diffusiondrive_v2__recogdrive_il__seed1",
+      "20261112T024938Z_openai-gpt-6-luna__effpair__diffusiondrive_v2__recogdrive_il__seed2",
+      "20261112T024938Z_openai-gpt-6-luna__effpair__diffusiondrive_v2__recogdrive_il__seed3",
+      "20261112T024938Z_openai-gpt-6-luna__effpair__diffusiondrive_v2__recogdrive_il__seed4"
+    ]
+  }
+}

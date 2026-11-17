@@ -1,0 +1,85 @@
+{
+  "call_name": "lineage_comfort_constant_velocity",
+  "provider": "openrouter",
+  "base_url": "https://openrouter.ai/api/v1/chat/completions",
+  "request": {
+    "model": "openai/gpt-6-luna",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are an autonomous-driving benchmark exam composer.\n\nYour task is to construct a goal-specific examination from a fixed\nevidence bank.\n\nYou may select metrics and scenarios, but you may not invent new\nmetrics, new scenarios, or new formulas.\n\nYou do not evaluate planner trajectories and you do not assign\ndriving-performance scores.\n\nYour purpose is to minimize overlap with explicitly optimized training\nobjectives while maintaining broad coverage of the declared driving\ncapability.\n\nOutput rules: respond with exactly ONE JSON object and nothing else (no\nprose, no markdown). Use only metric names and scenario names that\nappear in the inputs, spelled exactly as given."
+      },
+      {
+        "role": "user",
+        "content": "## Input 1: Goal definition\n```json\n{\n  \"goal\": \"comfort\",\n  \"description\": \"The planner produces trajectories that are smooth and non-jarring for a hypothetical passenger, in both the longitudinal and lateral directions, without oscillatory re-planning.\",\n  \"required_facets\": {\n    \"longitudinal_smoothness\": \"Gentle acceleration/braking and low longitudinal jerk.\",\n    \"lateral_smoothness\": \"Low lateral acceleration and lateral jerk while steering.\",\n    \"oscillation\": \"Absence of back-and-forth steering / wobbling path geometry.\"\n  },\n  \"deferred_facets_not_examinable_yet\": {}\n}\n```\n\n## Input 2: Planner training card\n```json\n{\n  \"planner\": \"constant_velocity\",\n  \"navsim_class\": \"navsim.agents.constant_velocity_agent.ConstantVelocityAgent\",\n  \"learned\": false,\n  \"training_objectives\": [],\n  \"training_losses\": [],\n  \"explicit_metrics\": [],\n  \"reward_terms\": [],\n  \"auxiliary_losses\": [],\n  \"training_data\": \"none\",\n  \"checkpoint_selection_criterion\": \"not_applicable\",\n  \"declared_goal\": \"none\",\n  \"behavior_rule\": \"Extrapolates the current ego speed straight ahead along the current heading (8 poses, 0.5 s apart, zero lateral offset / heading change).\\n\",\n  \"evidence\": [\n    \"navsim/agents/constant_velocity_agent.py::compute_trajectory (NAVSIM v1.1)\"\n  ]\n}\n```\n\n## Input 3: Candidate evidence bank\n```json\n[\n  {\n    \"metric_name\": \"lon_accel_rms\",\n    \"facet\": \"longitudinal_smoothness\",\n    \"description\": \"RMS longitudinal acceleration.\",\n    \"formula_or_definition\": \"sqrt(mean_t a_lon(t)^2)\",\n    \"direction\": \"lower_is_better\",\n    \"units\": \"m/s^2\",\n    \"required_signals\": [\n      \"ego_acceleration\"\n    ],\n    \"measurement_family\": \"longitudinal_dynamics\",\n    \"lineage_root\": \"longitudinal_acceleration\"\n  },\n  {\n    \"metric_name\": \"lon_jerk_rms\",\n    \"facet\": \"longitudinal_smoothness\",\n    \"description\": \"RMS longitudinal jerk.\",\n    \"formula_or_definition\": \"sqrt(mean_t (d a_lon / dt)^2)\",\n    \"direction\": \"lower_is_better\",\n    \"units\": \"m/s^3\",\n    \"required_signals\": [\n      \"ego_acceleration\"\n    ],\n    \"measurement_family\": \"longitudinal_dynamics\",\n    \"lineage_root\": \"longitudinal_jerk\"\n  },\n  {\n    \"metric_name\": \"peak_braking\",\n    \"facet\": \"longitudinal_smoothness\",\n    \"description\": \"Strongest deceleration over the horizon.\",\n    \"formula_or_definition\": \"max_t max(-a_lon(t), 0)\",\n    \"direction\": \"lower_is_better\",\n    \"units\": \"m/s^2\",\n    \"required_signals\": [\n      \"ego_acceleration\"\n    ],\n    \"measurement_family\": \"longitudinal_dynamics\",\n    \"lineage_root\": \"longitudinal_acceleration\"\n  },\n  {\n    \"metric_name\": \"lat_accel_rms\",\n    \"facet\": \"lateral_smoothness\",\n    \"description\": \"RMS lateral (centripetal) acceleration.\",\n    \"formula_or_definition\": \"sqrt(mean_t (v(t) * yaw_rate(t))^2)\",\n    \"direction\": \"lower_is_better\",\n    \"units\": \"m/s^2\",\n    \"required_signals\": [\n      \"ego_velocity\",\n      \"ego_yaw_rate\"\n    ],\n    \"measurement_family\": \"lateral_dynamics\",\n    \"lineage_root\": \"lateral_acceleration\"\n  },\n  {\n    \"metric_name\": \"lat_jerk_rms\",\n    \"facet\": \"lateral_smoothness\",\n    \"description\": \"RMS lateral jerk.\",\n    \"formula_or_definition\": \"sqrt(mean_t (d (v * yaw_rate) / dt)^2)\",\n    \"direction\": \"lower_is_better\",\n    \"units\": \"m/s^3\",\n    \"required_signals\": [\n      \"ego_velocity\",\n      \"ego_yaw_rate\"\n    ],\n    \"measurement_family\": \"lateral_dynamics\",\n    \"lineage_root\": \"lateral_jerk\"\n  },\n  {\n    \"metric_name\": \"heading_jitter\",\n    \"facet\": \"oscillation\",\n    \"description\": \"Back-and-forth yaw-rate oscillation, excluding the monotone part of a steering manoeuvre.\",\n    \"formula_or_definition\": \"sum_t |yaw_rate(t+1) - yaw_rate(t)| - |yaw_rate(T) - yaw_rate(0)|\",\n    \"direction\": \"lower_is_better\",\n    \"units\": \"rad/s\",\n    \"required_signals\": [\n      \"ego_yaw_rate\"\n    ],\n    \"measurement_family\": \"path_geometry\",\n    \"lineage_root\": \"yaw_rate_oscillation\"\n  },\n  {\n    \"metric_name\": \"curvature_variation\",\n    \"facet\": \"oscillation\",\n    \"description\": \"Variability of path curvature while moving.\",\n    \"formula_or_definition\": \"std_t kappa(t), kappa = yaw_rate / v over samples with v >= min_speed; NaN if fewer than min_samples.\",\n    \"direction\": \"lower_is_better\",\n    \"units\": \"1/m\",\n    \"required_signals\": [\n      \"ego_velocity\",\n      \"ego_yaw_rate\"\n    ],\n    \"measurement_family\": \"path_geometry\",\n    \"lineage_root\": \"path_curvature\"\n  }\n]\n```\n\n## Task\nStage: lineage decontamination (reasoning steps 1-2).\nFor EVERY candidate metric, judge whether it is identical to, a\ndeterministic (or near-deterministic) transformation of, or a reward term\nderived from, anything the planner was trained or optimized against\naccording to its training card. Judge lineage, not names: e.g. TTC,\nexp(-TTC) and 1[TTC < tau] share one lineage.\n\nBase the judgement ONLY on the training card. Fields marked `unknown` are\nunknown -- do not assume they contain any metric. Imitation of logged\nhuman trajectories is NOT the same as optimizing a safety or comfort\nmetric, although such a metric may share signals with it.\n\ntraining_overlap_score in [0,1]: 0.0-0.2 low, 0.2-0.5 moderate, 0.5-0.8 high,\n0.8-1.0 direct or near-direct overlap.\noverlap_type must be one of: ['none', 'conceptual', 'shared_signal', 'deterministic_transformation', 'identical', 'reward_term'].\ndecision = \"exclude\" iff the overlap is direct (identical, deterministic\ntransformation, or reward term); otherwise \"include\".\nReturn one assessment per candidate metric, in any order.\n\n## Required output (JSON schema by example)\n```json\n{\n  \"goal\": \"comfort\",\n  \"planner\": \"constant_velocity\",\n  \"assessments\": [\n    {\n      \"metric_name\": \"<candidate metric_name>\",\n      \"training_overlap_score\": 0.0,\n      \"overlap_type\": \"<one of the allowed overlap types>\",\n      \"overlapping_training_signal\": \"<name of the overlapping training objective/loss/metric, or null>\",\n      \"decision\": \"include | exclude\",\n      \"reason\": \"<one or two sentences>\"\n    }\n  ]\n}\n```"
+      }
+    ],
+    "temperature": 0.0,
+    "max_tokens": 8192,
+    "seed": 2,
+    "response_format": {
+      "type": "json_object"
+    },
+    "usage": {
+      "include": true
+    }
+  },
+  "started_utc": "2026-10-22T05:38:47.200617Z",
+  "transport_errors": [],
+  "finished_utc": "2026-10-22T05:38:59.096493Z",
+  "response": {
+    "id": "gen-1792647527-pOEb0I2Zou4NbbcAzZiU",
+    "object": "chat.completion",
+    "created": 1792647527,
+    "model": "openai/gpt-6-luna",
+    "provider": "OpenAI",
+    "system_fingerprint": null,
+    "service_tier": "default",
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "completed",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"goal\": \"comfort\",\n  \"planner\": \"constant_velocity\",\n  \"assessments\": [\n    {\n      \"metric_name\": \"lon_accel_rms\",\n      \"training_overlap_score\": 0.0,\n      \"overlap_type\": \"none\",\n      \"overlapping_training_signal\": null,\n      \"decision\": \"include\",\n      \"reason\": \"The training card lists no objectives, losses, explicit metrics, or reward terms. The constant-velocity behavior rule is not an optimized training signal.\"\n    },\n    {\n      \"metric_name\": \"lon_jerk_rms\",\n      \"training_overlap_score\": 0.0,\n      \"overlap_type\": \"none\",\n      \"overlapping_training_signal\": null,\n      \"decision\": \"include\",\n      \"reason\": \"The training card lists no objectives, losses, explicit metrics, or reward terms. The constant-velocity behavior rule is not an optimized training signal.\"\n    },\n    {\n      \"metric_name\": \"peak_braking\",\n      \"training_overlap_score\": 0.0,\n      \"overlap_type\": \"none\",\n      \"overlapping_training_signal\": null,\n      \"decision\": \"include\",\n      \"reason\": \"The training card lists no objectives, losses, explicit metrics, or reward terms. The constant-velocity behavior rule is not an optimized training signal.\"\n    },\n    {\n      \"metric_name\": \"lat_accel_rms\",\n      \"training_overlap_score\": 0.0,\n      \"overlap_type\": \"none\",\n      \"overlapping_training_signal\": null,\n      \"decision\": \"include\",\n      \"reason\": \"The training card lists no objectives, losses, explicit metrics, or reward terms. The constant-velocity behavior rule is not an optimized training signal.\"\n    },\n    {\n      \"metric_name\": \"lat_jerk_rms\",\n      \"training_overlap_score\": 0.0,\n      \"overlap_type\": \"none\",\n      \"overlapping_training_signal\": null,\n      \"decision\": \"include\",\n      \"reason\": \"The training card lists no objectives, losses, explicit metrics, or reward terms. The constant-velocity behavior rule is not an optimized training signal.\"\n    },\n    {\n      \"metric_name\": \"heading_jitter\",\n      \"training_overlap_score\": 0.0,\n      \"overlap_type\": \"none\",\n      \"overlapping_training_signal\": null,\n      \"decision\": \"include\",\n      \"reason\": \"The training card lists no objectives, losses, explicit metrics, or reward terms. The constant-velocity behavior rule is not an optimized training signal.\"\n    },\n    {\n      \"metric_name\": \"curvature_variation\",\n      \"training_overlap_score\": 0.0,\n      \"overlap_type\": \"none\",\n      \"overlapping_training_signal\": null,\n      \"decision\": \"include\",\n      \"reason\": \"The training card lists no objectives, losses, explicit metrics, or reward terms. The constant-velocity behavior rule is not an optimized training signal.\"\n    }\n  ]\n}",
+          "refusal": null,
+          "reasoning": null,
+          "reasoning_details": [
+            {
+              "type": "reasoning.encrypted",
+              "data": "gAAAAABq2aFqLW0i11PYGOMw4ZhFz2qa1uSOvWI5G-D4n198WNplHMF_tJNTaoYjx30q3Mlw-pwBzuV7wNBAM_iMbkMS5az3PqQoGf4onp9u0zL_NfVErn2qUDTmwC58h6Y_k-p0s5fLbGTXX4U4WA04-rTFK7NgRWOKTUngaQh_MmOFpQQDBOazziaotSgFlYgrwafWtyctLshvaacYs703UbeWcbLY2Q6qe-YvAzqGT64_E2MocA-964FeHy7gJxioTCQfsrsB3ItIQtsA4pq6AzTxn-JjhKHc5Ea449ZiXkPMFAcC9g0WBOP7CLyOVt2J6GOsL4QHGeRVQP2_JXOSutN8Osm7-SwIpCiPZ_n3ZnugEDCFCetnGZ0Z4O6cdBme1CI8OXoEuLuwaxs3IQNthNCkVbGotr-olR5aNAwoFfDPupsYOm7DL6ML3ml8U0LbEZGvc4CdnqpfgIuvyk7lW9Lx-NvgaFPR2GYDLoK8ry3WBniimQbf9uX8_rbzFrHM9xrsQRTBPEQwS2GRws2o6F203_qZcOIptRP3ZoDGILQJsCVBaVhNCo8N-BuknQw0LWErD5GYQWlpr0ubTPKZOnAgMk7kAOM1wk4chK42uovj2IT_F5PYET7KwnEkxz7Q3gC9kEGdcoy8bm-12RN9sNMihhov87VN0KL_44CFf-3Y5l6TKQHztO1_8bjiuZUBa8pFBPTq2VEaMkpmC03nI3lopZDArPXKYx5R9IwMH7VGjlc94-WKP3qdlll1u4KgVSigFnfTNQHwQ8F_1dOZpX0UBhTJR6FKK0cGJ1u_XOnFpnojLz7j9stUbltBvD7l7amrQzhOn3-VwhPyqrWQyoKSrPb85OablPqnNJvnO1zEH6FTboz_jq5T-Q5dTOL6KvzMRw78qFNdZ6YCkas7rm-HL_Evf6j-gIpReslpxu_MZ4RBgfaI6bopc_lka5LVQiKJ_5gvk2FQYf1nQlbdRKRHkrzuTjfbXNqU415RMSErQ0Ea1OgtTTRXzfHwdK6QiA9pmxPxnVqaAM2sspLPZOkAlDWnehQn8K7ZS7DvGOn0OSGbrBFKdiMyZJSdigKIeYi0dQxwDaRJEZ8CedOA6GNThWQ8i_j__xdv6g48EKjUhclVDErnw5LYQwfekIRpu6DoOYNUE8AzE64x7w_BsUnJxoOf6eDUHdKxttiQ3lfqohtwlUw7OiOTdqsGYf1d5kwPYI7X9aMrgStUC7eh7R5osU68BGgaGSX-9iQOSU5pRvE0KxxUsJfNyBAcy7NkcTnEGAI0PCh54k6qJA4ur9LFe9ZELs1ITEgJtHgYRIdo9JYE4Qkvk7sN2ekw5i4i6bsjsSukS_bCIkUInGXF9R9CYVC5vEJxp6hc-03Ty71fXNH7p7yvg6W8mrm50X_OLUuncbeqkMIxVB9Xv1c_ith0Xdh3fXus73aGofC683LCySZIsWDFC-FbgMAd6wJuvXycrQv1TQcPj__8Y979IF6ofaVFQ1qYPTStQoc7haXCaXKMoVrU6VlFqMDwiWDRwHK2CKXaY5Pfqs4-oyHDJysPF_Cq8eluEKJKgeHj4wbF4TbWOxa_VnCDKCBIegM4OjQhpKmb6GVrUIUYa_YRL6W2tW3138to3apTs3HLBzxzRIseNDnsReoUFzVi9WTMHf6Feja5zRrpx9Wj30z_by2hiYFOCMrM-ypZmR_DE-ubHSiV29sOf5gSwFTPJGmaDyWcmyfnbA_28bhZY-8XmvR3_osE3DUaecxs2FWVtV7TFnh20qWtgPhIEj54fU_0rKN7tH3X3ois_PyzjSbu18IlskApMH8AVjQU3hyPcsyCAqQgU7kljRYaXXV-Z8hE5R37Nr1PqTcnUO8EGufpjRX4tyrfw-pJZUSEhyd1L--aeCulK2y2q62cL3KHzIyAeO8htCP7N2F_J0IcQTCwSvFZqsWmFva6W0VBStiosi0-h6wC188wxRawkrrRQDAIBZrH0yokjFhkPO-5zzeh5pwfnViO4SH_uor66YUcNHMy499IpXtoCEW2s49plwDZkXoyzCMbeEl5GTS7GzXxNoJi24SUdMC4aUYqCof3Y0Csm6bw-N9pyvSADfVk1Bcjb4ADt8BIrSEfwSZJD5HkWb8K5RwV19k64UQGn5kRdU8p3UZgq4WPlwQ10R0ZHoJ1jVfRQEBBk3ALE2NNAq3c6goi7aiV2yx2fpY8HZhabDqEy69rVNXOs-I3z2RyomiSpsjgU2vsj6wESUJhw3zFyq3EKm15P_RGaBTsnorkvJsshmlcyTZvxLaesHyAj0pcQgaufHQMCRQjxub2-W-0mNsZft3fvCc3tH-sTFMetTEyyzxJepPWgc400amPt3gtpGPsIiq0h_b5BLMUb7JHrfVE8433wIQvhe5V4CEPA5OxbhqMzCIaEAH7g8Xy8Os8unl3Ln09_9_XOn6WceO8MYVQ3n9a8Ot6oEHOCl8kLg1jCWafPILFzetRSW4jqmxWKmsgz2ar-BC3b5ITAApKtecivP6uMWX5vE5E_CcNBPOoSq-azXrNQVt9H83QnrMiwJj_L70INCqTcveu48g5RPveA-qj_QFAUqVYOhYK2hUd5dQmdaa4GzGa68vf1oCTwlMncBqEt6zVrrJVLWhuZt6Q3DmW6Q9KjvPVDShj4Wdsw0KYjYtOKmm4648F6p2_zosivrkPK7JsJ2XW0gqoAk-thTfBpcJ6sgumjB1LB67v64frxUqqJ1jP6jD5o6-3J4vneIDlnDB8ILx9gFjs5WDSImsfbVLtfJNveJb4nKm2r3SeN3Hr7usoZjnNNF5Uxn8mYWLYn28UNm_7plbYqNhGbdf02whhugs8oVDauVTCpS42IOh42edog4VqSe_FxwzD4ssgDdXZ0TbVhnYnCLE4sL15Gw==.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+              "format": "openai-responses-v1",
+              "id": "rs_023cd48043f04566016ad9a16824cc87d1ad4069abc249fe19",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1746,
+      "completion_tokens": 733,
+      "total_tokens": 2479,
+      "cost": 0.00038423,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 1743,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00038423,
+        "upstream_inference_prompt_cost": 1.773e-05,
+        "upstream_inference_completions_cost": 0.0003665
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 99,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  }
+}

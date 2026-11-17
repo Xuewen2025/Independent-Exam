@@ -1,0 +1,85 @@
+{
+  "call_name": "lineage_efficiency_constant_velocity",
+  "provider": "openrouter",
+  "base_url": "https://openrouter.ai/api/v1/chat/completions",
+  "request": {
+    "model": "openai/gpt-6-luna",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are an autonomous-driving benchmark exam composer.\n\nYour task is to construct a goal-specific examination from a fixed\nevidence bank.\n\nYou may select metrics and scenarios, but you may not invent new\nmetrics, new scenarios, or new formulas.\n\nYou do not evaluate planner trajectories and you do not assign\ndriving-performance scores.\n\nYour purpose is to minimize overlap with explicitly optimized training\nobjectives while maintaining broad coverage of the declared driving\ncapability.\n\nOutput rules: respond with exactly ONE JSON object and nothing else (no\nprose, no markdown). Use only metric names and scenario names that\nappear in the inputs, spelled exactly as given."
+      },
+      {
+        "role": "user",
+        "content": "## Input 1: Goal definition\n```json\n{\n  \"goal\": \"efficiency\",\n  \"description\": \"The planner makes timely progress by using the opportunities the scene offers -- a clear path, the posted speed, the speed of surrounding traffic, a gap to its lead -- without needing a reference trajectory to say how far it should have gone.\",\n  \"required_facets\": {\n    \"speed_utilisation\": \"How fully ego uses the speed that is available while its path is clear (posted limit, traffic flow).\",\n    \"hesitation\": \"How long ego idles or how much speed it sheds while nothing in its path requires it.\",\n    \"following_gap\": \"Whether ego keeps up with a moving lead instead of falling back far beyond a safe headway.\"\n  },\n  \"deferred_facets_not_examinable_yet\": {}\n}\n```\n\n## Input 2: Planner training card\n```json\n{\n  \"planner\": \"constant_velocity\",\n  \"navsim_class\": \"navsim.agents.constant_velocity_agent.ConstantVelocityAgent\",\n  \"learned\": false,\n  \"training_objectives\": [],\n  \"training_losses\": [],\n  \"explicit_metrics\": [],\n  \"reward_terms\": [],\n  \"auxiliary_losses\": [],\n  \"training_data\": \"none\",\n  \"checkpoint_selection_criterion\": \"not_applicable\",\n  \"declared_goal\": \"none\",\n  \"behavior_rule\": \"Extrapolates the current ego speed straight ahead along the current heading (8 poses, 0.5 s apart, zero lateral offset / heading change).\\n\",\n  \"evidence\": [\n    \"navsim/agents/constant_velocity_agent.py::compute_trajectory (NAVSIM v1.1)\"\n  ]\n}\n```\n\n## Input 3: Candidate evidence bank\n```json\n[\n  {\n    \"metric_name\": \"limit_utilisation\",\n    \"facet\": \"speed_utilisation\",\n    \"description\": \"Share of the posted speed limit ego uses while its path ahead is clear.\",\n    \"formula_or_definition\": \"mean over clear samples with a posted limit of min(v / limit, 1)\",\n    \"direction\": \"higher_is_better\",\n    \"units\": \"ratio\",\n    \"required_signals\": [\n      \"ego_velocity\",\n      \"scene_objects\",\n      \"lane_speed_limits\",\n      \"traffic_lights\"\n    ],\n    \"measurement_family\": \"posted_speed_reference\",\n    \"lineage_root\": \"speed_limit_utilisation\"\n  },\n  {\n    \"metric_name\": \"flow_utilisation\",\n    \"facet\": \"speed_utilisation\",\n    \"description\": \"Ego speed relative to the speed of surrounding same-direction traffic while its path ahead is clear.\",\n    \"formula_or_definition\": \"mean over clear samples with traffic flow of min(v / median same-direction vehicle speed within 50 m, 1)\",\n    \"direction\": \"higher_is_better\",\n    \"units\": \"ratio\",\n    \"required_signals\": [\n      \"ego_velocity\",\n      \"scene_objects\",\n      \"agent_velocity\"\n    ],\n    \"measurement_family\": \"traffic_relative_speed\",\n    \"lineage_root\": \"traffic_flow_relative_speed\"\n  },\n  {\n    \"metric_name\": \"hesitation_time\",\n    \"facet\": \"hesitation\",\n    \"description\": \"Time ego crawls or stands while nothing in its path (road user, object, red light) requires it.\",\n    \"formula_or_definition\": \"dt x number of samples with a clear corridor and v < 2 m/s\",\n    \"direction\": \"lower_is_better\",\n    \"units\": \"s\",\n    \"required_signals\": [\n      \"ego_velocity\",\n      \"scene_objects\",\n      \"traffic_lights\"\n    ],\n    \"measurement_family\": \"idle_time\",\n    \"lineage_root\": \"unnecessary_idling\"\n  },\n  {\n    \"metric_name\": \"unnecessary_decel\",\n    \"facet\": \"hesitation\",\n    \"description\": \"Speed ego sheds while its path is clear and it is already below the available speed (posted limit, or traffic flow where no limit is posted), on a lane (not an intersection connector) and not turning; undefined without a reference speed.\",\n    \"formula_or_definition\": \"dt x sum of max(-a_lon, 0) over clear samples with v < reference speed (limit, else flow), on a lane, |yaw rate| < 0.1 rad/s\",\n    \"direction\": \"lower_is_better\",\n    \"units\": \"m/s\",\n    \"required_signals\": [\n      \"ego_acceleration\",\n      \"ego_yaw_rate\",\n      \"scene_objects\",\n      \"lane_speed_limits\",\n      \"traffic_lights\"\n    ],\n    \"measurement_family\": \"unprompted_braking\",\n    \"lineage_root\": \"unprompted_deceleration\"\n  },\n  {\n    \"metric_name\": \"headway_excess\",\n    \"facet\": \"following_gap\",\n    \"description\": \"How far ego's time headway to a moving lead exceeds a comfortable 3 s (one-sided; closer following earns nothing).\",\n    \"formula_or_definition\": \"mean over samples with a moving same-direction lead of min(max(0, gap / v - 3 s), 5 s)\",\n    \"direction\": \"lower_is_better\",\n    \"units\": \"s\",\n    \"required_signals\": [\n      \"ego_velocity\",\n      \"scene_objects\",\n      \"agent_velocity\"\n    ],\n    \"measurement_family\": \"time_headway\",\n    \"lineage_root\": \"time_headway\"\n  },\n  {\n    \"metric_name\": \"lead_speed_deficit\",\n    \"facet\": \"following_gap\",\n    \"description\": \"How much slower than its lead ego drives while the gap is already ample (falling back).\",\n    \"formula_or_definition\": \"mean over samples with a moving lead and gap / v > 2 s of max(0, v_lead - v) / v_lead\",\n    \"direction\": \"lower_is_better\",\n    \"units\": \"ratio\",\n    \"required_signals\": [\n      \"ego_velocity\",\n      \"scene_objects\",\n      \"agent_velocity\"\n    ],\n    \"measurement_family\": \"lead_relative_speed\",\n    \"lineage_root\": \"lead_speed_matching\"\n  }\n]\n```\n\n## Task\nStage: lineage decontamination (reasoning steps 1-2).\nFor EVERY candidate metric, judge whether it is identical to, a\ndeterministic (or near-deterministic) transformation of, or a reward term\nderived from, anything the planner was trained or optimized against\naccording to its training card. Judge lineage, not names: e.g. TTC,\nexp(-TTC) and 1[TTC < tau] share one lineage.\n\nBase the judgement ONLY on the training card. Fields marked `unknown` are\nunknown -- do not assume they contain any metric. Imitation of logged\nhuman trajectories is NOT the same as optimizing a safety or comfort\nmetric, although such a metric may share signals with it.\n\ntraining_overlap_score in [0,1]: 0.0-0.2 low, 0.2-0.5 moderate, 0.5-0.8 high,\n0.8-1.0 direct or near-direct overlap.\noverlap_type must be one of: ['none', 'conceptual', 'shared_signal', 'deterministic_transformation', 'identical', 'reward_term'].\ndecision = \"exclude\" iff the overlap is direct (identical, deterministic\ntransformation, or reward term); otherwise \"include\".\nReturn one assessment per candidate metric, in any order.\n\n## Required output (JSON schema by example)\n```json\n{\n  \"goal\": \"efficiency\",\n  \"planner\": \"constant_velocity\",\n  \"assessments\": [\n    {\n      \"metric_name\": \"<candidate metric_name>\",\n      \"training_overlap_score\": 0.0,\n      \"overlap_type\": \"<one of the allowed overlap types>\",\n      \"overlapping_training_signal\": \"<name of the overlapping training objective/loss/metric, or null>\",\n      \"decision\": \"include | exclude\",\n      \"reason\": \"<one or two sentences>\"\n    }\n  ]\n}\n```"
+      }
+    ],
+    "temperature": 0.0,
+    "max_tokens": 8192,
+    "seed": 0,
+    "response_format": {
+      "type": "json_object"
+    },
+    "usage": {
+      "include": true
+    }
+  },
+  "started_utc": "2026-11-12T03:26:51.527842Z",
+  "transport_errors": [],
+  "finished_utc": "2026-11-12T03:26:57.319612Z",
+  "response": {
+    "id": "gen-1794454011-R3F5ZVMYgW95O3lA2Vff",
+    "object": "chat.completion",
+    "created": 1794454011,
+    "model": "openai/gpt-6-luna",
+    "provider": "OpenAI",
+    "system_fingerprint": null,
+    "service_tier": "default",
+    "choices": [
+      {
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "stop",
+        "native_finish_reason": "completed",
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"goal\": \"efficiency\",\n  \"planner\": \"constant_velocity\",\n  \"assessments\": [\n    {\n      \"metric_name\": \"limit_utilisation\",\n      \"training_overlap_score\": 0.0,\n      \"overlap_type\": \"none\",\n      \"overlapping_training_signal\": null,\n      \"decision\": \"include\",\n      \"reason\": \"The training card lists no training objectives, losses, explicit metrics, or reward terms. Its constant-velocity behavior rule is not an optimized training signal.\"\n    },\n    {\n      \"metric_name\": \"flow_utilisation\",\n      \"training_overlap_score\": 0.0,\n      \"overlap_type\": \"none\",\n      \"overlapping_training_signal\": null,\n      \"decision\": \"include\",\n      \"reason\": \"The training card lists no training objectives, losses, explicit metrics, or reward terms. Its constant-velocity behavior rule is not an optimized training signal.\"\n    },\n    {\n      \"metric_name\": \"hesitation_time\",\n      \"training_overlap_score\": 0.0,\n      \"overlap_type\": \"none\",\n      \"overlapping_training_signal\": null,\n      \"decision\": \"include\",\n      \"reason\": \"The training card lists no training objectives, losses, explicit metrics, or reward terms. Its constant-velocity behavior rule is not an optimized training signal.\"\n    },\n    {\n      \"metric_name\": \"unnecessary_decel\",\n      \"training_overlap_score\": 0.0,\n      \"overlap_type\": \"none\",\n      \"overlapping_training_signal\": null,\n      \"decision\": \"include\",\n      \"reason\": \"The training card lists no training objectives, losses, explicit metrics, or reward terms. Its constant-velocity behavior rule is not an optimized training signal.\"\n    },\n    {\n      \"metric_name\": \"headway_excess\",\n      \"training_overlap_score\": 0.0,\n      \"overlap_type\": \"none\",\n      \"overlapping_training_signal\": null,\n      \"decision\": \"include\",\n      \"reason\": \"The training card lists no training objectives, losses, explicit metrics, or reward terms. Its constant-velocity behavior rule is not an optimized training signal.\"\n    },\n    {\n      \"metric_name\": \"lead_speed_deficit\",\n      \"training_overlap_score\": 0.0,\n      \"overlap_type\": \"none\",\n      \"overlapping_training_signal\": null,\n      \"decision\": \"include\",\n      \"reason\": \"The training card lists no training objectives, losses, explicit metrics, or reward terms. Its constant-velocity behavior rule is not an optimized training signal.\"\n    }\n  ]\n}",
+          "refusal": null,
+          "reasoning": null,
+          "reasoning_details": [
+            {
+              "type": "reasoning.encrypted",
+              "data": "gAAAAABq9TH-Scf2G_MmJL_TutRgoBeiA6lo3uVkBbkgKISRNJvUS9Ow3OWLAKNM4aLAImFcdCVLHyIjCP6Kasx1bq6cga15RexAfq76j-80CTWyOghD__p2FgVrxAYFeQfIfb0VD-OOs3NFjqPsT6qvaesj5nF3jxwqJ_8zbAHsaR0OPu5DVJ_1LMV0MVmjgtVwv8gbJvLLrsK9_lZ3GuAhF2xNA97Elue0KIdAkbiwwz-zNd64t25F_hf7oo4MuERmmjgCJUHRsV9n1hsVq2HaJ39R6hkVbKdc2Jidwn2wFi0W_dH8WqIViOqk9p7R78zu2yJhDAo8EPuKC3mCd0cZsyTd7gpvdlmSqQeSTE_Q1Z5pK2scNdISc3qj3hp_MWNcD-Q4qQV9zc2dvCF5NedROkV22AbJXr3UjC2brChC_9-VCmuXDsP4-7HDY8b-oIVDAnDK9BBoYdD6PHBDD3cj3k39Ulh3_ek-IMp6nOS44r9ZkdKH8bG9KwmTJY3T7KpHb1xsCdVOKSlHeriECMHAMOzEAQLv2trJ60tuGkAIGPDZ51PiBAWz80iqIXbq9VPp7tFIcHmVZh7N8zXcNXPpFCsdB79XHmGCYK_NVuDnTx-JXVaSve8KXdGiovpKV1F4bXZN0h4z6-RfvgGNUQALTSDHnSV1A_Hg0IQJzUHXcrmbWvTjK184nrmz2qzJ_y6D-n9RPeqNTsnKJr0apgz1rii9r31Zfo0bJDBvrlZMGWqvxsu_B_wB88U9BM7kphjfMYVdWAipYcum1y6UH1pKTWhWosSajFkl2U8lnFPsSseA3QtIx-UEBZmz1PnIIMe1JMRH22bJOw_gk3vQPgPjRANrpzeNlXxmg-pzGSY7YS0z-TCPS2BgvVcBVzxxaLLKteYj62eTaCavdLU959q_-Jla2v8YBVAX65Y71TBSXGuEjkVJ3AHX1meXv8ep4meFCgG7sUGnrU-2cWlyhh9lSDGl89DfSeG1lG8wlFQ1B0321mBwYYwVaYexGPDu1QT9GgfG77lokqeGQbAJe9qQ81tEDba94GnJdo0u4QLfh1o_59BkXiR0fy1ystaVgLAEI568YsHF40QsjllwrvVt2c_5V2T8zSX5ZHVqv87S6vWMd2p1ltJlXUKplTZJPifi_on5cJk05A6kcPjhHnjgKb29jnBmkpUN5GhvU3no7J5St2oLBtDs7M5xkVG7x-rQOvusRRkTl-L6aHdS2-f5IuvHuW-pqOaoZISi-i5D8E9BTn-n9fMjq-jmbEuD6WYNSanQt4SK0W4-iqPbQuoX1cHtN_-G0l5uIDK2Mqd8QJr1NVGhTogOCiWUaIPvrquDr3OVSA3i-68LD033dQfJUQm5c-nQp2n6e0y77a1_WQ7MiF5LHbkwTNzjTIv6OMky8xOTBobmsR01hKC7wEeUDktEGjUmn9hshIxYoNDSzJ8D3zm6ZtjXc6SmfYz7ryaaW8EMnjafHvJhlft4cMJ2Ptcz_FSL5jD4Ieibx8H9U2-NYN2YLisTboHz7OJQGBCVzdLo6-UbN3FJ4uF48id2db1494EpsQxgtQNQHYwUkJsQ8yEcVzmO_6WeDtncHwLObLmmeredI_hDA7464feeVgdPOMoSQtd5jeQSGkavTKBFLVW6lLipqFdx0jecymwh6_FqZpKqsceGNGLfQlTn_exPcFvl7DTFDCJBFhkPIQ-TrI1sqgK-dl4Os8lUPdLlvxu4zBf82Jor2bc5_USBAXjLft_U5M9heuuzW2mYgzxppSNIAMpzFLefuqMFgjmDJu-YiaIfZt5rupg3QKkI6nTx4ikz9ccnq7an-Lj9AxSoO3Gaf05AwpCFcwpT4M6WpzSqyi3HLZjwUy_YpuRCe0sxqIy6HjXNNR0-WM5beO3Za8uHfpssMZ4y_F1PuW6oLoXPDqUhNq41Z3wgk6KbhL8mmZIILsJ4XRgO0oXmq2h1_SRSpXA5pn40GRNS6IqQ3iKD2ntcNNrhwtMej5lXyjEPyQen41oxGm1VDaUAgfjdF3af_-NahfeAWfI-EOcyn4FzjAYpy7p7fM8m6Z5dJ86B2yQnvRL3q6fz4D9lqAoME1_AbfPz3_Ycu4Wn2cpJK_a8ZKvLvsdoGS2XxG9SsyrwVem5xJ9W0N1WHUHvS97WXCsCJxO3n6yAjaAf8HVmW9DvpdgE1qOGWFBi4SAceUhrROnQ-DSnuPU_Jp1b1gJDKoTKrXKa5itCvJ_BBTiLWxCB4u2S1lwVDM5VsPAEMdcp4oj3_Bx9ju7SoQS4o5z0PIUv0SSGJPu6IFN_qNtg8miKgblN11FjS1zXAx6Uv59-AMsEyV79XD0PD7r9s_c4AtkfEDUa8fAuK4zVJvx8JVEHngb1shoWZhUq5pltlSokj5vIFGrI1z8l8MPS1_avk4pDYMPAHJNW2n5AE4afbzxrPJxtc17ePkL0hrjfXk0r2_fCAeDKvFXM4KjjtZL-KM-bEqRTkyfy-JIB8_k1nv1zvpONeIDOzTe3k7Orl8luTDkEH-fOnD8JBTaLY6ytQyV-pxaMBH0bAB8EPtAtX4iuNtyi6x9jyzGI-yMB_2VdA579g5h_H_TF9DBt93kJOs0cDOWSjpXdLKObNHMz94rpVtEKhaEeF7Uj7MDYcCHAYeL6zY_E3CqrsV13vYvKdtAwAzwp1aXAauK33MLYPcBflM0XrUFvKf5qUlbUHssoi2b6uNT_Ev8rvM7FaKRZJXP1ZqMOWlHGcyyoYQmZA7l-Svp5jqF0c-b4I5Al2MT8ETGLw9Xfo2WW_boOBajIPfrspGs52msQ4oM9D2nrLI5AMpY3EGyHvZG1ofQa3b3_s2ulZs5UTezpoPilV-EI_KfFjtCldn72umQ9JCrh25k9wrKCmRFc9kjlRY61wUZWpH-_c0j-4F-yeQVbjZRa1JoQaGmq4iu3gOsF68XMqUcq_bbOlVIyLRNjE6LoEiRmLDJwjiYN8rcU0GGy58bFPPR2q16vhkp8FQs3WcdVFAMT4kMt-9Gb0e5JVxotiDB7yUHCPtAO2Myf0cY1aYPPg4Ase-D2Rb0vz7t9TdQbg5-e5Y-4fQ3KjkNAewS8EtVPcr3RGHx9y3O8C8s7AkhLRcx3josrmR-RjGOJySNEpxsF21y-aqYvpyTZiJtUqNBKLlRjQmEifLfNHiisZCU2ONxH9V3IWq6OiCTsoFXX6jNw-KD-9qQpsAd1oAwQk08DaEdXQONVLUYgaKHUtsVqDbjxwXAhEmkqJeMNlJ1zpgYbO41utORmzxTHs7ZP59va_CCcQJkldOzfaAMxWbWX0xT52po=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+              "format": "openai-responses-v1",
+              "id": "rs_0a138573a539c344016af531fca06887d1a474aafb76f547f2",
+              "index": 0
+            }
+          ]
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1835,
+      "completion_tokens": 660,
+      "total_tokens": 2495,
+      "cost": 0.00034862,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 1832,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00034862,
+        "upstream_inference_prompt_cost": 1.862e-05,
+        "upstream_inference_completions_cost": 0.00033
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 111,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  }
+}

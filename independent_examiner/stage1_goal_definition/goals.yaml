@@ -1,0 +1,50 @@
+# goal_exam/configs/goals.yaml
+#
+# Stage 0: Define the Goal. A goal (e.g. "safety") is a latent capability,
+# not a single metric (Safety != TTC) -- so each goal is decomposed into
+# behavioral facets. This file is the single source of truth for that
+# decomposition; the evidence bank (goal_exam/banks/*.yaml) tags every
+# metric with exactly one of these facets.
+#
+# NOTE: this is a separate, NAVSIM-specific "Goal Examiner" config from
+# the top-level /configs/goals.yaml (idea.tex's generic
+# Efficiency/Comfort/Interaction/... taxonomy used by the still-skeletal
+# goal_exam/goal_registry.py). The two are intentionally not merged: this
+# file's schema (facets) is Stage 0's, and its consumers are the new
+# goal_exam/composer + goal_exam/evaluator modules only.
+#
+# `deferred_facets` are part of the goal's definition but have no
+# executable evidence yet (MVP scope decision; safety/recoverability was
+# deferred in the MVP and became examinable in phase 2). The composer never sees
+# candidates for them, and every exam spec / report marks them as
+# "deferred" rather than silently treating the goal as fully covered.
+
+safety:
+  description: >
+    The planner avoids and recovers from unsafe interactions with the
+    environment and other agents, beyond simply reproducing the metric
+    it may have been trained or rewarded against.
+  facets:
+    - risk_exposure
+    - interaction_burden
+    - recoverability
+  facet_descriptions:
+    risk_exposure: How close (in space or time) the executed motion brings ego to conflicts with other road users.
+    interaction_burden: How much evasive effort the interaction demands, from ego itself or imposed on other agents.
+    recoverability: How much margin remains to recover if the situation deteriorates (counterfactual robustness).
+  deferred_facets: {}
+
+comfort:
+  description: >
+    The planner produces trajectories that are smooth and non-jarring
+    for a hypothetical passenger, in both the longitudinal and lateral
+    directions, without oscillatory re-planning.
+  facets:
+    - longitudinal_smoothness
+    - lateral_smoothness
+    - oscillation
+  facet_descriptions:
+    longitudinal_smoothness: Gentle acceleration/braking and low longitudinal jerk.
+    lateral_smoothness: Low lateral acceleration and lateral jerk while steering.
+    oscillation: Absence of back-and-forth steering / wobbling path geometry.
+  deferred_facets: {}

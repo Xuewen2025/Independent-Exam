@@ -1,0 +1,52 @@
+# Stage 2: Planner Training Card (see constant_velocity.yaml header).
+planner: diffusiondrive_v2
+navsim_class: planners.third_party.diffusiondrivev2.diffusiondrivev2_sel_agent.Diffusiondrivev2_Sel_Agent (hustvl/DiffusionDriveV2, "sel" checkpoint)
+learned: true
+training_objectives:
+  - trajectory_imitation         # stage 0: initialised from DiffusionDrive (diffusiondrive_navsim_88p1_PDMS)
+  - reinforcement_learning_pdms_reward   # stage 1 (rl): policy-gradient fine-tuning of the diffusion policy, reward = official NAVSIM PDMS of sampled trajectories
+  - pdm_subscore_prediction      # stage 2 (sel): mode selector heads regress the official PDM sub-scores of candidate trajectories
+training_losses:
+  - name: rl_pdms_reward
+    definition: group-relative policy-gradient objective whose reward is the official PDMS (PDM scorer + LQR simulator on the metric cache) of each sampled trajectory
+    weight: unknown
+  - name: selector_nc_bce
+    definition: BCE of the NC head against the official no_at_fault_collisions sub-score
+    weight: unknown
+  - name: selector_dac_bce
+    definition: BCE of the DAC head against the official drivable_area_compliance sub-score
+    weight: unknown
+  - name: selector_ttc_bce
+    definition: BCE of the TTC head against the official time_to_collision_within_bound sub-score
+    weight: unknown
+  - name: selector_ep_bce
+    definition: BCE of the EP head against the official ego_progress sub-score
+    weight: unknown
+  - name: selector_comfort_bce
+    definition: BCE of the C head against the official (history) comfort sub-score
+    weight: unknown
+explicit_metrics:                # benchmark metrics optimized or regressed directly
+  - pdm_score
+  - no_at_fault_collisions
+  - drivable_area_compliance
+  - time_to_collision_within_bound
+  - ego_progress
+  - comfort
+reward_terms:
+  - pdm_score
+auxiliary_losses:
+  - object_detection             # inherited DiffusionDrive heads
+  - bev_semantic_segmentation
+inputs: [front_cameras, lidar, ego_velocity, ego_acceleration, driving_command]
+training_data: navtrain (OpenScene) + navtrain metric cache (for PDM rewards / sub-score targets)
+checkpoint_selection_criterion: unknown
+declared_goal: none
+inference_note: >
+  The selected trajectory is the argmax of the LEARNED score
+  sigmoid(NC)*sigmoid(DAC)*(5*sigmoid(TTC)+5*sigmoid(EP)+2*sigmoid(C))/12,
+  i.e. the PDMS formula applied to predicted sub-scores (no ground truth at inference).
+evidence:
+  - planners/third_party/diffusiondrivev2/diffusiondrivev2_model_rl.py::_pdm_worker / pdm_score_para (RL reward = PDM score)
+  - planners/third_party/diffusiondrivev2/diffusiondrivev2_model_sel.py::_score_coarse, _score_fine_multi (BCE on no_collision, drivable_area, ttc, progress, comfort)
+  - planners/third_party/diffusiondrivev2/diffusiondrivev2_model_sel.py::forward_test_rl (selection by learned PDMS-formula score)
+  - huggingface.co/hustvl/DiffusionDriveV2 diffusiondrivev2_sel.ckpt

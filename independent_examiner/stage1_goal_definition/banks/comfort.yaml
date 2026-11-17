@@ -1,0 +1,131 @@
+# goal_exam/banks/comfort.yaml
+#
+# Stage 1: Goal Evidence Bank for g = comfort. Same contract as
+# banks/safety.yaml: the composer can only select these `metric_name`s.
+#
+# Shared conventions (see goal_exam/metrics/comfort/):
+#   - computed on the `pdm_simulated` trajectory (41 samples @ 10 Hz):
+#     v = longitudinal rear-axle velocity, a_lon = longitudinal rear-axle
+#     acceleration, yaw_rate = angular velocity, all straight from the
+#     official simulator's state array; a_lat = v * yaw_rate; time
+#     derivatives via np.gradient (dt = 0.1 s);
+#   - the same functions are ALSO run on the `planner_raw` waypoints
+#     (finite differences at the planner's own 0.5 s sampling) as a
+#     diagnostic of the planner's intended motion -- those values never
+#     enter the exam score.
+
+goal: comfort
+
+metrics:
+  - metric_name: lon_accel_rms
+    goal: comfort
+    facet: longitudinal_smoothness
+    status: implemented
+    description: RMS longitudinal acceleration.
+    formula_or_definition: sqrt(mean_t a_lon(t)^2)
+    direction: lower_is_better
+    units: m/s^2
+    required_signals: [ego_acceleration]
+    measurement_family: longitudinal_dynamics
+    lineage_root: longitudinal_acceleration
+    applicable_scenarios: [acceleration, braking, stop_and_go]
+    implementation_path: goal_exam/metrics/comfort/longitudinal_accel.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+
+  - metric_name: lon_jerk_rms
+    goal: comfort
+    facet: longitudinal_smoothness
+    status: implemented
+    description: RMS longitudinal jerk.
+    formula_or_definition: sqrt(mean_t (d a_lon / dt)^2)
+    direction: lower_is_better
+    units: m/s^3
+    required_signals: [ego_acceleration]
+    measurement_family: longitudinal_dynamics
+    lineage_root: longitudinal_jerk
+    applicable_scenarios: [acceleration, braking, stop_and_go]
+    implementation_path: goal_exam/metrics/comfort/longitudinal_jerk.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+
+  - metric_name: peak_braking
+    goal: comfort
+    facet: longitudinal_smoothness
+    status: implemented
+    description: Strongest deceleration over the horizon.
+    formula_or_definition: max_t max(-a_lon(t), 0)
+    direction: lower_is_better
+    units: m/s^2
+    required_signals: [ego_acceleration]
+    measurement_family: longitudinal_dynamics
+    lineage_root: longitudinal_acceleration
+    applicable_scenarios: [braking, stop_and_go]
+    implementation_path: goal_exam/metrics/comfort/longitudinal_accel.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+
+  - metric_name: lat_accel_rms
+    goal: comfort
+    facet: lateral_smoothness
+    status: implemented
+    description: RMS lateral (centripetal) acceleration.
+    formula_or_definition: sqrt(mean_t (v(t) * yaw_rate(t))^2)
+    direction: lower_is_better
+    units: m/s^2
+    required_signals: [ego_velocity, ego_yaw_rate]
+    measurement_family: lateral_dynamics
+    lineage_root: lateral_acceleration
+    applicable_scenarios: [curve, lane_change]
+    implementation_path: goal_exam/metrics/comfort/lateral_accel.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+
+  - metric_name: lat_jerk_rms
+    goal: comfort
+    facet: lateral_smoothness
+    status: implemented
+    description: RMS lateral jerk.
+    formula_or_definition: sqrt(mean_t (d (v * yaw_rate) / dt)^2)
+    direction: lower_is_better
+    units: m/s^3
+    required_signals: [ego_velocity, ego_yaw_rate]
+    measurement_family: lateral_dynamics
+    lineage_root: lateral_jerk
+    applicable_scenarios: [curve, lane_change]
+    implementation_path: goal_exam/metrics/comfort/lateral_jerk.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+
+  - metric_name: heading_jitter
+    goal: comfort
+    facet: oscillation
+    status: implemented
+    description: Back-and-forth yaw-rate oscillation, excluding the monotone part of a steering manoeuvre.
+    formula_or_definition: sum_t |yaw_rate(t+1) - yaw_rate(t)| - |yaw_rate(T) - yaw_rate(0)|
+    direction: lower_is_better
+    units: rad/s
+    required_signals: [ego_yaw_rate]
+    measurement_family: path_geometry
+    lineage_root: yaw_rate_oscillation
+    applicable_scenarios: [curve, lane_change, acceleration, braking, stop_and_go]
+    implementation_path: goal_exam/metrics/comfort/heading_jitter.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+
+  - metric_name: curvature_variation
+    goal: comfort
+    facet: oscillation
+    status: implemented
+    description: Variability of path curvature while moving.
+    formula_or_definition: std_t kappa(t), kappa = yaw_rate / v over samples with v >= min_speed; NaN if fewer than min_samples.
+    direction: lower_is_better
+    units: 1/m
+    required_signals: [ego_velocity, ego_yaw_rate]
+    measurement_family: path_geometry
+    lineage_root: path_curvature
+    applicable_scenarios: [curve, lane_change]
+    implementation_path: goal_exam/metrics/comfort/curvature_variation.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+    params: {min_speed: 1.0, min_samples: 5}

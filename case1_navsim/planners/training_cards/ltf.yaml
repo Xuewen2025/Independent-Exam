@@ -1,0 +1,32 @@
+# Stage 2: Planner Training Card (see constant_velocity.yaml header).
+planner: ltf
+navsim_class: navsim.agents.transfuser.transfuser_agent.TransfuserAgent (config.latent=True)
+learned: true
+training_objectives:
+  - trajectory_imitation         # regress the logged human future trajectory
+training_losses:
+  - name: trajectory_l1
+    definition: L1 between predicted and logged human future poses (x, y, heading), 8 poses @ 0.5 s
+    weight: 10.0
+  - name: agent_classification
+    definition: Hungarian-matched BCE on agent existence (object detection head)
+    weight: 10.0
+  - name: agent_box_l1
+    definition: Hungarian-matched L1 on agent 2D boxes (x, y, heading, length, width)
+    weight: 1.0
+  - name: bev_semantic_ce
+    definition: Cross-entropy on the BEV semantic segmentation map
+    weight: 10.0
+explicit_metrics: []             # no benchmark metric appears in the loss
+reward_terms: []
+auxiliary_losses:
+  - object_detection
+  - bev_semantic_segmentation
+inputs: [front_cameras, ego_velocity, ego_acceleration, driving_command]   # LiDAR branch replaced by a learned latent
+training_data: navtrain (OpenScene), per official NAVSIM training config
+checkpoint_selection_criterion: unknown   # official checkpoint (seed 0); selection procedure not documented
+declared_goal: none
+evidence:
+  - navsim/agents/transfuser/transfuser_loss.py::transfuser_loss (same loss as TransFuser)
+  - navsim/agents/transfuser/transfuser_config.py (latent=True; trajectory_weight 10, agent_class_weight 10, agent_box_weight 1, bev_semantic_weight 10)
+  - huggingface.co/autonomousvision/navsim_baselines ltf/ltf_seed_0.ckpt

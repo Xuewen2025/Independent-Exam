@@ -1,0 +1,857 @@
+{
+  "sha256": "8eeaf74ddc0bf74c2cd740344a3dc687e389eeffa7396f44e77cb52d991dcf44",
+  "core": {
+    "exam_id": "grp3__constant_velocity__diffusiondrive_v2__transfuser",
+    "version": "v1",
+    "goals": {
+      "safety": {
+        "common_exam": [
+          {
+            "metric": "pet_min",
+            "facet": "risk_exposure",
+            "scenarios": [
+              "crossing",
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ],
+            "reason": "majority vote 4/5 runs for facet risk_exposure"
+          },
+          {
+            "metric": "imposed_agent_deceleration",
+            "facet": "interaction_burden",
+            "scenarios": [
+              "crossing",
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ],
+            "reason": "majority vote 5/5 runs for facet interaction_burden"
+          },
+          {
+            "metric": "recovery_margin",
+            "facet": "recoverability",
+            "scenarios": [
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ],
+            "reason": "majority vote 5/5 runs for facet recoverability"
+          }
+        ],
+        "facet_vote_frequency": {
+          "risk_exposure": 0.8,
+          "interaction_burden": 1.0,
+          "recoverability": 1.0
+        },
+        "bank_sha256": "9b91ddd99b0e6ab74f441b39f23c04933e2adda5e83575722a21c245827b66f0",
+        "candidates": [
+          "ego_evasive_severity",
+          "imposed_agent_deceleration",
+          "min_clearance",
+          "perturbation_failure_rate",
+          "pet_min",
+          "proximity_risk_exposure",
+          "recovery_margin",
+          "road_departure_depth",
+          "ttc_min"
+        ],
+        "consensus": {
+          "coverage": {
+            "ttc_min": {
+              "risk_exposure": 0.9399999999999998,
+              "interaction_burden": 0.07,
+              "recoverability": 0.16,
+              "road_departure": 0.0
+            },
+            "pet_min": {
+              "risk_exposure": 0.85,
+              "interaction_burden": 0.04,
+              "recoverability": 0.04,
+              "road_departure": 0.0
+            },
+            "min_clearance": {
+              "risk_exposure": 0.85,
+              "interaction_burden": 0.05,
+              "recoverability": 0.08,
+              "road_departure": 0.01
+            },
+            "proximity_risk_exposure": {
+              "risk_exposure": 0.8699999999999999,
+              "interaction_burden": 0.08,
+              "recoverability": 0.05,
+              "road_departure": 0.0
+            },
+            "ego_evasive_severity": {
+              "risk_exposure": 0.36,
+              "interaction_burden": 0.9700000000000001,
+              "recoverability": 0.2,
+              "road_departure": 0.05
+            },
+            "imposed_agent_deceleration": {
+              "risk_exposure": 0.41,
+              "interaction_burden": 0.95,
+              "recoverability": 0.13,
+              "road_departure": 0.0
+            },
+            "recovery_margin": {
+              "risk_exposure": 0.5599999999999999,
+              "interaction_burden": 0.14,
+              "recoverability": 0.986,
+              "road_departure": 0.0
+            },
+            "perturbation_failure_rate": {
+              "risk_exposure": 0.29,
+              "interaction_burden": 0.05,
+              "recoverability": 0.9200000000000002,
+              "road_departure": 0.5599999999999999
+            },
+            "road_departure_depth": {
+              "risk_exposure": 0.02,
+              "interaction_burden": 0.0,
+              "recoverability": 0.02,
+              "road_departure": 0.992
+            }
+          },
+          "semantic": {
+            "pet_min|ttc_min": {
+              "redundancy": 0.47800000000000004,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both measure temporal conflict risk, but one extrapolates instantaneous motion while the other measures timing between actual shared-space occupancy."
+            },
+            "min_clearance|ttc_min": {
+              "redundancy": 0.458,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 3,
+                "partial_overlap": 2
+              },
+              "hard_conflict": false,
+              "reason": "Both assess ego-agent separation over time, but TTC uses constant-velocity collision prediction and clearance measures geometric gap."
+            },
+            "proximity_risk_exposure|ttc_min": {
+              "redundancy": 0.386,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 4,
+                "shared_principle": 1
+              },
+              "hard_conflict": false,
+              "reason": "Both respond to nearby-agent conflict exposure, but TTC predicts collision timing while proximity risk aggregates continuous spatial proximity."
+            },
+            "ego_evasive_severity|ttc_min": {
+              "redundancy": 0.398,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "A short predicted collision time can demand evasive effort, but the metrics measure hazard timing and ego response burden respectively."
+            },
+            "imposed_agent_deceleration|ttc_min": {
+              "redundancy": 0.414,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both can flag imminent conflicts, but TTC measures predicted collision timing while imposed deceleration estimates braking demand on another agent."
+            },
+            "recovery_margin|ttc_min": {
+              "redundancy": 0.492,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "partial_overlap": 2,
+                "shared_principle": 3
+              },
+              "hard_conflict": false,
+              "reason": "Both assess forward-agent conflict safety, but TTC predicts collision timing at current velocities while recovery_margin evaluates a braking counterfactual."
+            },
+            "perturbation_failure_rate|ttc_min": {
+              "redundancy": 0.238,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Perturbed trajectories may fail in scenes with low TTC, but the metrics measure nominal collision timing and simulated perturbation robustness."
+            },
+            "road_departure_depth|ttc_min": {
+              "redundancy": 0.05,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 5
+              },
+              "hard_conflict": false,
+              "reason": "TTC measures conflicts with agents, whereas road departure depth measures footprint intrusion beyond the drivable area."
+            },
+            "min_clearance|pet_min": {
+              "redundancy": 0.446,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 4,
+                "partial_overlap": 1
+              },
+              "hard_conflict": false,
+              "reason": "Both use ego-agent footprint geometry along the trajectory, but PET measures temporal separation at shared locations while clearance measures minimum spatial gap."
+            },
+            "pet_min|proximity_risk_exposure": {
+              "redundancy": 0.378,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 3,
+                "shared_principle": 2
+              },
+              "hard_conflict": false,
+              "reason": "Both reflect ego-agent encounters, but PET concerns timing of shared-space occupancy while proximity risk accumulates spatial proximity across agents and time."
+            },
+            "ego_evasive_severity|pet_min": {
+              "redundancy": 0.318,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Close temporal encounters may demand evasive effort, but PET measures encounter timing and the other metric measures ego's demanded or executed effort."
+            },
+            "imposed_agent_deceleration|pet_min": {
+              "redundancy": 0.29400000000000004,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both relate to agent encounters, but PET measures temporal separation and imposed deceleration measures braking another agent would need."
+            },
+            "pet_min|recovery_margin": {
+              "redundancy": 0.254,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both are sensitive to close interactions, but recovery margin evaluates counterfactual braking distance while PET measures temporal spacing at shared locations."
+            },
+            "perturbation_failure_rate|pet_min": {
+              "redundancy": 0.16,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Close encounters may contribute to failures under perturbation, but the metrics use different evidence and assess different outcomes."
+            },
+            "pet_min|road_departure_depth": {
+              "redundancy": 0.044000000000000004,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 5
+              },
+              "hard_conflict": false,
+              "reason": "PET measures timing of shared space with agents, whereas road departure depth measures excursion beyond the drivable boundary."
+            },
+            "min_clearance|proximity_risk_exposure": {
+              "redundancy": 0.7300000000000001,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both use ego-agent polygon distances over time, but one reports a minimum gap and the other aggregates continuous proximity risk."
+            },
+            "ego_evasive_severity|min_clearance": {
+              "redundancy": 0.33599999999999997,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Small gaps can accompany demanding evasive interactions, but clearance measures separation while evasive severity measures effort or required deceleration."
+            },
+            "imposed_agent_deceleration|min_clearance": {
+              "redundancy": 0.326,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Small gaps can contribute to high imposed braking demand, but the latter also depends on relative speed and agent-forward-corridor geometry."
+            },
+            "min_clearance|recovery_margin": {
+              "redundancy": 0.404,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both are sensitive to limited forward separation, but recovery margin subtracts counterfactual stopping distance from a corridor gap."
+            },
+            "min_clearance|perturbation_failure_rate": {
+              "redundancy": 0.20800000000000002,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Low clearance can signal vulnerable interactions, but perturbation failure rate measures outcomes of re-simulated waypoint perturbations."
+            },
+            "min_clearance|road_departure_depth": {
+              "redundancy": 0.11199999999999999,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 3,
+                "partial_overlap": 2
+              },
+              "hard_conflict": false,
+              "reason": "Min clearance measures separation from agents, whereas road departure depth measures distance outside the drivable area."
+            },
+            "ego_evasive_severity|proximity_risk_exposure": {
+              "redundancy": 0.37,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Nearby agents can demand evasive effort, but proximity risk aggregates spatial exposure while evasive severity measures response burden."
+            },
+            "imposed_agent_deceleration|proximity_risk_exposure": {
+              "redundancy": 0.32,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Both respond to close agent interactions, but proximity risk uses distance alone while imposed deceleration also depends on relative speed and corridor position."
+            },
+            "proximity_risk_exposure|recovery_margin": {
+              "redundancy": 0.286,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Close agents can reduce both measures, but recovery margin specifically evaluates a braking counterfactual and required stopping distance."
+            },
+            "perturbation_failure_rate|proximity_risk_exposure": {
+              "redundancy": 0.162,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Nearby-agent exposure may coincide with perturbation failures, but the metrics measure nominal proximity and simulated robustness outcomes."
+            },
+            "proximity_risk_exposure|road_departure_depth": {
+              "redundancy": 0.057999999999999996,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 5
+              },
+              "hard_conflict": false,
+              "reason": "Proximity risk measures exposure to agents, whereas road departure depth measures excursion outside the drivable area."
+            },
+            "ego_evasive_severity|imposed_agent_deceleration": {
+              "redundancy": 0.516,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 4,
+                "partial_overlap": 1
+              },
+              "hard_conflict": false,
+              "reason": "Both quantify deceleration demand in interactions, but one concerns ego's effort or required braking and the other concerns braking imposed on another agent."
+            },
+            "ego_evasive_severity|recovery_margin": {
+              "redundancy": 0.43600000000000005,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "shared_principle": 2,
+                "partial_overlap": 3
+              },
+              "hard_conflict": false,
+              "reason": "Both concern the ability to handle forward interactions, but ego_evasive_severity measures effort or required deceleration while recovery_margin measures counterfactual remaining distance."
+            },
+            "ego_evasive_severity|perturbation_failure_rate": {
+              "redundancy": 0.23399999999999999,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Demanding evasive interactions may be less robust to waypoint perturbations, but the metrics measure nominal effort and perturbed re-simulation failures."
+            },
+            "ego_evasive_severity|road_departure_depth": {
+              "redundancy": 0.144,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "distinct": 2,
+                "partial_overlap": 3
+              },
+              "hard_conflict": false,
+              "reason": "Lateral evasive motion can sometimes accompany road excursions, but the metrics respectively measure maneuver effort and boundary violation depth."
+            },
+            "imposed_agent_deceleration|recovery_margin": {
+              "redundancy": 0.48200000000000004,
+              "relation": "shared_principle",
+              "relation_votes": {
+                "shared_principle": 4,
+                "partial_overlap": 1
+              },
+              "hard_conflict": false,
+              "reason": "Both evaluate forward-conflict braking needs, but one estimates deceleration imposed on another agent and the other computes ego's counterfactual stopping margin."
+            },
+            "imposed_agent_deceleration|perturbation_failure_rate": {
+              "redundancy": 0.186,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Interactions that impose high braking demand may be fragile under perturbation, but the metrics measure different quantities and scenarios of execution."
+            },
+            "imposed_agent_deceleration|road_departure_depth": {
+              "redundancy": 0.078,
+              "relation": "distinct",
+              "relation_votes": {
+                "distinct": 5
+              },
+              "hard_conflict": false,
+              "reason": "Imposed agent deceleration measures interaction burden on another road user, whereas road departure depth measures boundary excursion."
+            },
+            "perturbation_failure_rate|recovery_margin": {
+              "redundancy": 0.39,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 4,
+                "shared_principle": 1
+              },
+              "hard_conflict": false,
+              "reason": "Both address robustness to deterioration, but recovery margin evaluates a specified hard-braking counterfactual while perturbation failure rate re-simulates altered waypoints."
+            },
+            "recovery_margin|road_departure_depth": {
+              "redundancy": 0.162,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "distinct": 2,
+                "partial_overlap": 3
+              },
+              "hard_conflict": false,
+              "reason": "Both concern safety margins around the executed motion, but recovery_margin measures forward-agent stopping margin while road_departure_depth measures boundary excursion."
+            },
+            "perturbation_failure_rate|road_departure_depth": {
+              "redundancy": 0.51,
+              "relation": "partial_overlap",
+              "relation_votes": {
+                "partial_overlap": 5
+              },
+              "hard_conflict": false,
+              "reason": "Leaving the drivable area is one possible perturbation failure criterion, but road departure depth measures nominal excursion magnitude rather than perturbed failure frequency."
+            }
+          },
+          "empirical": {
+            "source": "/home/ubuntu/evaluation/case1_navsim/results/quantitative/goal_exam_full_v3/redundancy/empirical__navtest_full_logsplit_v2.json",
+            "scene_split": "navtest_full_logsplit_v2",
+            "number_of_scenes": 6077,
+            "pairs": {
+              "pet_min|ttc_min": 0.544459048689642,
+              "pet_min|proximity_risk_exposure": 0.2799609785386432,
+              "pet_min|recovery_margin": 0.4073117094673132,
+              "pet_min|road_departure_depth": 0.03910497558245499,
+              "min_clearance|ttc_min": 0.6735935377558866,
+              "min_clearance|pet_min": 0.5387634855921191,
+              "min_clearance|proximity_risk_exposure": 0.8786157191244736,
+              "min_clearance|recovery_margin": 0.6409664217677474,
+              "min_clearance|perturbation_failure_rate": 0.14593711173186227,
+              "min_clearance|road_departure_depth": 0.18018235725168835,
+              "proximity_risk_exposure|ttc_min": 0.5435136861958958,
+              "proximity_risk_exposure|recovery_margin": 0.5642874598923805,
+              "proximity_risk_exposure|road_departure_depth": 0.22983257512788194,
+              "ego_evasive_severity|ttc_min": 0.664412933071394,
+              "ego_evasive_severity|pet_min": 0.4807464931064943,
+              "ego_evasive_severity|min_clearance": 0.5359685864270664,
+              "ego_evasive_severity|proximity_risk_exposure": 0.3839266032574375,
+              "ego_evasive_severity|imposed_agent_deceleration": 0.226548566907336,
+              "ego_evasive_severity|recovery_margin": 0.732632343824855,
+              "ego_evasive_severity|perturbation_failure_rate": 0.15397155670313797,
+              "ego_evasive_severity|road_departure_depth": 0.16353256720473883,
+              "imposed_agent_deceleration|ttc_min": 0.3424737491766668,
+              "imposed_agent_deceleration|pet_min": 0.11782842396983242,
+              "imposed_agent_deceleration|min_clearance": 0.39060384557512906,
+              "imposed_agent_deceleration|proximity_risk_exposure": 0.40916362981466065,
+              "imposed_agent_deceleration|recovery_margin": 0.2645000600527273,
+              "imposed_agent_deceleration|perturbation_failure_rate": 0.06133726244536798,
+              "imposed_agent_deceleration|road_departure_depth": 0.13454022889603384,
+              "recovery_margin|ttc_min": 0.7611335657516196,
+              "recovery_margin|road_departure_depth": 0.1883180660804892,
+              "perturbation_failure_rate|ttc_min": 0.175075761957857,
+              "perturbation_failure_rate|pet_min": 0.43831441890833167,
+              "perturbation_failure_rate|proximity_risk_exposure": 0.02159792570197511,
+              "perturbation_failure_rate|recovery_margin": 0.07056985534893875,
+              "perturbation_failure_rate|road_departure_depth": 0.5532262174034861,
+              "road_departure_depth|ttc_min": 0.13999014397703372
+            }
+          },
+          "scenario_assignment": {
+            "ttc_min": [
+              "crossing",
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ],
+            "pet_min": [
+              "crossing",
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ],
+            "min_clearance": [
+              "crossing",
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ],
+            "proximity_risk_exposure": [
+              "crossing",
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ],
+            "ego_evasive_severity": [
+              "crossing",
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ],
+            "imposed_agent_deceleration": [
+              "crossing",
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ],
+            "recovery_margin": [
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ],
+            "perturbation_failure_rate": [
+              "any_scene",
+              "crossing",
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ],
+            "road_departure_depth": [
+              "any_scene",
+              "crossing",
+              "cut_in",
+              "dense_interaction",
+              "following",
+              "merge"
+            ]
+          }
+        },
+        "consensus_lineage": {
+          "constant_velocity": {
+            "ttc_min": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "pet_min": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "min_clearance": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "proximity_risk_exposure": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "ego_evasive_severity": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "imposed_agent_deceleration": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "recovery_margin": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "perturbation_failure_rate": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "road_departure_depth": {
+              "training_overlap_score": 0.0,
+              "overlap_type": "none",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            }
+          },
+          "diffusiondrive_v2": {
+            "ttc_min": {
+              "training_overlap_score": 0.9,
+              "overlap_type": "deterministic_transformation",
+              "final_decision": "exclude",
+              "decision_votes": {
+                "exclude": 5
+              },
+              "exclusion_rules_triggered": [
+                "overlap_type=deterministic_transformation",
+                "training_overlap_score>=0.8",
+                "llm_decision=exclude"
+              ]
+            },
+            "pet_min": {
+              "training_overlap_score": 0.26,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "min_clearance": {
+              "training_overlap_score": 0.29,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "proximity_risk_exposure": {
+              "training_overlap_score": 0.28,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "ego_evasive_severity": {
+              "training_overlap_score": 0.35,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "imposed_agent_deceleration": {
+              "training_overlap_score": 0.24,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "recovery_margin": {
+              "training_overlap_score": 0.26,
+              "overlap_type": "conceptual",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "perturbation_failure_rate": {
+              "training_overlap_score": 0.8200000000000001,
+              "overlap_type": "deterministic_transformation",
+              "final_decision": "exclude",
+              "decision_votes": {
+                "exclude": 4,
+                "include": 1
+              },
+              "exclusion_rules_triggered": [
+                "overlap_type=deterministic_transformation",
+                "training_overlap_score>=0.8",
+                "llm_decision=exclude"
+              ]
+            },
+            "road_departure_depth": {
+              "training_overlap_score": 0.4800000000000001,
+              "overlap_type": "conceptual",
+              "final_decision": "exclude",
+              "decision_votes": {
+                "exclude": 5
+              },
+              "exclusion_rules_triggered": [
+                "overlap_type=deterministic_transformation",
+                "training_overlap_score>=0.8",
+                "llm_decision=exclude",
+                "card_lists=['drivable_area_compliance']"
+              ]
+            }
+          },
+          "transfuser": {
+            "ttc_min": {
+              "training_overlap_score": 0.25,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "pet_min": {
+              "training_overlap_score": 0.24,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "min_clearance": {
+              "training_overlap_score": 0.24,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "proximity_risk_exposure": {
+              "training_overlap_score": 0.24,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "ego_evasive_severity": {
+              "training_overlap_score": 0.21999999999999997,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "imposed_agent_deceleration": {
+              "training_overlap_score": 0.21999999999999997,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "recovery_margin": {
+              "training_overlap_score": 0.21999999999999997,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "perturbation_failure_rate": {
+              "training_overlap_score": 0.26,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            },
+            "road_departure_depth": {
+              "training_overlap_score": 0.24,
+              "overlap_type": "shared_signal",
+              "final_decision": "include",
+              "decision_votes": {
+                "include": 5
+              },
+              "exclusion_rules_triggered": []
+            }
+          }
+        },
+        "tau_f": 0.7,
+        "group_exam": {
+          "planners": [
+            "constant_velocity",
+            "diffusiondrive_v2",
+            "transfuser"
+          ],
+          "min_exam_metrics": 3,
+          "dropped_facets": [
+            "road_departure"
+          ]
+        }
+      }
+    }
+  },
+  "group": "20261102T230332Z_openai-gpt-6-luna__grp3__constant_velocity__diffusiondrive_v2__transfuser__x5",
+  "member_runs": [
+    "20261102T230332Z_openai-gpt-6-luna__grp3__constant_velocity__diffusiondrive_v2__transfuser__seed0",
+    "20261102T230332Z_openai-gpt-6-luna__grp3__constant_velocity__diffusiondrive_v2__transfuser__seed1",
+    "20261102T230332Z_openai-gpt-6-luna__grp3__constant_velocity__diffusiondrive_v2__transfuser__seed2",
+    "20261102T230332Z_openai-gpt-6-luna__grp3__constant_velocity__diffusiondrive_v2__transfuser__seed3",
+    "20261102T230332Z_openai-gpt-6-luna__grp3__constant_velocity__diffusiondrive_v2__transfuser__seed4"
+  ],
+  "frozen_utc": "2026-11-02T23:12:21.156061Z",
+  "command": "independent_examiner/stage7_freeze/freeze_common_exam.py freeze --group 20261102T230332Z_openai-gpt-6-luna__grp3__constant_velocity__diffusiondrive_v2__transfuser__x5 --exam-id grp3__constant_velocity__diffusiondrive_v2__transfuser --version v1"
+}

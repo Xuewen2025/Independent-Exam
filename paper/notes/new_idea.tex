@@ -1,0 +1,225 @@
+% new_idea.tex -- reframed idea (2026-10-25). Supersedes the framing of idea.tex; the machinery of idea.tex
+% Stage II (goal exam) is reused as the method. Numbers marked [pending] come from runs still in progress
+% (results/goal_exam_full/RUN_goodhart.md).
+
+\section{Objective-Neutral Examination of Driving Planners}
+
+\subsection{Motivation: the evaluation metric has become a training target}
+
+End-to-end planners on NAVSIM are ranked by a single closed-form score, the PDM Score (PDMS).
+Because PDMS is cheap to compute from a metric cache, it is increasingly \emph{optimized directly}:
+\begin{itemize}
+    \item as a reinforcement-learning reward (e.g.\ DiffusionDriveV2, ReCogDrive-RL: policy-gradient fine-tuning whose reward is the official PDMS of sampled trajectories);
+    \item as a distillation / regression target of learned trajectory scorers (e.g.\ the DiffusionDriveV2 selector regresses the NC, DAC, TTC, EP and comfort sub-scores; Hydra-MDP-style scorers);
+    \item as a selection criterion over candidate trajectories.
+\end{itemize}
+The same quantity then serves as both the \emph{training target} and the \emph{test evaluation}. This is the
+situation described by Goodhart's law: once a measure becomes a target, it ceases to be a good measure.
+
+\paragraph{Core claim.}
+\begin{equation}
+\boxed{
+\text{A metric that a planner was trained on cannot serve as the sole, unbiased evaluation of that planner.}
+}
+\end{equation}
+We do \emph{not} claim that training on PDMS is wrong; avoiding collisions should be trained. We claim that
+\emph{evaluating only with the training target} is unfair: it systematically over-rates the planners that
+optimized it, relative to planners that did not, and it cannot see what the target does not measure.
+
+\paragraph{Metric leakage.}
+Benchmarks separate training and test \emph{data} to prevent data leakage. The analogous requirement for
+\emph{metrics} is missing: when the test metric (or a deterministic transformation of it) is part of the training
+objective, the test score measures fit to the scoring function, not only driving capability. We call this
+\textbf{metric leakage} and argue that a fair benchmark needs a train/test split of metrics as well as of data.
+
+\subsection{Why the training target is not enough: three failure modes}
+
+\begin{enumerate}
+    \item \textbf{Inflation.} Optimizing a metric raises the metric faster than the underlying capability.
+    A planner trained on PDMS gains PDMS rank relative to its rank on independent measures of the same capability.
+    \item \textbf{Blind spots.} Whatever the metric does not measure is free to degrade. Example: the PDMS
+    comfort term is saturated ($\geq 0.999$ for every planner), so comfort changes are invisible to it.
+    \item \textbf{Threshold gaming.} PDMS safety terms are binary or thresholded (no at-fault collision,
+    drivable area, TTC within bound), while ego progress is rewarded continuously. An optimizer can trade
+    safety \emph{margin} for progress without being penalized until a threshold is crossed.
+\end{enumerate}
+
+\subsection{Problem statement}
+
+Given planners $\pi_1,\dots,\pi_n$ with training objectives $O_{\mathrm{train}}(\pi_i)$ (losses, rewards,
+regressed metrics, selection criteria) and a capability $g$ (here: \emph{safety}), evaluate $g$ such that
+\begin{enumerate}
+    \item \textbf{Objective neutrality:} no planner is scored by a metric that is, or is a (near-)deterministic
+    transformation of, its own training objective;
+    \item \textbf{Equal treatment:} all planners take the \emph{same} exam;
+    \item \textbf{Validity:} the exam covers the facets of $g$ with non-redundant measurements;
+    \item \textbf{Statistical honesty:} differences are reported with uncertainty, and ties are reported as ties;
+    \item \textbf{Stability over time:} a planner added later is scored on the same, versioned exam.
+\end{enumerate}
+
+\subsection{Method: the Objective-Neutral Examiner}
+
+The examiner reuses the goal-exam machinery of the original framework (Stage II of \texttt{idea.tex}), now
+motivated by fairness rather than by verifying a declared strength.
+
+\paragraph{1. Training cards.}
+Each planner has a card listing its training objectives, losses, reward terms and explicitly optimized
+benchmark metrics (e.g.\ DiffusionDriveV2: RL reward = PDMS; selector heads regress NC/DAC/TTC/EP/C).
+
+\paragraph{2. Metric bank with facets.}
+Safety is decomposed into facets (risk exposure, interaction burden, recoverability). Each candidate metric
+has a facet, a measurement family and a lineage root. Metrics are computed on the officially simulated
+(LQR + bicycle) execution, so all planners are measured on what is actually executed.
+
+\paragraph{3. Decontamination (the metric train/test split).}
+For every (planner, metric) pair, an LLM judges the lineage overlap with the planner's training objective
+(\emph{identical}, \emph{deterministic transformation}, \emph{reward term}, \dots); exclusion is decided by
+fixed rules in code. The judgement is cross-checked by a \textbf{data probe} matching the objective-redundancy
+score of the original idea,
+\begin{equation}
+D_k = R^2\big(f_k(O_{\mathrm{train}}),\, m_k\big), \qquad I_k = 1 - D_k ,
+\end{equation}
+where $f_k$ predicts metric $m_k$ from the PDMS sub-scores (cross-validated). The \emph{common exam} is composed
+against the \emph{union} of all compared planners' objectives, so it is objective-neutral for every planner
+simultaneously.
+
+\paragraph{4. Coverage and redundancy.}
+One metric per facet, with facet coverage $\geq \tau_f$. Semantic redundancy is a hard constraint: no two
+metrics that are (near-)deterministic transformations of each other. Empirical redundancy ($|\rho|$) is used only
+as a tie-breaker.
+
+\paragraph{5. Frozen, versioned exam.}
+The composer runs $N=5$ times. The official exam is the per-facet majority vote, checked against the hard rules
+and frozen with a content hash. A planner added later is scored on the same exam. If its own objective
+contaminates a common metric, only that planner's facet is marked \emph{not comparable} and a same-facet
+substitute is used for it; the other planners are unchanged.
+
+\paragraph{6. Scoring and reporting.}
+Raw values are mapped to percentiles of a frozen reference population (calibration logs disjoint from
+evaluation logs). The report includes:
+\begin{itemize}
+    \item per-facet scores and the goal score;
+    \item log-bootstrap 95\% CIs and significance groups (planners whose differences are not significant are
+    reported as one group);
+    \item tail risk: CVaR$_{10}$ and the share of scenes in the reference population's worst 10\%;
+    \item exam confidence $C = C_{\mathrm{facet}} C_{\mathrm{scenario}} C_{\mathrm{method}} C_{\mathrm{stability}}$,
+    with precision and separability reported separately.
+\end{itemize}
+PDMS is kept and reported side by side: the examiner complements the benchmark score, it does not replace it.
+
+\subsection{Testable hypotheses}
+
+\begin{enumerate}
+    \item[\textbf{H1}] \textbf{Inflation.} For planners trained on PDMS, the PDMS gain exceeds the gain on
+    objective-neutral safety metrics.
+    \item[\textbf{H2}] \textbf{Sign reversal.} For planners \emph{not} trained on PDMS, changes on contaminated
+    metrics and on clean metrics share the same sign. For PDMS-trained planners they can diverge.
+    \item[\textbf{H3}] \textbf{Dose-response.} Increasing optimization pressure on PDMS increases PDMS and the
+    contaminated metrics monotonically, while clean safety does not follow (Goodhart curve).
+    \item[\textbf{H4}] \textbf{Mechanism.} The PDMS gain of PDMS-trained planners comes from progress and
+    thresholded terms, at the expense of safety margins that PDMS does not measure.
+\end{enumerate}
+
+\subsection{Evidence so far (NAVSIM navtest, 6069 evaluation scenes, 63 logs)}
+
+\paragraph{Controlled pair 1: DiffusionDrive $\rightarrow$ DiffusionDriveV2.}
+Same initialization; V2 adds RL with PDMS reward and a PDM-sub-score selector. Values are V2 minus DD
+(normalized scores, 0--100; log-bootstrap 95\% CI):
+
+\begin{center}
+\begin{tabular}{llr}
+\hline
+group & metric & $\Delta$ (V2 $-$ DD) \\
+\hline
+training target & PDMS & $+3.33$ $[+2.66, +4.16]$ \\
+ & \quad ego progress / drivable area & $+5.35$ / $+1.98$ (significant) \\
+ & \quad no-collision / TTC & $+0.28$ / $-0.02$ (n.s.) \\
+contaminated & perturbation failure rate & $+2.83$ $[+2.00, +3.76]$ \\
+ & TTC min & $-0.34$ (n.s.) \\
+clean safety & mean of 6 metrics & $-0.95$ $[-1.48, -0.45]$ \\
+ & ego evasive severity & $-3.30$ $[-4.17, -2.45]$ \\
+ & recovery margin & $-2.55$ $[-4.38, -1.09]$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\paragraph{Sign reversal (H2).}
+Relative to DiffusionDrive, the imitation-learned planners (EgoStatusMLP, TransFuser, LTF) change in the same
+direction on contaminated and clean metrics: the contaminated change is about $2.4$--$2.9\times$ the clean one.
+Following this pattern, V2's contaminated gain ($+1.24$) predicts a clean gain of about $+0.45$. The observed
+clean change is $-0.95$. DiffusionDriveV2 is the only planner whose two deltas have opposite signs, and it is
+the only planner trained on PDMS.
+
+\paragraph{Decontamination is validated by data.}
+The two metrics the LLM excluded for V2 as derived from its reward are exactly the two least independent ones
+under the probe: TTC min $I=0.59$, perturbation failure rate $I=0.30$. All metrics of the common safety exam
+have $I \geq 0.81$, and their per-scene $|\rho|$ with PDMS is at most $0.10$.
+
+\paragraph{Ranking consequence.}
+\begin{itemize}
+    \item PDMS separates the top four planners by $0.08$; on the objective-neutral safety exam they lie within
+    $0.9$ points.
+    \item Significance groups: DD $>$ \{LTF, TF, V2\} $>$ EgoMLP $>$ CV.
+    \item Tail rate: DD $3.5\%$ is significantly best; V2 $4.6\%$.
+    \item The PDMS leader is not the safety leader.
+\end{itemize}
+
+\paragraph{Mechanism (H4).}
+The PDMS gain of V2 comes from progress ($+5.35$) and drivable area, while its safety margins degrade:
+less recovery margin to a braking lead vehicle, and harsher evasive braking (the worst of all learned planners).
+This is consistent with threshold gaming. Comfort confirms the blind-spot mode: V2's raw longitudinal jerk is
+$2.5\times$ DD's, invisible to the saturated PDMS comfort term.
+
+\subsection{Experiments in progress / planned}
+
+\begin{enumerate}
+    \item \textbf{Goodhart dose-response (H3)} [pending]. DiffusionDrive proposes 20 candidates per scene. We
+    select the best of its top-$k$ candidates by the \emph{official score of the scene itself} (an oracle, the
+    strongest possible optimization of the metric), $k \in \{1,2,3,5,10,20\}$. $k=1$ reproduces DiffusionDrive
+    exactly. Two targets: full PDMS, and PDMS safety terms only (NC$\times$DAC$\times$TTC), which isolates the
+    role of the progress term. No retraining is needed, and optimization pressure becomes a continuous variable.
+    \item \textbf{Controlled pair 2: ReCogDrive IL $\rightarrow$ RL (H1, H2 replication)} [pending]. Same frozen
+    2B VLM and same planner initialization; RL = DiffGRPO with the official PDMS as reward (reported PDMS
+    86.5 $\rightarrow$ 90.8). Unlike DiffusionDriveV2 it has no learned selector, so RL is the only change.
+    It enters the frozen exam as a late planner, which exercises the not-comparable/substitute path.
+    \item \textbf{Construct validity.} Inject known-unsafe trajectory perturbations and check that the clean
+    metrics detect them. This rules out the alternative explanation that the clean metrics are merely insensitive.
+    \item \textbf{More PDMS-trained planners} (WoTE, iPad: learned scorers trained on PDM scores) to move beyond
+    two pairs.
+\end{enumerate}
+
+\subsection{Threats to validity}
+
+\begin{itemize}
+    \item Two controlled pairs; the dose-response study adds a continuous but oracle-based intervention.
+    \item Agents are non-reactive (logged), which caps the sensitivity of interaction metrics (imposed agent
+    deceleration is about the same for all learned planners).
+    \item The LLM composer: the risk-exposure facet is chosen in only 3 of 5 runs. This is mitigated by the
+    majority vote and reported through $C_{\mathrm{stability}}$.
+    \item Effect sizes in the top tier are small (about 1 point); conclusions rest on paired log-bootstrap CIs
+    and on the sign-reversal pattern rather than on the size of a single difference.
+\end{itemize}
+
+\subsection{Contributions}
+
+\begin{enumerate}
+    \item We identify \textbf{metric leakage} on NAVSIM: the benchmark score is used as a training target, and
+    we show empirically (two controlled pairs plus a dose-response study) that PDMS gains from optimizing PDMS
+    do not transfer to objective-neutral safety measures, and partly come at the cost of safety margins.
+    \item We propose an \textbf{objective-neutral examiner}: lineage decontamination validated by a data probe,
+    facet coverage with redundancy control, and frozen versioned exams that stay comparable when planners are
+    added. Results are reported with log-bootstrap uncertainty and tail risk.
+    \item We give a \textbf{fair-evaluation protocol} for safety that complements PDMS. It reports ties as ties
+    and shows where leaderboard order and safety order disagree.
+\end{enumerate}
+
+\subsection{Relation to the original framework (\texttt{idea.tex})}
+
+\begin{itemize}
+    \item Stage I (general evaluation, PDMS) is unchanged and reported side by side.
+    \item Stage II (goal exam) becomes the core method. The \emph{declared goal} is no longer required: the
+    exam is defined by the training objectives of the compared planners, not by their claims.
+    \item Stage III (weakness exam) and OOD generalization are out of scope for this paper. Objective-equivalent
+    counterfactuals remain natural follow-up work.
+    \item Comfort is kept as a short motivating example of the blind-spot mode; the paper focuses on safety.
+\end{itemize}

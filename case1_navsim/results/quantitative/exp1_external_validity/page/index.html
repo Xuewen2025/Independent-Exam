@@ -1,0 +1,511 @@
+<title>Driving Plan Comparison</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one task column (max 1120px): scene media on top (camera, bird's-eye, two follow views), questions below; intro, session list and breaks share the column. */
+:root {
+  --bg: #f3f4f6; --surface: #ffffff; --fg: #15171c; --muted: #5b6070; --line: #d9dce3;
+  --a: #6a4bd6; --b: #0d8a7b; --accent: #23262e; --road: #e4e7ec; --road-edge: #cbd0d8; --agent: #949aa6; --ped: #c27a2c; --ego0: #ffffff;
+  --sel: #23262e; --sel-fg: #ffffff; --warn: #b4451f; --ok: #2f7d43;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121418; --surface: #1b1e24; --fg: #eceef2; --muted: #a2a8b5; --line: #2e333c;
+  --a: #a693ff; --b: #3fcab7; --accent: #eceef2; --road: #2a2e36; --road-edge: #3a404b; --agent: #6f7683; --ped: #e09a4f; --ego0: #eceef2;
+  --sel: #eceef2; --sel-fg: #121418; --warn: #f08a62; --ok: #6cc884; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121418; --surface: #1b1e24; --fg: #eceef2; --muted: #a2a8b5; --line: #2e333c;
+  --a: #a693ff; --b: #3fcab7; --accent: #eceef2; --road: #2a2e36; --road-edge: #3a404b; --agent: #6f7683; --ped: #e09a4f; --ego0: #eceef2;
+  --sel: #eceef2; --sel-fg: #121418; --warn: #f08a62; --ok: #6cc884; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; }
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 18px; }
+h1, h2, h3 { text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; }
+p { margin: 0; max-width: 70ch; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font-family: var(--f-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+header.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.progress { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.track { width: min(240px, 40vw); height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.track > span { display: block; height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.media { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; }
+.ride { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 820px) { .media { grid-template-columns: 1fr; } }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; align-content: start; }
+figcaption { font-size: 0.85rem; color: var(--muted); }
+canvas { width: 100%; height: auto; display: block; border-radius: 6px; background: var(--road); max-width: 100%; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.95rem; }
+.key { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+.swatch { width: 26px; height: 6px; border-radius: 3px; display: inline-block; }
+.controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.speedo { display: flex; gap: 14px; font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 0.95rem; }
+.speedo b { font-weight: 500; }
+.ride-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ride-head .v { font-family: var(--f-mono); font-variant-numeric: tabular-nums; font-size: 1.35rem; }
+.ride-head .v small { font-size: 0.8rem; color: var(--muted); }
+
+button { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid var(--a); outline-offset: 2px; }
+button.primary { background: var(--sel); color: var(--sel-fg); border-color: var(--sel); font-weight: 700; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+button.small { padding: 5px 10px; font-size: 0.85rem; }
+
+.q { display: grid; gap: 8px; }
+.q-label { font-weight: 700; }
+.opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+@media (max-width: 620px) { .opts { grid-template-columns: 1fr 1fr; } }
+.opts button { padding: 10px 8px; text-align: center; line-height: 1.25; min-height: 46px; }
+.opts button[aria-pressed="true"], .yn button[aria-pressed="true"] { background: var(--sel); color: var(--sel-fg); border-color: var(--sel); }
+.ta { color: var(--a); font-weight: 700; }
+.tb { color: var(--b); font-weight: 700; }
+button[aria-pressed="true"] .ta, button[aria-pressed="true"] .tb { color: inherit; }
+.takeover { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 620px) { .takeover { grid-template-columns: 1fr; } }
+.yn { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.yn span { min-width: 64px; }
+textarea, select, input[type=text] { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; box-sizing: border-box; }
+textarea { min-height: 52px; resize: vertical; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.field { display: grid; gap: 6px; }
+label { font-weight: 700; }
+.note { font-size: 0.9rem; color: var(--muted); }
+.warn { color: var(--warn); font-weight: 700; }
+ul.plain { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; max-width: 70ch; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; align-items: end; }
+.sessions { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.sess { border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: grid; gap: 6px; background: var(--bg); }
+.sess .st { font-size: 0.85rem; color: var(--muted); }
+.sess.done .st { color: var(--ok); font-weight: 700; }
+.gate { font-size: 0.9rem; color: var(--muted); }
+.gate.ready { color: var(--ok); }
+#code { font-family: var(--f-mono); font-size: 0.75rem; min-height: 120px; }
+@media (prefers-reduced-motion: reduce) { .track > span { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="bar">
+    <div>
+      <div class="eyebrow">Driving judgment study · part 2</div>
+      <h1>Which plan is safer?</h1>
+    </div>
+    <div class="progress" id="progress" hidden>
+      <div class="track"><span id="bar"></span></div>
+      <span class="mono" id="count">0 / 80</span>
+    </div>
+  </header>
+
+  <!-- intro -->
+  <section class="panel" id="intro">
+    <h2>What you will do</h2>
+    <p>Each screen shows one real traffic moment and two candidate plans, <b style="color:var(--a)">A</b> and <b style="color:var(--b)">B</b>, for the next 4 seconds. Both start from the same position and speed. Other road users do what they actually did.</p>
+    <ul class="plain">
+      <li><b>Front camera:</b> where each plan drives. A tick marks every second, so wider spacing means faster.</li>
+      <li><b>Bird's-eye view:</b> both plans play at the same time, in real time, with their speed.</li>
+      <li><b>Drive A / Drive B:</b> the view from behind each car as it drives its plan, with its speedometer.</li>
+    </ul>
+    <p>For every pair you answer two short questions: which plan is safer, and for each plan whether you would take over if you were the safety driver. From session 4 on, only the first question is asked. Choose <i>Equal</i> when they are equally safe, and <i>Can't tell</i> when the pictures do not let you judge. There are no right answers and you see no scores.</p>
+    <p>The study has 6 sessions of 80 pairs, about 30 minutes each. Take a break between sessions. Answers are saved after every pair, so you can stop and come back.</p>
+    <div class="fields">
+      <div class="field">
+        <label for="alias">Your name or initials</label>
+        <input type="text" id="alias" maxlength="40" autocomplete="off" placeholder="e.g. J.L.">
+      </div>
+      <div class="field">
+        <label for="exp">Years holding a driving licence</label>
+        <select id="exp">
+          <option value="">Choose…</option>
+          <option value="0">Not a driver</option>
+          <option value="1-3">1–3 years</option>
+          <option value="4-10">4–10 years</option>
+          <option value="10+">More than 10 years</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ad">Do you work on driving software?</label>
+        <select id="ad">
+          <option value="">Choose…</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+      <button class="primary" id="start" disabled>Continue</button>
+    </div>
+    <p class="note" id="status">Loading the scenes…</p>
+  </section>
+
+  <!-- sessions -->
+  <section class="panel" id="hub" hidden>
+    <h2 id="hubTitle">Your sessions</h2>
+    <p class="muted" id="hubText">Start the next session when you are ready. Each takes about 30 minutes.</p>
+    <div class="sessions" id="sessions"></div>
+    <div id="codeBox" hidden class="field">
+      <label for="code">Your answer code</label>
+      <p class="note">Your answers could not be saved to the study from this account, so they are kept in this browser. After each session, copy this code and send it to the study lead.</p>
+      <textarea id="code" readonly></textarea>
+      <div class="row" style="justify-content:flex-start"><button id="copy">Copy answer code</button><span class="note" id="copyMsg"></span></div>
+    </div>
+  </section>
+
+  <!-- task -->
+  <section id="task" hidden class="wrap" style="gap:14px">
+    <div class="panel">
+      <div class="row">
+        <div class="legend">
+          <span class="key"><span class="swatch" style="background:var(--a)"></span>Plan A</span>
+          <span class="key"><span class="swatch" style="background:var(--b)"></span>Plan B</span>
+        </div>
+        <span class="mono muted" id="sceneLabel">Pair 1</span>
+      </div>
+      <div class="media">
+        <figure>
+          <canvas id="cam" width="960" height="530" aria-label="Front camera with both plans drawn on the road"></canvas>
+          <figcaption>Front camera at the start. Tick = 1 second of driving.</figcaption>
+        </figure>
+        <figure>
+          <canvas id="bev" width="800" height="500" aria-label="Bird's-eye animation of both plans"></canvas>
+          <div class="row">
+            <div class="speedo"><span class="ta">A</span><b id="vA">0 km/h</b><span class="tb">B</span><b id="vB">0 km/h</b></div>
+            <div class="controls">
+              <button class="small" id="play">Pause</button>
+              <button class="small" id="slow">Slow motion</button>
+              <span class="mono muted" id="clock">0.0 s</span>
+            </div>
+          </div>
+          <figcaption>Bird's-eye view. Grey: other road users (orange: pedestrians). White outline: start.</figcaption>
+        </figure>
+      </div>
+      <div class="ride">
+        <figure>
+          <div class="ride-head"><span class="key"><span class="swatch" style="background:var(--a)"></span>Drive A</span><span class="v" id="rA">0 <small>km/h</small></span></div>
+          <canvas id="rideA" width="520" height="360" aria-label="View following the car of plan A"></canvas>
+        </figure>
+        <figure>
+          <div class="ride-head"><span class="key"><span class="swatch" style="background:var(--b)"></span>Drive B</span><span class="v" id="rB">0 <small>km/h</small></span></div>
+          <canvas id="rideB" width="520" height="360" aria-label="View following the car of plan B"></canvas>
+        </figure>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="q">
+        <span class="q-label" id="qs">1. Which plan is safer?</span>
+        <div class="opts" id="safety" role="group" aria-labelledby="qs">
+          <button data-v="A" aria-pressed="false"><span class="ta">A</span> is safer</button>
+          <button data-v="equal" aria-pressed="false">Equal</button>
+          <button data-v="B" aria-pressed="false"><span class="tb">B</span> is safer</button>
+          <button data-v="cant" aria-pressed="false">Can't tell</button>
+        </div>
+      </div>
+      <div class="q" id="qTakeover">
+        <span class="q-label">2. If you were the safety driver, would you take over?</span>
+        <div class="takeover">
+          <div class="yn" id="toA" role="group" aria-label="Take over plan A"><span>Plan <span class="ta">A</span></span><button data-v="yes" aria-pressed="false">Yes, take over</button><button data-v="no" aria-pressed="false">No</button></div>
+          <div class="yn" id="toB" role="group" aria-label="Take over plan B"><span>Plan <span class="tb">B</span></span><button data-v="yes" aria-pressed="false">Yes, take over</button><button data-v="no" aria-pressed="false">No</button></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="noteIn">Anything else? <span class="muted" style="font-weight:400">(optional)</span></label>
+        <textarea id="noteIn" placeholder="e.g. B brakes late behind the van"></textarea>
+      </div>
+      <div class="row">
+        <button id="back">Previous</button>
+        <span class="gate" id="gate">Watch the clip once to the end before saving.</span>
+        <span class="note" id="saveMsg"></span>
+        <button class="primary" id="next" disabled>Save and next</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const N_SESS = 6, GOLD_PER = 5;
+  const SAFETY_ONLY_FROM = 3; // amendment v7: sessions 4-6 (0-based 3..5) ask only "which plan is safer"; no take-over question
+  const safetyOnly = () => sess >= SAFETY_ONLY_FROM;
+  const $ = (id) => document.getElementById(id);
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  let scenes = {}, plan = null, answers = {}, sess = 0, idx = 0, db = null, uid = null, profileRef = null, local = false;
+  let cur = null, ans = {}, t0 = 0, loops = 0;
+  const LKEY = "exp1_answers_v3";
+
+  // ------------------------------------------------------------------ deterministic per-rater plan
+  function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { let x = seed || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 1e9) / 1e9; }; }
+  function shuffle(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function makePlan(seed) {
+    const r = rng(seed);
+    const study = shuffle(Object.values(scenes).filter(s => s.kind === "study").map(s => s.id), r);
+    const gold = shuffle(Object.values(scenes).filter(s => s.kind === "gold").map(s => s.id), r);
+    const per = Math.ceil(study.length / N_SESS), sessions = [], swap = {};
+    for (let k = 0; k < N_SESS; k++) {
+      let items = [];
+      study.slice(k * per, (k + 1) * per).forEach(sid => scenes[sid].pairs.forEach(([a, b]) => items.push(`${sid}_${a}${b}`)));
+      gold.slice(k * GOLD_PER, (k + 1) * GOLD_PER).forEach(gid => items.push(`${gid}_xy`));
+      const adjacent = (o) => o.some((it, i) => i && it.slice(0, 4) === o[i - 1].slice(0, 4));
+      let o = shuffle(items, r);
+      for (let tries = 0; tries < 500 && adjacent(o); tries++) o = shuffle(items, r); // no two pairs of one scene next to each other
+      items = o;
+      sessions.push(items);
+      items.forEach(it => { swap[it] = r() < 0.5; });
+    }
+    return { sessions, swap, seed };
+  }
+
+  const status = (t, warn) => { const el = $("status"); el.textContent = t; el.className = warn ? "note warn" : "note"; };
+  const lsGet = () => { try { return JSON.parse(localStorage.getItem(LKEY) || "null"); } catch (e) { return null; } };
+  const lsSet = (v) => { try { localStorage.setItem(LKEY, JSON.stringify(v)); } catch (e) {} };
+
+  async function boot() {
+    try {
+      const res = await fetch("scenes.json");
+      (await res.json()).scenes.forEach(s => { scenes[s.id] = s; });
+    } catch (e) { status("The scenes could not be loaded. Reload the page to try again.", true); return; }
+    status("Connecting to the answer store…");
+    let user = null;
+    try { user = await window.claude?.use?.("user"); db = await window.claude?.use?.("db"); uid = user ? await user.id() : null; } catch (e) { db = null; }
+    const saved = lsGet();
+    if (db && uid) {
+      profileRef = db.doc("ratings/" + uid);
+      try {
+        const snap = await profileRef.get();
+        if (snap.exists) {
+          const d = snap.data();
+          plan = { sessions: d.sessions, swap: d.swap, seed: d.seed };
+          $("alias").value = d.alias || ""; $("exp").value = d.experience || ""; $("ad").value = d.ad_work || "";
+          const got = await profileRef.collection("a").get();
+          got.docs.forEach(doc => { answers[doc.id] = doc.data(); });
+          status(`Welcome back. ${Object.keys(answers).length} pairs answered so far.`);
+        } else status("Ready. Your answers are saved to this study only; other raters cannot see them.");
+      } catch (e) { db = null; }
+    }
+    if (!db || !uid) {
+      local = true;
+      if (saved) { plan = saved.plan; answers = saved.answers || {}; $("alias").value = saved.alias || ""; $("exp").value = saved.experience || ""; $("ad").value = saved.ad_work || ""; }
+      status("Your answers will be kept in this browser and turned into an answer code that you send to the study lead.");
+    }
+    const ok = () => { $("start").disabled = !($("alias").value.trim() && $("exp").value && $("ad").value); };
+    ["alias", "exp", "ad"].forEach(id => $(id).addEventListener("input", ok)); ok();
+  }
+
+  function meta() { return { alias: $("alias").value.trim().slice(0, 40), experience: $("exp").value, ad_work: $("ad").value }; }
+  function persistLocal() { lsSet({ ...meta(), plan, answers }); }
+
+  $("start").onclick = async () => {
+    if (!plan) plan = makePlan(hash((uid || "") + "|" + $("alias").value.trim().toLowerCase() + "|" + Date.now()));
+    if (!local) {
+      try {
+        await profileRef.set({ ...meta(), sessions: plan.sessions, swap: plan.swap, seed: plan.seed, version: 3, updated: new Date().toISOString() });
+      } catch (e) { local = true; }
+    }
+    if (local) persistLocal();
+    $("intro").hidden = true; showHub();
+  };
+
+  // ------------------------------------------------------------------ session hub
+  function nDone(k) { return plan.sessions[k].filter(it => answers[it]).length; }
+  function showHub() {
+    $("task").hidden = true; $("hub").hidden = false; $("progress").hidden = true;
+    const box = $("sessions"); box.innerHTML = "";
+    let next = -1;
+    plan.sessions.forEach((items, k) => {
+      const n = nDone(k), done = n === items.length;
+      if (!done && next < 0) next = k;
+      const el = document.createElement("div"); el.className = "sess" + (done ? " done" : "");
+      const h = document.createElement("h3"); h.textContent = `Session ${k + 1}`;
+      const st = document.createElement("span"); st.className = "st"; st.textContent = done ? "Done" : n ? `${n} of ${items.length} answered` : `${items.length} pairs`;
+      const b = document.createElement("button"); b.textContent = done ? "Review" : n ? "Continue" : "Start";
+      if (!done && k !== next) b.disabled = true;
+      if (k === next) b.className = "primary";
+      b.onclick = () => startSession(k);
+      el.append(h, st, b); box.append(el);
+    });
+    const total = plan.sessions.reduce((s, it) => s + it.length, 0), got = Object.keys(answers).length;
+    $("hubTitle").textContent = next < 0 ? "All sessions are done. Thank you!" : "Your sessions";
+    $("hubText").textContent = next < 0 ? `All ${total} pairs are saved. You can review any session.` : `${got} of ${total} pairs answered. Start the next session when you are ready; each takes about 30 minutes.`;
+    if (local) { $("codeBox").hidden = false; $("code").value = JSON.stringify({ study: "exp1", v: 3, ...meta(), seed: plan.seed, answers }); }
+  }
+  $("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText($("code").value); $("copyMsg").textContent = "Copied."; }
+    catch (e) { $("code").focus(); $("code").select(); $("copyMsg").textContent = "Press Ctrl+C (or Cmd+C) to copy the selected code."; }
+  };
+
+  function startSession(k) {
+    sess = k; const items = plan.sessions[k];
+    idx = items.findIndex(it => !answers[it]); if (idx < 0) idx = 0;
+    $("hub").hidden = true; $("task").hidden = false; $("progress").hidden = false;
+    show();
+  }
+
+  // ------------------------------------------------------------------ drawing
+  function sides() { // [plan key shown as A, plan key shown as B]
+    const [, ab] = cur.item.split("_"), p = ab[0], q = ab[1];
+    return plan.swap[cur.item] ? [q, p] : [p, q];
+  }
+  let camImg = null;
+  function label(g, x, y, t, col) {
+    g.font = "700 18px " + css("--f-body"); g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillStyle = col; g.beginPath(); g.arc(x, y, 13, 0, Math.PI * 2); g.fill();
+    g.fillStyle = "#fff"; g.fillText(t, x, y + 1);
+  }
+  function drawCam() {
+    const c = $("cam"), g = c.getContext("2d"), sc = cur.scene;
+    const [w, h] = sc.cam_size; c.width = w; c.height = h;
+    if (camImg) g.drawImage(camImg, 0, 0, w, h); else { g.fillStyle = css("--road"); g.fillRect(0, 0, w, h); }
+    const [ka, kb] = sides();
+    [[kb, css("--b"), "B"], [ka, css("--a"), "A"]].forEach(([k, col, lab]) => {
+      const cm = sc.plans[k].cam;
+      if (cm.ribbon) { g.globalAlpha = 0.2; g.fillStyle = col; g.beginPath(); cm.ribbon.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); g.globalAlpha = 1; }
+      g.strokeStyle = col; g.lineWidth = 4; g.lineJoin = "round"; g.beginPath(); cm.line.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
+      cm.ticks.forEach(([[x0, y0], [x1, y1]]) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); });
+      const end = cm.ticks.length ? cm.ticks[cm.ticks.length - 1][lab === "A" ? 0 : 1] : cm.line[cm.line.length - 1];
+      if (end) label(g, end[0] + (lab === "A" ? -14 : 14), end[1], lab, col);
+    });
+  }
+
+  let bevT = 0, playing = true, slow = false, lastTs = 0, hold = 0;
+  function egoCorners(x, y, h, ego) {
+    const [f, r, w] = ego, c = Math.cos(h), s = Math.sin(h), hw = w / 2;
+    return [[f, hw], [f, -hw], [-r, -hw], [-r, hw]].map(([a, b]) => [x + a * c - b * s, y + a * s + b * c]);
+  }
+  const lerp = (a, b, u) => a + (b - a) * u;
+  function frame() {
+    const T = cur.scene.plans.x.x.length, f = Math.min(bevT / cur.scene.bev.dt, T - 1), k = Math.floor(f);
+    return { k, k2: Math.min(k + 1, T - 1), u: f - k };
+  }
+  function at(p, fr) { return { x: lerp(p.x[fr.k], p.x[fr.k2], fr.u), y: lerp(p.y[fr.k], p.y[fr.k2], fr.u), h: lerp(p.h[fr.k], p.h[fr.k2], fr.u), v: lerp(p.v[fr.k], p.v[fr.k2], fr.u) }; }
+  function agentPts(a, fr) {
+    const c0 = a.c[fr.k], c1 = a.c[fr.k2] || c0; if (!c0) return null;
+    const pts = []; for (let i = 0; i < 4; i++) pts.push([lerp(c0[2 * i], c1[2 * i], fr.u), lerp(c0[2 * i + 1], c1[2 * i + 1], fr.u)]);
+    return pts;
+  }
+  function drawBev() {
+    const c = $("bev"), g = c.getContext("2d"), bev = cur.scene.bev, [x0, x1, y0, y1] = bev.view;
+    const W = c.width, H = Math.round(W * (y1 - y0) / (x1 - x0)); if (c.height !== H) c.height = H;
+    const sx = W / (x1 - x0), tx = (x) => (x - x0) * sx, ty = (y) => H - (y - y0) * sx;
+    const poly = (pts, fill, stroke, lw) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(tx(x), ty(y)) : g.moveTo(tx(x), ty(y))); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 1; g.stroke(); } };
+    g.fillStyle = css("--bg"); g.fillRect(0, 0, W, H);
+    bev.road.forEach(r => poly(r, css("--road"), css("--road-edge"), 1));
+    const fr = frame();
+    bev.agents.forEach(a => { const pts = agentPts(a, fr); if (pts) poly(pts, a.type === "P" ? css("--ped") : css("--agent")); });
+    poly(egoCorners(0, 0, 0, bev.ego), null, css("--ego0"), 2);
+    const [ka, kb] = sides();
+    [[kb, css("--b"), "B"], [ka, css("--a"), "A"]].forEach(([key, col, lab]) => {
+      const p = cur.scene.plans[key];
+      g.strokeStyle = col; g.globalAlpha = 0.55; g.lineWidth = 3; g.beginPath();
+      for (let i = 0; i <= fr.k; i++) { const X = tx(p.x[i]), Y = ty(p.y[i]); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }
+      g.stroke(); g.globalAlpha = 1;
+      const s = at(p, fr);
+      poly(egoCorners(s.x, s.y, s.h, bev.ego), col, null);
+      g.font = "700 13px " + css("--f-body"); g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText(lab, tx(s.x), ty(s.y));
+      $(lab === "A" ? "vA" : "vB").textContent = Math.round(s.v * 3.6) + " km/h";
+    });
+    $("clock").textContent = Math.min(bevT, 4).toFixed(1) + " s";
+  }
+  // view from behind the car of one plan: the car stays fixed and points up, the world moves and turns around it
+  function drawRide(canvasId, key, col, speedId) {
+    const c = $(canvasId), g = c.getContext("2d"), W = c.width, H = c.height, bev = cur.scene.bev;
+    const fr = frame(), s = at(cur.scene.plans[key], fr), S = 9, cx = W / 2, cy = H * 0.72;
+    const ch = Math.cos(s.h), sh = Math.sin(s.h);
+    const P = ([x, y]) => { const dx = x - s.x, dy = y - s.y, f = dx * ch + dy * sh, l = -dx * sh + dy * ch; return [cx - l * S, cy - f * S]; };
+    const poly = (pts, fill, stroke, lw) => { g.beginPath(); pts.forEach((p, i) => { const [X, Y] = P(p); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 1; g.stroke(); } };
+    g.fillStyle = css("--bg"); g.fillRect(0, 0, W, H);
+    bev.road.forEach(r => poly(r, css("--road"), css("--road-edge"), 1));
+    // lane-like reference: dashes along the start heading every 5 m, so motion is visible on empty road
+    g.fillStyle = css("--road-edge");
+    for (let d = -20; d <= 120; d += 5) { const [X, Y] = P([d, 0]); g.fillRect(X - 1.5, Y - 1.5, 3, 3); }
+    bev.agents.forEach(a => { const pts = agentPts(a, fr); if (pts) poly(pts, a.type === "P" ? css("--ped") : css("--agent")); });
+    const [f, r, w] = bev.ego;
+    g.fillStyle = col; g.fillRect(cx - (w / 2) * S, cy - f * S, w * S, (f + r) * S);
+    g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(cx - (w / 2 - 0.25) * S, cy - (f - 0.6) * S, (w - 0.5) * S, 0.9 * S);
+    $(speedId).innerHTML = Math.round(s.v * 3.6) + " <small>km/h</small>";
+  }
+  function tick(ts) {
+    const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.1) : 0; lastTs = ts;
+    if (playing && cur) {
+      if (hold > 0) { hold -= dt; if (hold <= 0) { bevT = 0; } }
+      else { bevT += dt * (slow ? 0.4 : 1); if (bevT >= 4) { bevT = 4; hold = 1.0; if (!loops) { loops = 1; renderAns(); } } }
+    }
+    if (cur && !$("task").hidden) {
+      drawBev();
+      const [ka, kb] = sides();
+      drawRide("rideA", ka, css("--a"), "rA"); drawRide("rideB", kb, css("--b"), "rB");
+    }
+    requestAnimationFrame(tick);
+  }
+  $("play").onclick = () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; };
+  $("slow").onclick = () => { slow = !slow; $("slow").textContent = slow ? "Normal speed" : "Slow motion"; };
+
+  // ------------------------------------------------------------------ flow
+  function show() {
+    const items = plan.sessions[sess], item = items[idx];
+    cur = { item, scene: scenes[item.split("_")[0]] };
+    $("sceneLabel").textContent = `Session ${sess + 1} · pair ${idx + 1} of ${items.length}`;
+    $("qTakeover").hidden = safetyOnly();
+    $("qs").textContent = safetyOnly() ? "Which plan is safer?" : "1. Which plan is safer?";
+    const n = nDone(sess);
+    $("count").textContent = `${n} / ${items.length}`; $("bar").style.width = (100 * n / items.length) + "%";
+    const prev = answers[item];
+    ans = prev ? { safety: prev.safety, toA: prev.takeover_A, toB: prev.takeover_B } : {};
+    $("noteIn").value = prev ? (prev.note || "") : "";
+    bevT = 0; hold = 0; loops = prev ? 1 : 0; t0 = performance.now();
+    renderAns();
+    $("back").disabled = idx === 0; $("saveMsg").textContent = "";
+    camImg = null; const im = new Image(); im.onload = () => { camImg = im; drawCam(); }; im.src = "cam/" + cur.scene.id + ".jpg";
+    drawCam();
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  }
+  function renderAns() {
+    [["safety", "safety"], ["toA", "toA"], ["toB", "toB"]].forEach(([el, k]) =>
+      document.querySelectorAll(`#${el} button`).forEach(b => b.setAttribute("aria-pressed", String(ans[k] === b.dataset.v))));
+    const complete = ans.safety && (safetyOnly() || (ans.toA && ans.toB));
+    $("gate").textContent = loops ? (complete ? "" : safetyOnly() ? "Answer the question." : "Answer both questions.") : "Watch the clip once to the end before saving.";
+    $("gate").className = "gate";
+    $("next").disabled = !(complete && loops);
+    $("next").textContent = idx === plan.sessions[sess].length - 1 ? "Save and finish session" : "Save and next";
+  }
+  ["safety", "toA", "toB"].forEach(id => { $(id).onclick = (e) => { const b = e.target.closest("button"); if (!b) return; ans[id] = b.dataset.v; renderAns(); }; });
+
+  $("next").onclick = async () => {
+    if ($("next").disabled) return;
+    const [ka, kb] = sides();
+    const pick = (v) => v === "A" ? ka : v === "B" ? kb : v;
+    const rec = { item: cur.item, scene: cur.scene.id, shown_A: ka, shown_B: kb,
+      safety: ans.safety, takeover_A: safetyOnly() ? null : ans.toA, takeover_B: safetyOnly() ? null : ans.toB,
+      safety_pick: pick(ans.safety),
+      takeover: safetyOnly() ? {} : { [ka]: ans.toA === "yes", [kb]: ans.toB === "yes" },
+      note: $("noteIn").value.slice(0, 1000), seconds: Math.round((performance.now() - t0) / 100) / 10,
+      session: sess, position: idx, saved: new Date().toISOString() };
+    if (!local) {
+      $("next").disabled = true; $("saveMsg").textContent = "Saving…"; $("saveMsg").className = "note";
+      try { await profileRef.collection("a").doc(cur.item).set(rec); }
+      catch (e) { $("saveMsg").textContent = "Not saved. Check your connection and press the button again."; $("saveMsg").className = "note warn"; $("next").disabled = false; return; }
+      $("saveMsg").textContent = "";
+    }
+    answers[cur.item] = rec;
+    if (local) persistLocal();
+    if (idx < plan.sessions[sess].length - 1) { idx++; show(); }
+    else { cur = null; showHub(); }
+  };
+  $("back").onclick = () => { if (idx > 0) { idx--; show(); } };
+
+  window.addEventListener("keydown", (e) => {
+    if ($("task").hidden || ["TEXTAREA", "INPUT", "SELECT"].includes(e.target.tagName)) return;
+    if (e.key === " " && e.target === document.body) { e.preventDefault(); $("play").click(); }
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (cur) drawCam(); });
+
+  requestAnimationFrame(tick);
+  boot();
+})();
+</script>

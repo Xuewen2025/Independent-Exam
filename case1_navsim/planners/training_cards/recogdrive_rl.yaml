@@ -1,0 +1,34 @@
+# Stage 2: Planner Training Card (see constant_velocity.yaml header).
+planner: recogdrive_rl
+navsim_class: planners.recogdrive_planner.ReCogDriveRLPlanner (xiaomi-research/recogdrive, ReCogDrive-Base-RL 2B)
+learned: true
+training_objectives:
+  - vlm_driving_pretraining      # stage 1, identical frozen VLM as recogdrive_il
+  - trajectory_imitation         # stage 2: initialised from the recogdrive_il diffusion planner
+  - reinforcement_learning_pdms_reward   # stage 3 (DiffGRPO): group-relative policy gradient, reward = official NAVSIM PDMS of sampled trajectories
+training_losses:
+  - name: diffgrpo_pdms_reward
+    definition: group-relative policy-gradient loss over the denoising chain; reward = official PDMS (PDM scorer + LQR simulator on the navtrain metric cache) of each sampled trajectory, advantages normalised within the group
+    weight: 1.0
+  - name: bc_regulariser
+    definition: negative log-likelihood of the logged human trajectory under the diffusion policy (keeps the policy near imitation)
+    weight: 0.1                  # bc_coeff
+explicit_metrics:
+  - pdm_score
+  - no_at_fault_collisions
+  - drivable_area_compliance
+  - time_to_collision_within_bound
+  - ego_progress
+  - comfort
+reward_terms:
+  - pdm_score
+auxiliary_losses: []
+prompt_note: >
+  Same frozen VLM and system prompt as recogdrive_il (the prompt spells out the PDM score formula).
+inputs: [front_camera, ego_history_poses, ego_velocity, ego_acceleration, driving_command]
+training_data: navtrain (OpenScene) + navtrain metric cache (PDMS rewards)
+checkpoint_selection_criterion: unknown
+declared_goal: none
+evidence:
+  - planners/third_party/recogdrive/recogdrive_diffusion_planner.py::forward_grpo, ::reward_fn (pdm_score(...)["score"])
+  - huggingface.co/owl10/ReCogDrive-2B-RL ReCogDrive_Diffusion_Planner_2B_RL.ckpt; arXiv 2506.08052

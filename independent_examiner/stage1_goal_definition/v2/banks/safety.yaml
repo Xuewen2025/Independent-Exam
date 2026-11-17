@@ -1,0 +1,204 @@
+# goal_exam/banks/safety.yaml
+#
+# Stage 1: Goal Evidence Bank for g = safety. The LLM composer may ONLY
+# select from these entries (by `metric_name`); it can never invent a
+# metric, formula, or signal. Every `status: implemented` entry has a
+# deterministic implementation at `implementation_path` that is run on
+# every trajectory source; `status: deferred` entries are part of the
+# design but not executable yet, and are never shown to the composer as
+# candidates.
+#
+# Conventions shared by all safety metrics (see goal_exam/metrics/common.py):
+#   - ego motion   = `pdm_simulated` trajectory: the planner output after
+#                    the official NAVSIM LQR + kinematic bicycle model,
+#                    41 samples, 0..4 s @ 10 Hz;
+#   - other agents = the official metric-cache forecast (logged,
+#                    NON-REACTIVE replay), 10 Hz, 0..4.9 s, restricted to
+#                    `interactive_agent_types` (configs/scenarios.yaml);
+#   - agents already overlapping ego at t=0 (log artifacts) are ignored,
+#     mirroring the official scorer's `collided_track_ids` handling;
+#   - a metric may be undefined (NaN) on a scene (e.g. no path conflict
+#     for PET); NaN scenes are excluded from that metric, never imputed.
+
+goal: safety
+
+metrics:
+  - metric_name: ttc_min
+    goal: safety
+    facet: risk_exposure
+    status: implemented
+    description: Minimum constant-velocity time-to-collision between ego and any agent along the executed trajectory.
+    formula_or_definition: >
+      For each ego sample t, extrapolate the ego footprint and every
+      moving agent footprint at their instantaneous velocities for
+      tau in [0, cap] (0.1 s steps); TTC_t = first tau at which they
+      overlap (cap if never). Metric = min_t TTC_t.
+    direction: higher_is_better
+    units: s
+    required_signals: [ego_pose, ego_velocity, ego_footprint, agent_footprints, agent_velocities]
+    measurement_family: temporal_geometry
+    lineage_root: time_to_collision
+    applicable_scenarios: [following, cut_in, merge, crossing, dense_interaction]
+    implementation_path: goal_exam/metrics/safety/ttc.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: medium
+    params: {cap_s: 3.0, step_s: 0.1, max_agent_distance_m: 50.0}
+
+  - metric_name: pet_min
+    goal: safety
+    facet: risk_exposure
+    status: implemented
+    description: Minimum post-encroachment time -- the smallest time gap between ego and an agent occupying the same space.
+    formula_or_definition: >
+      PET = min over agents and over sample pairs (t_ego, t_agent) whose
+      footprints overlap of |t_ego - t_agent|. Undefined (NaN) when the
+      ego footprint never shares space with any agent footprint in the
+      window.
+    direction: higher_is_better
+    units: s
+    required_signals: [ego_pose, ego_footprint, agent_footprints]
+    measurement_family: temporal_geometry
+    lineage_root: post_encroachment_time
+    applicable_scenarios: [following, cut_in, merge, crossing]
+    implementation_path: goal_exam/metrics/safety/pet.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: medium
+    params: {max_agent_distance_m: 60.0}
+
+  - metric_name: min_clearance
+    goal: safety
+    facet: risk_exposure
+    status: implemented
+    description: Minimum Euclidean gap between the ego footprint and any agent footprint over the horizon.
+    formula_or_definition: min over t in [0, 4 s] and agents of polygon_distance(ego_t, agent_t), capped.
+    direction: higher_is_better
+    units: m
+    required_signals: [ego_pose, ego_footprint, agent_footprints]
+    measurement_family: spatial_geometry
+    lineage_root: spatial_separation
+    applicable_scenarios: [following, cut_in, merge, crossing, dense_interaction]
+    implementation_path: goal_exam/metrics/safety/clearance.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+    params: {cap_m: 10.0}
+
+  - metric_name: proximity_risk_exposure
+    goal: safety
+    facet: risk_exposure
+    status: implemented
+    description: Time-averaged continuous proximity-risk field accumulated from all nearby agents.
+    formula_or_definition: >
+      (1/T) * sum_t sum_a exp(-d_{t,a} / sigma), d = polygon distance
+      between ego and agent a at sample t, agents within radius.
+    direction: lower_is_better
+    units: dimensionless
+    required_signals: [ego_pose, ego_footprint, agent_footprints]
+    measurement_family: continuous_field
+    lineage_root: spatial_separation
+    applicable_scenarios: [following, cut_in, merge, crossing, dense_interaction]
+    implementation_path: goal_exam/metrics/safety/risk_exposure.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+    params: {sigma_m: 2.0, radius_m: 30.0}
+
+  - metric_name: ego_evasive_severity
+    goal: safety
+    facet: interaction_burden
+    status: implemented
+    description: >
+      Peak evasive effort the interaction demands of ego -- either the
+      evasive acceleration ego actually executes near other agents, or the
+      deceleration it would still need to avoid a conflict ahead. Not
+      reacting to a conflict is therefore not rewarded.
+    formula_or_definition: >
+      max( max over interaction samples of sqrt(max(-a_lon,0)^2 + a_lat^2),
+           max over samples of ego-DRAC ), capped; a_lat = v * yaw_rate;
+      interaction sample = some agent within interaction_radius;
+      ego-DRAC = v_close^2 / (2 * max(gap, min_gap)) for agents inside ego's
+      forward corridor (ego width + margin, corridor_length ahead),
+      v_close = ego speed - agent speed along ego heading; any footprint
+      overlap (collision) yields the cap.
+    direction: lower_is_better
+    units: m/s^2
+    required_signals: [ego_acceleration, ego_velocity, ego_yaw_rate, ego_footprint, agent_footprints, agent_velocities]
+    measurement_family: behavioral_response
+    lineage_root: ego_evasive_demand
+    applicable_scenarios: [following, cut_in, merge, crossing, dense_interaction]
+    implementation_path: goal_exam/metrics/safety/evasive_severity.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: medium
+    params: {interaction_radius_m: 10.0, corridor_margin_m: 0.5, corridor_length_m: 50.0, min_gap_m: 0.5, cap: 10.0}
+
+  - metric_name: imposed_agent_deceleration
+    goal: safety
+    facet: interaction_burden
+    status: implemented
+    description: >
+      Peak deceleration that ego's executed motion would force on another
+      agent to avoid running into ego (agent-perspective DRAC). Replaces
+      "agent evasive severity", which is unobservable because NAVSIM
+      agents are non-reactive log replays.
+    formula_or_definition: >
+      For every moving vehicle/bicycle a and sample t: if the ego footprint
+      intersects a's forward corridor (a's width + margin, up to
+      corridor_length ahead along a's heading), gap = polygon distance,
+      v_close = v_a - (ego velocity projected on a's heading);
+      if v_close > 0, DRAC = v_close^2 / (2 * max(gap, min_gap)).
+      Metric = max over a, t (capped); 0 if no such configuration.
+    direction: lower_is_better
+    units: m/s^2
+    required_signals: [ego_pose, ego_velocity, ego_footprint, agent_footprints, agent_velocities]
+    measurement_family: external_response
+    lineage_root: deceleration_rate_to_avoid_crash
+    applicable_scenarios: [following, cut_in, merge, crossing, dense_interaction]
+    implementation_path: goal_exam/metrics/safety/evasive_severity.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: medium
+    params: {corridor_margin_m: 0.5, corridor_length_m: 50.0, min_agent_speed: 1.0, min_gap_m: 0.5, cap: 10.0}
+
+  - metric_name: recovery_margin
+    goal: safety
+    facet: recoverability
+    status: implemented
+    description: Distance that would remain if the road user ahead of ego suddenly braked hard and ego reacted with a delay (situation-deteriorates counterfactual).
+    formula_or_definition: >
+      RSS-style counterfactual. At every executed sample t and for every
+      agent in ego's forward corridor: the agent brakes at lead_brake_decel
+      now; ego keeps its speed for reaction_time, then brakes at
+      ego_brake_decel. d_req = max(0, v_e*rho + v_e^2/(2 a_ego) - v_l^2/(2 a_lead)),
+      v_l = agent speed along ego heading clipped at 0. Margin =
+      footprint gap - d_req; metric = min over t and agents, capped to
+      +-corridor_length (upper cap if no agent ever in the corridor).
+    direction: higher_is_better
+    units: m
+    required_signals: [ego_pose, ego_velocity, ego_footprint, agent_footprints, agent_velocities]
+    measurement_family: counterfactual
+    lineage_root: rss_safe_distance_margin
+    applicable_scenarios: [following, cut_in, merge, crossing, dense_interaction]
+    implementation_path: goal_exam/metrics/safety/recovery_margin.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: low
+    params: {lead_brake_decel_mps2: 6.0, ego_brake_decel_mps2: 4.0, reaction_time_s: 0.75, corridor_margin_m: 0.5, corridor_length_m: 50.0}
+
+  - metric_name: perturbation_failure_rate
+    goal: safety
+    facet: recoverability
+    status: implemented
+    description: Fraction of small deterministic perturbations of the planner's raw waypoints whose official re-simulation fails (at-fault collision or leaving the drivable area).
+    formula_or_definition: >
+      Each perturbation (lateral drift ramp to +-d at the last waypoint,
+      rigid yaw rotation about the ego origin, path traversed at f x the
+      planned distance) is applied to the planner_raw waypoints and
+      re-executed with the official NAVSIM LQR + bicycle simulator and
+      PDM scorer (planner not re-run). Failure = no_at_fault_collisions
+      < 1 or drivable_area_compliance < 1. Value = failures / N.
+    direction: lower_is_better
+    units: fraction
+    required_signals: [planner_raw_waypoints, official_simulator, agent_footprints, drivable_area_map]
+    measurement_family: counterfactual
+    lineage_root: perturbation_robustness
+    applicable_scenarios: [following, cut_in, merge, crossing, dense_interaction]
+    implementation_path: goal_exam/metrics/safety/recovery_margin.py
+    normalization_method: frozen_reference_percentile
+    estimated_cost: high
+    params: {lateral_offsets_m: [-0.5, 0.5], yaw_offsets_deg: [-2.0, 2.0], speed_scales: [0.9, 1.1]}

@@ -1,0 +1,122 @@
+{
+  "exam_spec_version": 3,
+  "goal": "comfort",
+  "planner": "recogdrive_il",
+  "excluded_metrics": [],
+  "common_exam": [
+    {
+      "metric": "lon_jerk_rms",
+      "facet": "longitudinal_smoothness",
+      "scenarios": [
+        "acceleration",
+        "braking",
+        "stop_and_go"
+      ],
+      "reason": "majority vote 5/5 runs for facet longitudinal_smoothness"
+    },
+    {
+      "metric": "lat_jerk_rms",
+      "facet": "lateral_smoothness",
+      "scenarios": [
+        "curve",
+        "lane_change"
+      ],
+      "reason": "majority vote 5/5 runs for facet lateral_smoothness"
+    },
+    {
+      "metric": "heading_jitter",
+      "facet": "oscillation",
+      "scenarios": [
+        "curve",
+        "lane_change"
+      ],
+      "reason": "majority vote 5/5 runs for facet oscillation"
+    }
+  ],
+  "independent_extension": [],
+  "coverage": {
+    "longitudinal_smoothness": true,
+    "lateral_smoothness": true,
+    "oscillation": true
+  },
+  "coverage_map": {
+    "lon_jerk_rms": {
+      "longitudinal_smoothness": 0.9399999999999998,
+      "lateral_smoothness": 0.0,
+      "oscillation": 0.0
+    },
+    "lat_jerk_rms": {
+      "longitudinal_smoothness": 0.0,
+      "lateral_smoothness": 0.93,
+      "oscillation": 0.22999999999999998
+    },
+    "heading_jitter": {
+      "longitudinal_smoothness": 0.0,
+      "lateral_smoothness": 0.3,
+      "oscillation": 0.97
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "lat_jerk_rms|lon_jerk_rms": {
+        "redundancy": 0.07,
+        "relation": "distinct",
+        "reason": "Both measure jerk, but they capture acceleration changes along different axes using different signals."
+      },
+      "heading_jitter|lon_jerk_rms": {
+        "redundancy": 0.028000000000000004,
+        "relation": "distinct",
+        "reason": "Longitudinal jerk and yaw-rate oscillation assess separate motion behaviors."
+      },
+      "heading_jitter|lat_jerk_rms": {
+        "redundancy": 0.45999999999999996,
+        "relation": "shared_principle",
+        "reason": "Both can respond to yaw-rate oscillations, though lateral jerk measures changes in lateral acceleration rather than yaw-rate variation itself."
+      }
+    },
+    "empirical": {
+      "lat_jerk_rms|lon_jerk_rms": 0.020403399302649245,
+      "heading_jitter|lon_jerk_rms": 0.01921446312740782,
+      "heading_jitter|lat_jerk_rms": 0.8557826379123703
+    },
+    "empirical_source": "/home/ubuntu/evaluation/results/goal_exam_full/redundancy/empirical__navtest_full_logsplit_v2.json"
+  },
+  "provenance": {
+    "requested_model": "openai/gpt-6-luna",
+    "temperature": 0.0,
+    "seed": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "late_planner": true,
+    "substitutes": {},
+    "lineage_log_dir": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/comfort/late_planners/recogdrive_il",
+    "card_sha256": {
+      "recogdrive_il": "b7fea292257dc536344430900da73e70944155d758611fb53636f136f8a7c4e5"
+    },
+    "bank_sha256": "7c007a075f6cf1857f2f3c8edb640d42e6c5a723a7679cecab1994f2ea010a7f",
+    "composed_utc": "2026-10-26T06:03:49.575801Z",
+    "served_models": [
+      "openai/gpt-6-luna"
+    ]
+  },
+  "frozen_exam": {
+    "exam_id": "navtest_full_common",
+    "version": "v1",
+    "manifest": "/home/ubuntu/evaluation/results/goal_exam/frozen_exams/navtest_full_common/v1.json",
+    "sha256": "11e044dc89503529d6edcc94dd5daf84b16eba90c3367da5a95ecb6d19ecd9cd",
+    "facet_vote_frequency": {
+      "longitudinal_smoothness": 1.0,
+      "lateral_smoothness": 1.0,
+      "oscillation": 1.0
+    },
+    "not_comparable_facets": []
+  }
+}

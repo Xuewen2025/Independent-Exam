@@ -1,0 +1,20 @@
+# Stage 2: Planner Training Card (manually specified from the official
+# implementation; see goal_exam/registry.py for the schema). Fields whose
+# value is not documented by the paper/official code are `unknown` --
+# the composer must never infer them.
+planner: constant_velocity
+navsim_class: navsim.agents.constant_velocity_agent.ConstantVelocityAgent
+learned: false
+training_objectives: []          # rule-based: no training at all
+training_losses: []
+explicit_metrics: []             # no metric is optimized
+reward_terms: []
+auxiliary_losses: []
+training_data: none
+checkpoint_selection_criterion: not_applicable
+declared_goal: none              # makes no capability claim; examined on every goal
+behavior_rule: >
+  Extrapolates the current ego speed straight ahead along the current
+  heading (8 poses, 0.5 s apart, zero lateral offset / heading change).
+evidence:
+  - navsim/agents/constant_velocity_agent.py::compute_trajectory (NAVSIM v1.1)

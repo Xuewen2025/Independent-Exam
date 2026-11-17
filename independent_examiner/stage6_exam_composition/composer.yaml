@@ -1,0 +1,33 @@
+# independent_examiner/stage6_exam_composition/composer.yaml
+#
+# LLM Semantic Evidence Composer settings (Stages 3, 5, 6, 7, 14).
+# The API key is NEVER stored here: it is read from the environment
+# variable named by `api_key_env`.
+
+llm:
+  provider: openrouter
+  base_url: https://openrouter.ai/api/v1/chat/completions
+  api_key_env: OPENROUTER_API_KEY
+  # Free model for pipeline testing; switch to a stronger model for
+  # reportable exams (the model id is logged with every response).
+  model: google/gemma-4-31b-it:free
+  temperature: 0.0
+  seed: 0
+  max_tokens: 8192
+  timeout_s: 300
+  request_json_object: true   # OpenAI-style response_format={"type": "json_object"}
+
+thresholds:
+  # Stage 3: overlap score at/above which a metric is excluded even if the
+  # LLM's own `decision` says include (hard rule, applied in code).
+  exclude_overlap_score: 0.8
+  # Stage 5: facet-coverage threshold tau_f.
+  facet_coverage: 0.7
+
+# Stage 8: the common exam is composed against the UNION of all planner
+# cards listed here, so it is identical for every planner.
+common_exam_planners: [constant_velocity, ego_status_mlp, transfuser, ltf, diffusiondrive, diffusiondrive_v2]
+
+# Stage 7 size limits.
+independent_extension_max_metrics: 2
+min_scenarios_per_metric: 1

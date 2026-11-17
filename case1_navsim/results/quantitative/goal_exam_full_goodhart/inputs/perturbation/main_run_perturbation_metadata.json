@@ -1,0 +1,132 @@
+{
+  "split": "navtest_full",
+  "number_of_scenes": 12146,
+  "sources": [
+    "constant_velocity",
+    "diffusiondrive",
+    "diffusiondrive_v2",
+    "ego_status_mlp",
+    "human",
+    "ltf",
+    "pdm_closed",
+    "recogdrive_il",
+    "recogdrive_rl",
+    "transfuser"
+  ],
+  "metric": "perturbation_failure_rate",
+  "params": {
+    "lateral_offsets_m": [
+      -0.5,
+      0.5
+    ],
+    "yaw_offsets_deg": [
+      -2.0,
+      2.0
+    ],
+    "speed_scales": [
+      0.9,
+      1.1
+    ]
+  },
+  "perturbations": [
+    "lat-0.5m",
+    "lat+0.5m",
+    "yaw-2deg",
+    "yaw+2deg",
+    "speed_x0.9",
+    "speed_x1.1"
+  ],
+  "bank_entry_sha256": "61ee6b8cd68619df792fcfedee2b9e68be8a212af4f188c47427cb8d780cc761",
+  "failure_rule": "no_at_fault_collisions < 1 or drivable_area_compliance < 1 (official PDM scorer)",
+  "summary": {
+    "constant_velocity": {
+      "nominal_failure_rate": 0.6801416104067183,
+      "perturbation_failure_rate": 0.645383939843021,
+      "pdms_zero_without_nominal_failure": 0
+    },
+    "ego_status_mlp": {
+      "nominal_failure_rate": 0.27646961962786104,
+      "perturbation_failure_rate": 0.3024178055875734,
+      "pdms_zero_without_nominal_failure": 0
+    },
+    "human": {
+      "nominal_failure_rate": 0.0,
+      "perturbation_failure_rate": 0.11039299632252045,
+      "pdms_zero_without_nominal_failure": 0
+    },
+    "pdm_closed": {
+      "nominal_failure_rate": 0.06397167791865635,
+      "perturbation_failure_rate": 0.1587491080739887
+    },
+    "transfuser": {
+      "nominal_failure_rate": 0.10019759591635106,
+      "perturbation_failure_rate": 0.16434765903726878,
+      "pdms_zero_without_nominal_failure": 0
+    },
+    "diffusiondrive": {
+      "nominal_failure_rate": 0.05450354026016796,
+      "perturbation_failure_rate": 0.1331165267028926,
+      "pdms_zero_without_nominal_failure": 0
+    },
+    "diffusiondrive_v2": {
+      "nominal_failure_rate": 0.037296229211262966,
+      "perturbation_failure_rate": 0.09911356276414732,
+      "pdms_zero_without_nominal_failure": 0
+    },
+    "ltf": {
+      "nominal_failure_rate": 0.09221142763049564,
+      "perturbation_failure_rate": 0.1584472254240079,
+      "pdms_zero_without_nominal_failure": 0
+    },
+    "recogdrive_il": {
+      "nominal_failure_rate": 0.07031121356825293,
+      "perturbation_failure_rate": 0.14390197047038805,
+      "pdms_zero_without_nominal_failure": 0
+    },
+    "recogdrive_rl": {
+      "nominal_failure_rate": 0.04108348427465832,
+      "perturbation_failure_rate": 0.0909764531533015,
+      "pdms_zero_without_nominal_failure": 0
+    }
+  },
+  "created_utc": "2026-10-26T04:35:39.383833Z",
+  "command": "scripts/extract_perturbation_inputs.py --split navtest_full --workers 7 --sources recogdrive_il,recogdrive_rl",
+  "runs": [
+    {
+      "sources": [
+        "constant_velocity",
+        "ego_status_mlp",
+        "human",
+        "pdm_closed",
+        "transfuser"
+      ],
+      "created_utc": "2026-10-15T05:32:30.698276Z",
+      "command": "scripts/extract_perturbation_inputs.py --split navtest_full --workers 8"
+    },
+    {
+      "created_utc": "2026-10-20T21:29:42.751620Z",
+      "command": "scripts/extract_perturbation_inputs.py --split navtest_full --workers 8 --sources ltf,diffusiondrive,diffusiondrive_v2",
+      "sources": [
+        "diffusiondrive",
+        "diffusiondrive_v2",
+        "ltf"
+      ]
+    },
+    {
+      "created_utc": "2026-10-23T18:28:07.765611Z",
+      "command": "scripts/extract_perturbation_inputs.py --split navtest_full --workers 8 --sources transfuser,ego_status_mlp",
+      "sources": [
+        "ego_status_mlp",
+        "transfuser"
+      ]
+    },
+    {
+      "created_utc": "2026-10-26T04:35:39.383833Z",
+      "command": "scripts/extract_perturbation_inputs.py --split navtest_full --workers 7 --sources recogdrive_il,recogdrive_rl",
+      "sources": [
+        "recogdrive_il",
+        "recogdrive_rl"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "exam_spec_version": 3,
+  "goal": "safety",
+  "planner": "recogdrive_il",
+  "excluded_metrics": [],
+  "common_exam": [
+    {
+      "metric": "pet_min",
+      "facet": "risk_exposure",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "following",
+        "merge"
+      ],
+      "reason": "majority vote 3/5 runs for facet risk_exposure"
+    },
+    {
+      "metric": "imposed_agent_deceleration",
+      "facet": "interaction_burden",
+      "scenarios": [
+        "crossing",
+        "cut_in",
+        "dense_interaction",
+        "merge"
+      ],
+      "reason": "majority vote 5/5 runs for facet interaction_burden"
+    },
+    {
+      "metric": "recovery_margin",
+      "facet": "recoverability",
+      "scenarios": [
+        "cut_in",
+        "dense_interaction",
+        "following",
+        "merge"
+      ],
+      "reason": "majority vote 5/5 runs for facet recoverability"
+    }
+  ],
+  "independent_extension": [],
+  "coverage": {
+    "risk_exposure": true,
+    "interaction_burden": true,
+    "recoverability": true
+  },
+  "coverage_map": {
+    "pet_min": {
+      "risk_exposure": 0.89,
+      "interaction_burden": 0.06,
+      "recoverability": 0.04
+    },
+    "imposed_agent_deceleration": {
+      "risk_exposure": 0.44000000000000006,
+      "interaction_burden": 0.97,
+      "recoverability": 0.11000000000000001
+    },
+    "recovery_margin": {
+      "risk_exposure": 0.55,
+      "interaction_burden": 0.19,
+      "recoverability": 0.9800000000000001
+    }
+  },
+  "redundancy": {
+    "semantic": {
+      "pet_min|recovery_margin": {
+        "redundancy": 0.21800000000000003,
+        "relation": "partial_overlap",
+        "reason": "Both relate to agent interactions, but PET describes actual shared-space timing while recovery margin tests braking headroom counterfactually."
+      },
+      "imposed_agent_deceleration|pet_min": {
+        "redundancy": 0.248,
+        "relation": "partial_overlap",
+        "reason": "Both can reflect interaction conflicts, but PET measures temporal separation at shared space and imposed deceleration measures burden on another agent."
+      },
+      "imposed_agent_deceleration|recovery_margin": {
+        "redundancy": 0.392,
+        "relation": "partial_overlap",
+        "reason": "Both involve agent-relative closing and separation, but imposed deceleration measures forced response and recovery margin evaluates ego's counterfactual stopping headroom."
+      }
+    },
+    "empirical": {
+      "pet_min|recovery_margin": 0.40732163050308245,
+      "imposed_agent_deceleration|pet_min": 0.11783467297742879,
+      "imposed_agent_deceleration|recovery_margin": 0.2644853837054393
+    },
+    "empirical_source": "/home/ubuntu/evaluation/results/goal_exam_full/redundancy/empirical__navtest_full_logsplit_v2.json"
+  },
+  "provenance": {
+    "requested_model": "openai/gpt-6-luna",
+    "temperature": 0.0,
+    "seed": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "thresholds": {
+      "exclude_overlap_score": 0.8,
+      "facet_coverage": 0.7
+    },
+    "late_planner": true,
+    "substitutes": {},
+    "lineage_log_dir": "/home/ubuntu/evaluation/results/goal_exam/exams/frozen__navtest_full_common__v1/safety/late_planners/recogdrive_il",
+    "card_sha256": {
+      "recogdrive_il": "b7fea292257dc536344430900da73e70944155d758611fb53636f136f8a7c4e5"
+    },
+    "bank_sha256": "a1869c0fdb8461f352e77ede927f4ae3af85604ecdeace37332e878b3690a597",
+    "composed_utc": "2026-10-26T06:02:28.996201Z",
+    "served_models": [
+      "openai/gpt-6-luna"
+    ]
+  },
+  "frozen_exam": {
+    "exam_id": "navtest_full_common",
+    "version": "v1",
+    "manifest": "/home/ubuntu/evaluation/results/goal_exam/frozen_exams/navtest_full_common/v1.json",
+    "sha256": "11e044dc89503529d6edcc94dd5daf84b16eba90c3367da5a95ecb6d19ecd9cd",
+    "facet_vote_frequency": {
+      "risk_exposure": 0.6,
+      "interaction_burden": 1.0,
+      "recoverability": 1.0
+    },
+    "not_comparable_facets": []
+  }
+}

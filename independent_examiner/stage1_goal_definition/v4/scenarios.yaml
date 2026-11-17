@@ -1,0 +1,110 @@
+# IE v4 (2026-11-12): v3 families + efficiency families (free_road, following, launch); v3 entries unchanged.
+# IE v3 (2026-11-02): v1 families + safety family any_scene (for road_departure_depth); v1 tags unchanged.
+# goal_exam/configs/scenarios.yaml
+#
+# Stage 6: Scenario Bank. A fixed scenario-family taxonomy per goal. The
+# LLM scenario assigner (composer/scenario_assigner.py) may only choose
+# from these families for each selected metric -- it must not invent new
+# ones (Stage 14 reliability control).
+#
+# NAVSIM v1.1 has NO per-scene scenario labels (`NavSimScenario.scenario_type`
+# is a hard-coded dummy, and the OpenScene logs carry no such field), so
+# families are assigned by the deterministic, rule-based tagger in
+# goal_exam/extraction/scenario_tagger.py. Tags are computed from the
+# LOGGED scene only (human ego trajectory + logged agents from the
+# official metric cache) -- never from any evaluated planner's output --
+# so every planner is examined on exactly the same scene subsets.
+# A scene may carry several families, or none.
+#
+# All thresholds below are project configuration (SI units), versioned
+# with the tag file they produce (see `tagger_version`).
+
+tagger_version: 1
+
+# Agent types (nuPlan TrackedObjectType names) treated as interactive
+# road users by both the tagger and the safety metrics.
+interactive_agent_types: [VEHICLE, PEDESTRIAN, BICYCLE]
+
+safety:
+  families:
+    any_scene:
+      description: Every scene (IE v3). Leaving the road can happen anywhere, so road_departure is examined on all scenes.
+      rule: Always true.
+      params: {}
+    following:
+      description: Ego follows a lead vehicle travelling in the same direction in its path corridor.
+      rule: >
+        Ego (logged) speed >= min_ego_speed and, for at least
+        min_fraction of the 4 s horizon, a same-direction vehicle
+        (|heading diff| <= max_heading_diff_deg) lies 0..max_gap m ahead
+        inside the ego path corridor (|lateral| <= corridor_half_width).
+      params: {min_ego_speed: 1.0, max_gap: 40.0, corridor_half_width: 1.8, max_heading_diff_deg: 30.0, min_fraction: 0.5}
+    cut_in:
+      description: Another vehicle enters the ego path corridor ahead of ego from an adjacent lane.
+      rule: >
+        A same-direction vehicle starts ahead of ego with |lateral| >
+        start_lateral_min (outside the corridor) and later enters the
+        corridor (|lateral| <= corridor_half_width) within max_gap m ahead.
+      params: {start_lateral_min: 2.2, corridor_half_width: 1.5, max_gap: 30.0, max_heading_diff_deg: 35.0}
+    merge:
+      description: Ego or a nearby vehicle performs a lane change / merge.
+      rule: >
+        The logged ego path shifts laterally by >= lateral_shift w.r.t.
+        its initial heading line with net heading change <=
+        max_net_heading_deg, OR a same-direction vehicle within
+        neighbor_radius m shifts laterally by >= lateral_shift.
+      params: {lateral_shift: 2.5, max_net_heading_deg: 25.0, neighbor_radius: 30.0, max_heading_diff_deg: 35.0}
+    crossing:
+      description: An agent's future path crosses the ego path at a large angle (junctions, crossing pedestrians).
+      rule: >
+        An interactive agent with heading differing from ego by
+        crossing_angle_min..crossing_angle_max degrees (or any moving
+        pedestrian) has a swept path that intersects the logged ego swept
+        path within the horizon.
+      params: {crossing_angle_min_deg: 45.0, crossing_angle_max_deg: 135.0, min_agent_speed: 0.5}
+    dense_interaction:
+      description: High local density of interactive road users around ego.
+      rule: At t=0, at least min_agents interactive agents lie within radius m of ego.
+      params: {radius: 20.0, min_agents: 8}
+
+comfort:
+  families:
+    acceleration:
+      description: Ego accelerates substantially over the horizon.
+      rule: Logged ego speed increases by >= min_speed_gain m/s over the 4 s horizon.
+      params: {min_speed_gain: 2.0}
+    braking:
+      description: Ego decelerates substantially over the horizon.
+      rule: Logged ego speed decreases by >= min_speed_drop m/s over the 4 s horizon.
+      params: {min_speed_drop: 2.0}
+    curve:
+      description: Ego traverses a curve or turns.
+      rule: Logged ego net heading change >= min_heading_change_deg while moving (max speed >= min_speed).
+      params: {min_heading_change_deg: 20.0, min_speed: 2.0}
+    lane_change:
+      description: Ego changes lanes.
+      rule: >
+        Logged ego lateral shift >= lateral_shift w.r.t. its initial
+        heading line with net heading change <= max_net_heading_deg.
+      params: {lateral_shift: 2.5, max_net_heading_deg: 25.0}
+    stop_and_go:
+      description: Ego is (nearly) stopped and moving within the same short window.
+      rule: Over [t=0, t=4 s] logged ego speed is <= stop_speed at some sample and >= go_speed at another.
+      params: {stop_speed: 0.5, go_speed: 2.0}
+
+efficiency:
+  families:
+    free_road:
+      description: No moving lead and no red light ahead of the logged ego for most of the horizon.
+      rule: >
+        Not following (same rule as safety/following with min_fraction) and no red lane connector ahead at t=0
+        (same rule as rule_compliance/red_light_ahead, without the human-compliance filter).
+      params: {min_ego_speed: 0.0, max_gap: 40.0, corridor_half_width: 1.8, max_heading_diff_deg: 30.0, min_fraction: 0.5, max_dist: 40.0, max_lateral: 3.0}
+    following:
+      description: Ego follows a lead vehicle travelling in the same direction in its path corridor (same rule as safety/following).
+      rule: As safety/following.
+      params: {min_ego_speed: 1.0, max_gap: 40.0, corridor_half_width: 1.8, max_heading_diff_deg: 30.0, min_fraction: 0.5}
+    launch:
+      description: The logged ego starts (nearly) from rest and drives off.
+      rule: Logged ego speed at t=0 <= max_start_speed and the speed gain over the horizon >= min_speed_gain.
+      params: {max_start_speed: 1.0, min_speed_gain: 2.0}

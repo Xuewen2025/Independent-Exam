@@ -1,0 +1,28 @@
+# Stage 2: Planner Training Card (see constant_velocity.yaml header).
+planner: recogdrive_il
+navsim_class: planners.recogdrive_planner.ReCogDriveILPlanner (xiaomi-research/recogdrive, ReCogDrive-Base-IL 2B)
+learned: true
+training_objectives:
+  - vlm_driving_pretraining      # stage 1: InternVL3-2B SFT on driving QA (12 public datasets + auto-labelled NAVSIM QA incl. trajectory answers); frozen afterwards
+  - trajectory_imitation         # stage 2: DiT diffusion planner conditioned on cached VLM hidden states, denoised towards the logged human trajectory
+training_losses:
+  - name: diffusion_trajectory_imitation
+    definition: flow/diffusion denoising loss of the DiT action head against the logged human future poses (8 x (x, y, heading))
+    weight: 1.0
+  - name: vlm_sft_next_token
+    definition: next-token cross-entropy of the VLM on driving QA (stage 1, before the planner is trained; VLM frozen in stage 2)
+    weight: unknown
+explicit_metrics: []             # no benchmark metric appears in any loss
+reward_terms: []
+auxiliary_losses: []
+prompt_note: >
+  The frozen VLM's system prompt (planners/third_party/recogdrive/recogdrive_backbone.py) spells out the NAVSIM PDM score
+  formula and its sub-scores NC, DAC, TTC, EP, C, DDC; this is text conditioning, not a training signal.
+inputs: [front_camera, ego_history_poses, ego_velocity, ego_acceleration, driving_command]
+training_data: navtrain (OpenScene) + driving QA corpora (stage 1)
+checkpoint_selection_criterion: unknown
+declared_goal: none
+evidence:
+  - planners/third_party/recogdrive/recogdrive_diffusion_planner.py (imitation forward)
+  - planners/third_party/recogdrive/recogdrive_agent.py (grpo=False path)
+  - huggingface.co/owl10/ReCogDrive-2B-IL ReCogDrive_Diffusion_Planner_2B_IL.ckpt; arXiv 2506.08052
