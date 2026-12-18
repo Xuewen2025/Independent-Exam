@@ -56,10 +56,10 @@ _TRAJECTORY_SAMPLING = {
 # upstream navsim/planning/script/config/common/agent/*.yaml, verbatim except the module path
 UPSTREAM_AGENT_CONFIGS = {
     "diffusiondrive": {
-        "_target_": "planners.third_party.diffusiondrive.transfuser_agent.TransfuserAgent",
+        "_target_": "case1_navsim.planners.third_party.diffusiondrive.transfuser_agent.TransfuserAgent",
         "_convert_": "all",
         "config": {
-            "_target_": "planners.third_party.diffusiondrive.transfuser_config.TransfuserConfig",
+            "_target_": "case1_navsim.planners.third_party.diffusiondrive.transfuser_config.TransfuserConfig",
             "_convert_": "all",
             "trajectory_sampling": _TRAJECTORY_SAMPLING,
             "latent": False,
@@ -68,10 +68,10 @@ UPSTREAM_AGENT_CONFIGS = {
         "lr": 6e-4,
     },
     "diffusiondrive_v2": {
-        "_target_": "planners.third_party.diffusiondrivev2.diffusiondrivev2_sel_agent.Diffusiondrivev2_Sel_Agent",
+        "_target_": "case1_navsim.planners.third_party.diffusiondrivev2.diffusiondrivev2_sel_agent.Diffusiondrivev2_Sel_Agent",
         "_convert_": "all",
         "config": {
-            "_target_": "planners.third_party.diffusiondrivev2.diffusiondrivev2_sel_config.TransfuserConfig",
+            "_target_": "case1_navsim.planners.third_party.diffusiondrivev2.diffusiondrivev2_sel_config.TransfuserConfig",
             "_convert_": "all",
             "trajectory_sampling": _TRAJECTORY_SAMPLING,
             "latent": False,
